@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icon-192x192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Primary Meta Tags -->
+    <title>Medikno - AI Health & Beauty Analysis</title>
+    <meta name="title" content="Medikno - AI-Powered Health & Beauty Analysis Platform" />
+    <meta name="description" content="Scan medicines, cosmetics, and analyze skin & hair health with AI. Get instant safety reports, ingredient analysis, and personalized health insights." />
+    <meta name="keywords" content="AI health analysis, medicine scanner, cosmetic safety, skin analysis, hair analysis, ingredient checker, health scanner, dermatology AI, Medikno" />
+    <meta name="author" content="Medikno" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="language" content="English" />
+    <meta name="revisit-after" content="3 days" />
+    
+    <!-- Geo Tags (India) -->
+    <meta name="geo.region" content="IN" />
+    <meta name="geo.placename" content="India" />
+    
+    <!-- Theme & PWA -->
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Medikno" />
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sandbox.local/" />
+    <meta property="og:title" content="Medikno - AI-Powered Health & Beauty Analysis" />
+    <meta property="og:description" content="Scan medicines, cosmetics, and analyze skin & hair health with AI. Instant safety reports and personalized health insights." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:site_name" content="Medikno" />
+    <meta property="og:locale" content="en_US" />
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://sandbox.local/" />
+    <meta name="twitter:title" content="Medikno - AI-Powered Health & Beauty Analysis" />
+    <meta name="twitter:description" content="Scan medicines, cosmetics, and analyze skin & hair health with AI. Instant safety reports and personalized health insights." />
+    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:site" content="@sandbox" />
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://sandbox.local/" />
+    
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Medikno",
+      "url": "https://sandbox.local",
+      "logo": "/medikno-logo.png",
+      "description": "AI-powered health analysis platform for medicines, cosmetics, skin and hair health.",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "availableLanguage": "English"
+      }
+
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Medikno",
+      "url": "https://sandbox.local",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "Web, iOS, Android",
+      "description": "Scan medicines, cosmetics, and analyze skin & hair health with AI-powered technology.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      },
+      "featureList": [
+        "AI-powered medicine safety scanning",
+        "Cosmetic ingredient analysis",
+        "Skin health assessment",
+        "Hair health analysis",
+        "Personalized health reports"
+      ]
+    }
+    </script>
+    
+    <style>
+      /* Hide Google Translate banner/tooltip; the app has its own language picker */
+      .goog-te-banner-frame, iframe.skiptranslate, .skiptranslate > iframe, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; visibility: hidden !important; }
+      body { top: 0 !important; }
+      .goog-text-highlight { background: none !important; box-shadow: none !important; }
+    </style>
+    <script>
+      new MutationObserver(function () { if (document.body && document.body.style.top && document.body.style.top !== "0px") document.body.style.top = "0px"; })
+        .observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["style"] });
+    </script>
+    <!-- Offline sandbox: external translation script disabled -->
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Google Translate Element - Hidden from user but functional -->
+    <div id="google_translate_element" aria-hidden="true" style="position: absolute; left: -9999px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0;"></div>
+
+    <noscript>
+      <div style="padding:24px;font-family:sans-serif;text-align:center;color:#171717">
+        <h1>JavaScript is required</h1>
+        <p>Please enable JavaScript in your browser to use Medikno.</p>
+      </div>
+    </noscript>
+
+
+    <!-- Emerald Noir launch splash — single flat noir screen, removed once React mounts -->
+    <div id="initial-loader" role="status" aria-label="Loading Medikno">
+      <style>
+        html, body { background: #0a0a0a; }
+        @keyframes mk-rise { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+        @keyframes mk-track { 0% { transform: translateX(-100%); } 100% { transform: translateX(320%); } }
+        @keyframes mk-orb {
+          0%, 100% { transform: scale(1) translate3d(0,0,0); opacity: .5; }
+          50% { transform: scale(1.25) translate3d(0,-12px,0); opacity: .9; }
+        }
+        @keyframes mk-breathe {
+          0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16,185,129,.28); }
+          50% { transform: scale(1.05); box-shadow: 0 0 42px 6px rgba(16,185,129,.22); }
+        }
+        @keyframes mk-ring {
+          0% { transform: scale(.9); opacity: .55; }
+          70% { transform: scale(1.45); opacity: 0; }
+          100% { transform: scale(1.45); opacity: 0; }
+        }
+        @keyframes mk-shine {
+          0% { background-position: -160% 0; }
+          100% { background-position: 260% 0; }
+        }
+        #initial-loader {
+          position: fixed; inset: 0; z-index: 99999;
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          background: #0a0a0a;
+          overflow: hidden;
+          font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+          transition: opacity .25s ease;
+          padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+        }
+        #initial-loader .mk-orb {
+          position: absolute; border-radius: 9999px; pointer-events: none;
+          filter: blur(60px); will-change: transform, opacity;
+        }
+        #initial-loader .mk-orb-1 {
+          width: 320px; height: 320px; background: rgba(16,185,129,.25);
+          top: 12%; left: 50%; margin-left: -160px;
+          animation: mk-orb 7s ease-in-out infinite;
+        }
+        #initial-loader .mk-orb-2 {
+          width: 260px; height: 260px; background: rgba(6,182,212,.16);
+          bottom: 10%; left: 18%;
+          animation: mk-orb 9s ease-in-out infinite 1s;
+        }
+        #initial-loader .mk-orb-3 {
+          width: 220px; height: 220px; background: rgba(16,185,129,.12);
+          bottom: 18%; right: 12%;
+          animation: mk-orb 8s ease-in-out infinite 2s;
+        }
+        #initial-loader .mk-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+        #initial-loader .mk-halo {
+          position: absolute; top: 0; left: 50%; margin-left: -34px;
+          width: 68px; height: 68px; border-radius: 22px;
+          border: 1px solid rgba(52,211,153,.45);
+          animation: mk-ring 2.6s ease-out infinite;
+        }
+        #initial-loader .mk-halo.mk-halo-2 { animation-delay: 1.3s; }
+        #initial-loader .mk-tile {
+          position: relative;
+          width: 68px; height: 68px; border-radius: 20px;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+          animation: mk-rise .6s ease-out both, mk-breathe 3.2s ease-in-out .6s infinite;
+        }
+        #initial-loader .mk-logo { width: 40px; height: 40px; object-fit: contain; }
+        #initial-loader .mk-mark { display: none; width: 26px; height: 26px; border-radius: 8px; background: #10b981; }
+        #initial-loader .mk-brand {
+          margin-top: 18px; font-size: 24px; font-weight: 600; letter-spacing: -.02em;
+          color: #fff;
+          background: linear-gradient(100deg, rgba(255,255,255,.72) 35%, #fff 50%, rgba(255,255,255,.72) 65%);
+          background-size: 220% 100%;
+          -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+          animation: mk-rise .6s ease-out .1s both, mk-shine 3.4s linear .8s infinite;
+        }
+        #initial-loader .mk-brand em { font-style: normal; color: #34d399; -webkit-text-fill-color: #34d399; }
+        #initial-loader .mk-sub {
+          margin-top: 6px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+          color: rgba(255,255,255,.34); text-align: center;
+          animation: mk-rise .6s ease-out .2s both;
+        }
+        #initial-loader .mk-track {
+          position: relative; margin-top: 26px; width: 140px; height: 2px; border-radius: 2px;
+          background: rgba(255,255,255,.08); overflow: hidden;
+          animation: mk-rise .6s ease-out .3s both;
+        }
+        #initial-loader .mk-track::after {
+          content: ""; position: absolute; inset: 0; width: 34%; border-radius: 2px;
+          background: linear-gradient(90deg, transparent, #10b981, transparent);
+          animation: mk-track 1.4s ease-in-out infinite;
+        }
+        #initial-loader.mk-out { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) {
+          #initial-loader .mk-track::after, #initial-loader .mk-orb,
+          #initial-loader .mk-halo, #initial-loader .mk-brand { animation: none; }
+          #initial-loader .mk-brand { -webkit-text-fill-color: #fff; }
+          #initial-loader .mk-tile { animation: mk-rise .01s both; }
+          #initial-loader .mk-sub, #initial-loader .mk-track { animation-duration: .01s; }
+        }
+      </style>
+
+      <span class="mk-orb mk-orb-1"></span>
+      <span class="mk-orb mk-orb-2"></span>
+      <span class="mk-orb mk-orb-3"></span>
+
+      <div class="mk-stage">
+        <span class="mk-halo"></span>
+        <span class="mk-halo mk-halo-2"></span>
+        <div class="mk-tile">
+          <img class="mk-logo" src="/medikno-logo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <span class="mk-mark"></span>
+        </div>
+        <div class="mk-brand">Medi<em>kno</em></div>
+        <div class="mk-sub">Dermatology AI</div>
+        <div class="mk-track"></div>
+      </div>
+
+    </div>
+    <script>
+      (function () {
+        var loader = document.getElementById('initial-loader');
+        if (!loader) return;
+        var MIN_VISIBLE_MS = 1400;
+        var shownAt = Date.now();
+        var hidden = false;
+
+        function remove() {
+          if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+          document.documentElement.style.background = '';
+          document.body.style.background = '';
+        }
+        function hide() {
+          if (hidden) return;
+          hidden = true;
+          loader.style.pointerEvents = 'none';
+          // Wait two frames so the app underneath is fully painted before the
+          // splash fades — otherwise the crossfade shows a half-blended screen.
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              loader.className = 'mk-out';
+              setTimeout(remove, 400);
+            });
+          });
+        }
+
+
+        function hideWhenReady() {
+          var waited = Date.now() - shownAt;
+          setTimeout(hide, Math.max(0, MIN_VISIBLE_MS - waited));
+        }
+
+        var root = document.getElementById('root');
+        // Real app content = root has children AND the React route splash
+        // (Suspense fallback) is no longer the thing being rendered. This keeps
+        // ONE continuous splash instead of handing over to a second one.
+        function appPainted() {
+          return !!root && root.children.length > 0 && !root.querySelector('[data-brand-splash]');
+        }
+        if (appPainted()) {
+          hideWhenReady();
+        } else if (root && 'MutationObserver' in window) {
+          var obs = new MutationObserver(function () {
+            if (appPainted()) {
+              obs.disconnect();
+              hideWhenReady();
+            }
+          });
+          obs.observe(root, { childList: true, subtree: true });
+        }
+        setTimeout(hide, 6000);
+      })();
+    </script>
+
+    <script>
+      // Self-heal a stale cached index.html: when a hashed chunk 404s the app
+      // never mounts and the user is left on a blank screen. Reload once with a
+      // cache-busting query so the fresh index.html + assets are fetched.
+      (function () {
+        var KEY = 'mk-chunk-reload';
+        function isChunkError(text) {
+          if (!text) return false;
+          return /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Loading chunk|ChunkLoadError|MIME type|Unexpected token '<'/i.test(text);
+        }
+        function heal(text) {
+          if (!isChunkError(text)) return;
+          try {
+            if (sessionStorage.getItem(KEY)) return;
+            sessionStorage.setItem(KEY, '1');
+          } catch (e) { /* private mode */ }
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {}).then(function () { location.reload(); });
+          } else {
+            location.reload();
+          }
+        }
+        window.addEventListener('error', function (e) {
+          heal((e && e.message) || (e && e.target && e.target.src) || '');
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason;
+          heal((r && (r.message || String(r))) || '');
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () { try { sessionStorage.removeItem(KEY); } catch (e) {} }, 20000);
+        });
+      })();
+    </script>
+
+
+
+
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

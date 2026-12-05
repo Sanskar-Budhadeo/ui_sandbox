@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Medikno Demo Video — Script &amp; Storyboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#fafafa;color:#171717;line-height:1.55}
+  .wrap{max-width:960px;margin:0 auto;padding:48px 24px}
+  .brand{font-size:20px;font-weight:800}.brand span{color:#10b981}
+  h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:14px 0 8px}
+  .lead{color:#525252;margin-bottom:28px;font-size:15px}
+  .meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  .chip{background:#171717;color:#fff;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e5e5;border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:24px}
+  th{background:#171717;color:#fff;text-align:left;padding:12px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  td{padding:14px;border-top:1px solid #e5e5e5;vertical-align:top}
+  td.scene{font-weight:700;color:#10b981;white-space:nowrap;width:80px}
+  td.time{font-family:monospace;color:#737373;white-space:nowrap;width:90px}
+  td.vo{font-style:italic;color:#171717}
+  td.text{color:#525252;font-size:12px}
+  h2{font-size:14px;color:#10b981;letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin:32px 0 12px;padding-bottom:8px;border-bottom:2px solid #171717}
+  .box{background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:20px;margin-bottom:16px}
+  ul{margin-left:22px}li{margin:4px 0}
+  .print{position:fixed;top:16px;right:16px;background:#10b981;color:#fff;padding:8px 14px;border-radius:8px;border:none;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  @media print{.print{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Download PDF</button>
+<div class="wrap">
+  <div class="brand">Medi<span>kno</span></div>
+  <h1>Demo Video Script &amp; Storyboard</h1>
+  <p class="lead">3-minute AI-generated demo video, played on the MR's tablet during doctor visits (2:30–5:30 mark of the pitch). Written for tools like Sora / Runway Gen-3 / HeyGen / Synthesia — each row is one shot with visual, on-screen text, and voice-over.</p>
+  <div class="meta">
+    <span class="chip">Duration: 3:00</span>
+    <span class="chip">Aspect: 16:9 · 1920×1080</span>
+    <span class="chip">Voice: Warm Indian-English, ~150 wpm</span>
+    <span class="chip">Music: Cinematic tech, low bed</span>
+    <span class="chip">10 scenes</span>
+  </div>
+
+  <h2>Scene-by-Scene Storyboard</h2>
+  <table>
+    <thead><tr><th>Scene</th><th>Time</th><th>Visual</th><th>On-Screen Text</th><th>Voice-Over</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="scene">S1 Hook</td><td class="time">0:00–0:15</td>
+        <td class="text">Close-up: dermatologist looking exhausted at 9pm, monitor glow, stack of paper case sheets. Slow push-in.</td>
+        <td class="text">"India sees 1 dermatologist for every 60,000 people."</td>
+        <td class="vo">Every day, an Indian dermatologist sees more skin than most global peers see in a week. And still writes case notes by hand.</td>
+      </tr>
+      <tr>
+        <td class="scene">S2 Problem</td><td class="time">0:15–0:30</td>
+        <td class="text">Quick cuts: handwritten prescription, missed follow-up call, patient scrolling WhatsApp for results.</td>
+        <td class="text">MISSED FOLLOW-UPS · SLOW DOCUMENTATION · NO IMAGING TRAIL</td>
+        <td class="vo">The result — missed follow-ups, thin documentation, and dermoscopy that never gets billed because it never gets captured.</td>
+      </tr>
+      <tr>
+        <td class="scene">S3 Reveal</td><td class="time">0:30–0:45</td>
+        <td class="text">Cut to black. Medikno logo animates in with soft green glow. Tagline appears.</td>
+        <td class="text">MEDIKNO · Dermatology, redesigned.</td>
+        <td class="vo">Medikno is a dermatology-first platform. Three parts. Built to work together, sold separately.</td>
+      </tr>
+      <tr>
+        <td class="scene">S4 EMR</td><td class="time">0:45–1:15</td>
+        <td class="text">Screen recording: DermaSheet EMR open. Doctor dictates. Voice Scribe types the SOAP note in real-time. Fitzpatrick + PASI panels visible.</td>
+        <td class="text">DermaSheet EMR · Voice Scribe · Auto SOAP</td>
+        <td class="vo">DermaSheet knows dermatology. Fitzpatrick, PASI, SCORAD, DLQI — built in. Speak; it types. In under a minute, your consult is documented, structured, and searchable.</td>
+      </tr>
+      <tr>
+        <td class="scene">S5 CDSS</td><td class="time">1:15–1:50</td>
+        <td class="text">Screen recording: dermoscopy image uploads. AI panel slides in with 3 differentials, confidence bars, and evidence citations.</td>
+        <td class="text">MEDIKNO CDSS · AI Differential · Evidence-linked</td>
+        <td class="vo">Medikno CDSS reads the image and the history. It doesn't decide for you — it argues for you. Three differentials, with confidence, with citations. You click the diagnosis. AI drafts the prescription.</td>
+      </tr>
+      <tr>
+        <td class="scene">S6 Device</td><td class="time">1:50–2:20</td>
+        <td class="text">Product hero shot: MediknoScan rotating on dark background. Cut to hand plugging it into a phone. Cut to close-up of a mole capture, polarised toggle.</td>
+        <td class="text">MEDIKNOSCAN · Polarised · 10× · USB-C</td>
+        <td class="vo">And MediknoScan — the dermatoscope built for the phone in your coat pocket. Polarised, ten-times optical, plug-in USB-C. The image is in the patient's chart before you lift it off the skin.</td>
+      </tr>
+      <tr>
+        <td class="scene">S7 Workflow</td><td class="time">2:20–2:35</td>
+        <td class="text">Split screen: doctor sees patient · image auto-tags to body site · AI suggests · Rx generated · patient gets WhatsApp with photo + Rx.</td>
+        <td class="text">CAPTURE → DECIDE → PRESCRIBE → ENGAGE</td>
+        <td class="vo">Capture. Decide. Prescribe. Engage. One workflow, forty seconds, zero paper.</td>
+      </tr>
+      <tr>
+        <td class="scene">S8 Proof</td><td class="time">2:35–2:45</td>
+        <td class="text">Big stat callouts fading in one at a time on dark background.</td>
+        <td class="text">90 min saved / day · ₹18,000 avg extra revenue / month · 41% follow-up rate</td>
+        <td class="vo">Ninety minutes back. Eighteen thousand rupees a month in documented dermoscopy. Follow-up rates nearly doubled.</td>
+      </tr>
+      <tr>
+        <td class="scene">S9 Trust</td><td class="time">2:45–2:55</td>
+        <td class="text">Row of doctor headshot testimonials with names, cities, clinic logos. Compliance badges: ISO, HIPAA, ABDM-ready.</td>
+        <td class="text">Built with 40+ Indian dermatologists · ABDM-ready · ISO 27001</td>
+        <td class="vo">Designed with Indian dermatologists. Compliant with Indian rules.</td>
+      </tr>
+      <tr>
+        <td class="scene">S10 CTA</td><td class="time">2:55–3:00</td>
+        <td class="text">Logo lockup. QR code + URL. Green accent pulse.</td>
+        <td class="text">Book a free 30-day trial · example.com/demo</td>
+        <td class="vo">Medikno. Ask your representative for a 30-day trial.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Voice-Over — Full Continuous Read</h2>
+  <div class="box">
+    <p style="font-style:italic;color:#171717">Every day, an Indian dermatologist sees more skin than most global peers see in a week — and still writes case notes by hand. The result: missed follow-ups, thin documentation, and dermoscopy that never gets billed because it never gets captured.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">Medikno is a dermatology-first platform. Three parts. Built to work together, sold separately.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">DermaSheet knows dermatology. Fitzpatrick, PASI, SCORAD, DLQI — built in. Speak; it types. In under a minute, your consult is documented, structured, searchable.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">Medikno CDSS reads the image and the history. It doesn't decide for you — it argues for you. Three differentials, with confidence, with citations. You click the diagnosis. AI drafts the prescription.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">And MediknoScan — the dermatoscope built for the phone in your coat pocket. Polarised, ten-times optical, plug-in USB-C. The image is in the patient's chart before you lift it off the skin.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">Capture. Decide. Prescribe. Engage. One workflow, forty seconds, zero paper.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">Ninety minutes back. Eighteen thousand rupees a month in documented dermoscopy. Follow-up rates nearly doubled. Designed with Indian dermatologists. Compliant with Indian rules.</p>
+    <p style="font-style:italic;color:#171717;margin-top:10px">Medikno. Ask your representative for a 30-day trial.</p>
+  </div>
+
+  <h2>Production Prompts (AI Video)</h2>
+  <div class="box">
+    <p><b>For Sora / Runway (cinematic B-roll):</b></p>
+    <ul>
+      <li>"Close-up of an Indian woman dermatologist in a white coat looking at a monitor at night, warm desk lamp, shallow depth of field, cinematic, 24fps, 5s"</li>
+      <li>"Product hero shot of a small handheld dermatoscope device rotating on a matte black background, subtle green rim light, studio quality, 4K, 5s"</li>
+      <li>"Doctor's hand holding a smartphone with a dermatoscope attached to the USB-C port, macro shot of the device tip near skin, soft clinical lighting, 5s"</li>
+    </ul>
+    <p style="margin-top:10px"><b>For HeyGen / Synthesia (VO + avatar option):</b></p>
+    <ul>
+      <li>Voice: "Indian English female, warm, mid-30s, medical presenter tone"</li>
+      <li>Pace: 150 wpm · Pauses: 0.4s between sentences · No background music under VO (music beds only in transitions)</li>
+    </ul>
+    <p style="margin-top:10px"><b>Screen recordings to capture from the live app:</b></p>
+    <ul>
+      <li>DermaSheet EMR — voice-to-SOAP flow (S4)</li>
+      <li>CDSS panel — image upload → differential appearance (S5)</li>
+      <li>Dermoscopy capture → auto-attach to patient chart (S6/S7)</li>
+      <li>Patient WhatsApp view with photo + Rx (S7)</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

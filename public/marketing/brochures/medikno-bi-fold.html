@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../page-overrides.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediKno Bi-Fold Brochure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --dark-bg: #0a0a0a;
+      --dark-card: #171717;
+      --dark-accent: #262626;
+      --light-text: #fafafa;
+      --muted-text: #a3a3a3;
+      --border-color: #404040;
+      --primary-accent: #10b981;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-bg);
+      color: var(--light-text);
+      line-height: 1.6;
+    }
+
+    .brochure-page {
+      width: 420mm;
+      height: 297mm;
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--dark-bg);
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .brochure-page:last-child {
+      page-break-after: auto;
+    }
+
+    .panel {
+      padding: 40px;
+      border-right: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel:last-child {
+      border-right: none;
+    }
+
+    .panel-inner {
+      width: 100%;
+      height: 100%;
+      transform-origin: top left;
+    }
+
+    .cover-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-card) 100%);
+    }
+
+    .logo-container {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 40px;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .logo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    h1 {
+      font-size: 50px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--light-text);
+      letter-spacing: -2px;
+    }
+
+    h2 {
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--light-text);
+      letter-spacing: -1px;
+    }
+
+    h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--light-text);
+    }
+
+    .tagline {
+      font-size: 22px;
+      color: var(--primary-accent);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .subtagline {
+      font-size: 18px;
+      color: var(--muted-text);
+      max-width: 500px;
+    }
+
+      p {
+        font-size: 16px;
+        color: var(--muted-text);
+        margin-bottom: 16px;
+        line-height: 1.7;
+      }
+
+      .device-placeholder {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 3px dashed #6b7280;
+        border-radius: 14px;
+        padding: 32px 20px;
+        text-align: center;
+        min-height: 240px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 20px 0;
+      }
+
+      .device-placeholder-icon {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 16px;
+        opacity: 0.3;
+      }
+
+      .device-placeholder-text {
+        font-size: 17px;
+        font-weight: 600;
+        color: #6b7280;
+        margin-bottom: 12px;
+      }
+
+      .device-specs {
+        background: white;
+        padding: 14px 20px;
+        border-radius: 8px;
+        margin-top: 14px;
+        font-size: 12px;
+        text-align: left;
+        border-left: 4px solid var(--primary-accent);
+        color: #6b7280;
+      }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .feature-card {
+      background: var(--dark-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .feature-card h4 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--light-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      margin-bottom: 0;
+    }
+
+    .step-card {
+      background: var(--dark-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .step-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--dark-accent);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--light-text);
+    }
+
+    .step-content p {
+      font-size: 14px;
+      margin-bottom: 0;
+    }
+
+    .cta-section {
+      background: var(--dark-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .cta-button {
+      display: inline-block;
+      background: var(--primary-accent);
+      color: var(--dark-bg);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      margin-top: 16px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .contact-item {
+      text-align: center;
+      padding: 16px;
+      background: var(--dark-accent);
+      border-radius: 10px;
+    }
+
+    .contact-item strong {
+      display: block;
+      color: var(--light-text);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .contact-item span {
+      color: var(--muted-text);
+      font-size: 14px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    ul li {
+      padding: 10px 0;
+      padding-left: 24px;
+      position: relative;
+      font-size: 15px;
+      color: var(--muted-text);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    ul li:last-child {
+      border-bottom: none;
+    }
+
+    ul li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--primary-accent);
+      font-weight: bold;
+    }
+
+    @media print {
+      @page {
+        size: A3 landscape;
+        margin: 0;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      .brochure-page {
+        width: 420mm;
+        height: 297mm;
+        margin: 0;
+        page-break-after: always;
+      }
+
+      .brochure-page:last-child {
+        page-break-after: auto;
+      }
+
+      .panel {
+        padding: 35px;
+      }
+
+      h1 { font-size: 48px; }
+      h2 { font-size: 32px; margin-bottom: 20px; }
+      h3 { font-size: 22px; margin-bottom: 14px; }
+      p, ul li { font-size: 14px; line-height: 1.6; }
+      
+      .feature-card, .step-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- FRONT SIDE -->
+  <div class="brochure-page">
+    
+    <!-- Left Panel: Cover -->
+    <div class="panel cover-panel">
+      <div class="panel-inner" data-fit>
+        <div class="logo-container">
+          <img data-marketing-asset="medikno-logo.png" alt="MediKno Logo">
+        </div>
+        <h1>MediKno</h1>
+        <p class="tagline">The New Intelligence in Dermatology.</p>
+        <p class="subtagline">From AI-powered diagnosis to complete post-consultation insight.</p>
+      </div>
+    </div>
+
+    <!-- Right Panel: Quick Preview -->
+    <div class="panel">
+      <div class="panel-inner" data-fit>
+        <h2>Transform Your Practice</h2>
+        <p style="font-size: 18px; color: var(--primary-accent); font-style: italic; margin-bottom: 30px;">From Scan to Strategy in Minutes</p>
+
+        <div class="feature-card" style="margin-bottom: 20px;">
+          <h4>
+            <i data-lucide="clock" width="24" height="24" color="#10b981"></i>
+            Save 5-10 Minutes Per Consultation
+          </h4>
+          <p>Streamline diagnostics and see more patients without compromising care quality.</p>
+        </div>
+
+        <div class="feature-card" style="margin-bottom: 20px;">
+          <h4>
+            <i data-lucide="brain" width="24" height="24" color="#10b981"></i>
+            95%+ AI Diagnostic Precision
+          </h4>
+          <p>Medical-grade accuracy for skin, hair, and scalp analysis powered by advanced AI.</p>
+        </div>
+
+        <div class="feature-card" style="margin-bottom: 20px;">
+          <h4>
+            <i data-lucide="smartphone" width="24" height="24" color="#10b981"></i>
+            Complete Patient Journey Tracking
+          </h4>
+          <p>Monitor treatment adherence and progress with integrated patient app.</p>
+        </div>
+
+        <div class="feature-card">
+          <h4>
+            <i data-lucide="award" width="24" height="24" color="#10b981"></i>
+            Clinical Excellence Redefined
+          </h4>
+          <p>Focus on treatment strategy while AI handles diagnostic groundwork.</p>
+        </div>
+
+        <div style="margin-top: 40px; padding: 30px; background: linear-gradient(135deg, var(--primary-accent), #059669); border-radius: 16px; text-align: center;">
+          <h3 style="color: var(--dark-bg); margin-bottom: 12px; font-size: 24px;">Ready to Transform Your Clinic?</h3>
+          <p style="color: var(--dark-bg); font-size: 16px; margin: 0;">Open to discover the complete MediKno ecosystem →</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BACK SIDE -->
+  <div class="brochure-page">
+    
+    <!-- Left Panel: Detailed Content -->
+    <div class="panel" style="padding-right: 20px;">
+      <div class="panel-inner">
+        <h2>A Seamless Revolution in Your Clinic Workflow</h2>
+        <p style="font-style: italic; color: var(--primary-accent); margin-bottom: 24px;">Imagine knowing your patient's full story before they even enter your room.</p>
+        <p>MediKno integrates directly into your clinic's patient journey, transforming every consultation from the moment patients arrive.</p>
+
+        <h3>From Scan to Strategy in Minutes</h3>
+
+        <div class="step-card">
+          <div class="step-icon">
+            <i data-lucide="user-check" width="24" height="24" color="#10b981"></i>
+          </div>
+          <div class="step-content">
+            <h4>Capture with Clarity</h4>
+            <p>Your receptionist captures high-resolution images using the intuitive MediKno device during patient intake.</p>
+            <div style="height: 220px; width: 100%; margin: 12px auto 0; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: transparent;">
+              <img data-marketing-asset="medikno-patient-interaction.png" alt="Patient Intake" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-icon">
+            <i data-lucide="brain" width="24" height="24" color="#10b981"></i>
+          </div>
+          <div class="step-content">
+            <h4>Analyze with AI</h4>
+            <p>AI analyzes images and generates a detailed diagnostic report with 95%+ precision, sent directly to your desktop.</p>
+            <div style="height: 220px; width: 100%; margin: 12px auto 0; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: transparent;">
+              <img data-marketing-asset="medikno-doctor-consultation.png" alt="Doctor Reviewing Report" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-icon">
+            <i data-lucide="clipboard-list" width="24" height="24" color="#10b981"></i>
+          </div>
+          <div class="step-content">
+            <h4>Plan with Foresight</h4>
+            <p>Review AI diagnosis and prepare personalized treatment plans before the patient enters your cabin.</p>
+          </div>
+        </div>
+
+        <h3>Key Features</h3>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h4>
+              <i data-lucide="zap" width="20" height="20" color="#10b981"></i>
+              Instant Analysis
+            </h4>
+            <p>95%+ precision in seconds for skin, hair, and scalp.</p>
+          </div>
+
+          <div class="feature-card">
+            <h4>
+              <i data-lucide="git-compare" width="20" height="20" color="#10b981"></i>
+              Then & Now
+            </h4>
+            <p>Compare photos from previous visits to track progress.</p>
+          </div>
+
+          <div class="feature-card">
+            <h4>
+              <i data-lucide="smartphone" width="20" height="20" color="#10b981"></i>
+              Patient App
+            </h4>
+            <p>Track medication adherence post-consultation.</p>
+          </div>
+
+          <div class="feature-card">
+            <h4>
+              <i data-lucide="shield-check" width="20" height="20" color="#10b981"></i>
+              HIPAA Compliant
+            </h4>
+            <p>Enterprise-grade security for all patient data.</p>
+          </div>
+        </div>
+
+        <h3>Why MediKno?</h3>
+        <ul>
+          <li>Save 5-10 minutes per consultation</li>
+          <li>See more patients without compromising care</li>
+          <li>Focus on treatment, not just diagnosis</li>
+          <li>Unlock post-consultation behavior insights</li>
+          <li>Operate at the top of your license</li>
+        </ul>
+
+        <div class="cta-section">
+          <h3 style="margin-bottom: 8px;">Step into the Future of Your Practice</h3>
+          <p style="margin-bottom: 16px;">Define your clinic as a leader in dermatological care</p>
+          <a href="#" class="cta-button">Request Your Personalized Demo</a>
+          
+          <div class="contact-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="contact-item">
+              <strong>Website</strong>
+              <span>example.com</span>
+            </div>
+            <div class="contact-item">
+              <strong>Email</strong>
+              <span>sales@example.com</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Panel: Contact & Additional Info -->
+    <div class="panel">
+      <div class="panel-inner" data-fit>
+        <h2>Get Started with MediKno</h2>
+        
+        <div style="background: var(--dark-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
+          <h3 style="margin-bottom: 20px; text-align: center;">Contact Information</h3>
+          <div class="contact-grid" style="grid-template-columns: 1fr; gap: 16px;">
+            <div class="contact-item" style="display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--dark-accent); border-radius: 10px;">
+              <i data-lucide="globe" width="20" height="20" color="#10b981"></i>
+              <div>
+                <strong style="display: block; margin-bottom: 4px;">Website</strong>
+                <span style="font-size: 16px;">example.com</span>
+              </div>
+            </div>
+            <div class="contact-item" style="display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--dark-accent); border-radius: 10px;">
+              <i data-lucide="mail" width="20" height="20" color="#10b981"></i>
+              <div>
+                <strong style="display: block; margin-bottom: 4px;">Email</strong>
+                <span style="font-size: 16px;">sales@example.com</span>
+              </div>
+            </div>
+            <div data-marketing-conditional="marketed-by-name.txt" style="display:none; font-size:11px; color:#cbd5e1; border-top:1px dashed var(--border-color); padding-top:12px; margin-top:12px; text-align:left; width:100%;">
+              Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: var(--dark-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px; margin-bottom: 24px;">
+          <h3 style="margin-bottom: 20px; text-align: center;">The MediKno Device</h3>
+          
+          <div style="height: 180px; width: 100%; background: transparent; border-radius: 12px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <img data-marketing-asset="medikno-device.png" alt="MediKno Device - AI Diagnostic Terminal" style="width: 100%; height: 100%; object-fit: contain;">
+          </div>
+          
+          <p style="margin-top: 16px; font-size: 14px; line-height: 1.7; text-align: center;">
+            Experience the perfect blend of advanced imaging technology and user-friendly design. 
+            The MediKno device transforms complex dermatological analysis into simple, actionable insights.
+          </p>
+        </div>
+
+        <div style="background: var(--dark-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; margin-bottom: 24px;">
+          <h3 style="margin-bottom: 12px;">About MediKno</h3>
+          <p style="font-size: 14px; line-height: 1.7;">Powered by a team of healthcare professionals and AI experts with over 8 years of experience in healthcare research and analysis, dedicated to bringing unparalleled precision to dermatological diagnostics.</p>
+        </div>
+
+        <div style="text-align: center; padding: 24px; background: linear-gradient(135deg, var(--primary-accent), #059669); border-radius: 16px;">
+          <h3 style="color: var(--dark-bg); margin-bottom: 12px; font-size: 22px;">Step into the Future</h3>
+          <p style="color: var(--dark-bg); font-size: 15px; margin-bottom: 16px;">Define your clinic as a leader in dermatological care</p>
+          <div style="background: var(--dark-bg); color: var(--light-text); padding: 12px 28px; border-radius: 10px; display: inline-block; font-weight: 600; font-size: 16px;">Request Your Personalized Demo</div>
+        </div>
+
+        <p style="text-align: center; margin-top: 24px; font-size: 13px; font-weight: 600; color: var(--primary-accent);">MediKno | Intelligent Dermatology. Better Outcomes.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function fitAll() {
+      document.querySelectorAll('[data-fit]').forEach(el => {
+        const parent = el.parentElement;
+        const scaleX = parent.clientWidth / el.scrollWidth;
+        const scaleY = parent.clientHeight / el.scrollHeight;
+        const scale = Math.min(scaleX, scaleY, 1);
+        
+        if (scale < 0.95) {
+          el.style.transform = `scale(${scale})`;
+        } else {
+          el.style.transform = 'scale(1)';
+        }
+      });
+    }
+
+    window.addEventListener('load', () => {
+      lucide.createIcons();
+      fitAll();
+    });
+    
+    window.addEventListener('resize', fitAll);
+    window.addEventListener('beforeprint', fitAll);
+  </script>
+<script src="../asset-overrides.js"></script>
+</body>
+</html>

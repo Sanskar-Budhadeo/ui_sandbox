@@ -1,0 +1,2 @@
+- Internal time validation uses internalBookingTime with an explicit future-only mode for public booking and Shuffle, so retrospective staff entry does not weaken patient booking.
+- List status actions share statusFlow and exclude completed visits, because reopening completion is not an ordinary clinical or financial status change.

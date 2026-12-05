@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Playwright
+# Playwright
+e2e/.auth/
+playwright-report/
+test-results/
+
+# QA automation run artefacts (generated)
+qa/results/
+agent-report/
+.supabase-deploy-state-*.txt
+
+# Supabase CLI local link config (auto-managed per branch by scripts/supabase-switch.ps1)
+.supabase/config.json
+supabase/.temp/
+.env.qa
+
+.env
+~$*

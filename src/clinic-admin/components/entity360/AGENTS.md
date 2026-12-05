@@ -1,0 +1,1 @@
+- 360° screens only read clinic-scoped masters; edits stay in the existing editors, so overviews never become a second place to change data.

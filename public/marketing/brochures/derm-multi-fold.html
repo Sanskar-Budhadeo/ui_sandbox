@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../page-overrides.js"></script>
+  <meta charset="UTF-8"/>
+  <title>Medikno for Dermatologists — Multi-Fold (4 panels)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="./styles/derm-brochure.css"/>
+  <style>
+    @page { size: A3 landscape; margin: 0 }
+
+    /* ── Lock every sheet to exact A3 landscape height (297mm) ── */
+    .sheet.fourfold {
+      width: 420mm !important;
+      height: 297mm !important;
+      max-height: 297mm !important;
+      min-height: 297mm !important;
+      overflow: hidden !important;
+      grid-template-rows: 297mm;
+    }
+    .sheet.fourfold > .sheet-inner {
+      height: 297mm !important;
+      max-height: 297mm !important;
+      min-height: 297mm !important;
+      overflow: hidden;
+      grid-template-rows: 297mm;
+    }
+
+    /* ── Panel base reset — fill full panel height ── */
+    .fourfold .panel {
+      padding: 12mm 11mm;
+      gap: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      height: 297mm;
+      max-height: 297mm;
+      box-sizing: border-box;
+    }
+
+    /* ── Typography scale ── */
+    .fourfold h1.display  { font-size: 36px; line-height: 1.04; letter-spacing: -.026em }
+    .fourfold h2.section  { font-size: 18px; font-weight: 800; line-height: 1.18; letter-spacing: -.015em }
+    .fourfold h3.kicker   { font-size: 14.5px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em }
+    .fourfold p.lede      { font-size: 11.5px; line-height: 1.55 }
+    .fourfold .eyebrow    { font-size: 8px; letter-spacing: .24em }
+    .fourfold .small      { font-size: 9px }
+
+    /* ── Gradient accent strip ── */
+    .panel-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg,#0ea5e9,#10b981);
+      margin-bottom: 9px;
+      flex-shrink: 0;
+    }
+
+    /* ── Dark cover overrides ── */
+    .fourfold .cover-dark { justify-content: flex-start }
+    .fourfold .cover-dark .brand-row { flex-shrink: 0 }
+    .fourfold .cover-dark .cta { padding: 9px 11px; gap: 5px; flex-shrink: 0 }
+    .fourfold .cover-dark .cta h4 { font-size: 13px }
+    .fourfold .cover-dark .cta .links { font-size: 10.5px; gap: 4px }
+    .fourfold .tags { gap: 4px }
+    .fourfold .tag { font-size: 8px; padding: 2px 7px }
+    .fourfold .callout { padding: 9px 11px; flex-shrink: 0 }
+    .fourfold .callout .q { font-size: 13px; line-height: 1.45 }
+    .fourfold .callout .a { font-size: 9.5px; margin-top: 4px }
+
+    /* ── KPI stat cards ── */
+    .mf-kpi {
+      padding: 7px 9px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid rgba(0,0,0,.07);
+      box-shadow: 0 1px 4px rgba(0,0,0,.04);
+      flex-shrink: 0;
+    }
+    .mf-kpi .n {
+      font-size: 24px; font-weight: 800;
+      color: var(--derm); letter-spacing: -.02em; line-height: 1;
+    }
+    .mf-kpi .n i { font-style: normal; font-size: 14px }
+    .mf-kpi .l { font-size: 9px; line-height: 1.4; color: #52525b; margin-top: 3px }
+
+    /* ── All-in-one stack summary ── */
+    .mf-stack {
+      background: #fff; border-radius: 8px;
+      border: 1px solid #e5e7eb; padding: 7px 9px; flex-shrink: 0;
+    }
+    .mf-stack-h {
+      font-size: 8px; font-weight: 800; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--derm-2); margin-bottom: 4px;
+    }
+    .mf-stack-row { font-size: 9.5px; line-height: 1.55; color: #27272a }
+    .mf-stack-row b { font-weight: 700 }
+
+    /* ── Compact feature list ── */
+    .mf-feat { display: grid; gap: 4px; flex-shrink: 0 }
+    .mf-feat .r {
+      display: grid; grid-template-columns: 9px 1fr; gap: 4px;
+      font-size: 9.5px; line-height: 1.38; color: #3f3f46;
+    }
+    .mf-feat .r::before { content: "✓"; color: var(--accent); font-weight: 800; font-size: 8.5px; line-height: 1.5 }
+    .mf-feat .r b { color: #0a0a0a; font-weight: 700 }
+
+    /* ── Screenshot image strips ── */
+    .mf-img {
+      width: 100%; flex-shrink: 0;
+      object-fit: cover; border-radius: 7px;
+      background: #f1f5f9; display: block;
+    }
+    .mf-img.h-sm  { height: 36mm }
+    .mf-img.h-md  { height: 46mm }
+    .mf-img.h-lg  { height: 58mm }
+    /* fill: stretches to absorb all remaining panel space */
+    .mf-img.fill  { flex: 1; min-height: 28mm; flex-shrink: 1; height: 0 }
+
+    /* ── Category block ── */
+    .mf-block {
+      background: #f7f7f5; border-radius: 7px;
+      padding: 6px 8px; flex-shrink: 0;
+    }
+    .mf-block-h {
+      font-size: 8px; font-weight: 800; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--derm-2); margin-bottom: 4px;
+    }
+
+    /* ── Chip tags ── */
+    .mf-chip {
+      display: inline-block; font-size: 8px; font-weight: 700;
+      letter-spacing: .09em; text-transform: uppercase;
+      padding: 2px 5px; border-radius: 99px;
+      background: #ecfdf5; color: #047857; margin: 1px 2px 0 0;
+    }
+
+    /* ── Small stat row inside dark panel ── */
+    .mf-mini-stat {
+      font-size: 9px; line-height: 1.4; color: #e2e8f0;
+    }
+    .mf-mini-stat b { color: #fff; display: block; font-size: 14px; font-weight: 800; letter-spacing: -.01em }
+
+    /* ── Source citation ── */
+    .mf-source {
+      font-size: 8px; color: #9ca3af; margin-top: 8px;
+      padding-top: 6px; border-top: 1px solid #f3f4f6; flex-shrink: 0;
+    }
+
+    /* ── Spacer helper ── */
+    .mf-gap4  { height: 8px;  flex-shrink: 0 }
+    .mf-gap6  { height: 12px; flex-shrink: 0 }
+    .mf-gap8  { height: 16px; flex-shrink: 0 }
+    .mf-gap10 { height: 20px; flex-shrink: 0 }
+
+    /* ── Push footer-ish elements to the bottom of the panel ── */
+    .fourfold .panel > .mf-source,
+    .fourfold .panel > .panel-foot,
+    .fourfold .panel > .callout:last-child {
+      margin-top: auto;
+    }
+    /* For panels whose primary image should absorb extra height */
+    .fourfold .mf-img.fill { max-height: 110mm }
+  </style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand"><img data-marketing-asset="medikno-logo.png" alt=""/><span>Medi<i>kno</i></span></div>
+  <div class="title">Dermatologist Multi-Fold · A3 landscape × 2 sides (4 panels)</div>
+  <div class="spacer"></div>
+  <a class="btn ghost" href="../index.html">← Marketing Kit</a>
+  <button data-print-btn>Download as PDF</button>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     OUTSIDE — Print on back; folds so:  Back | Flap | Cover
+     ═══════════════════════════════════════════════════════════ -->
+<section class="sheet fourfold">
+
+  <!-- ① Back / Contact (dark) ─────────────────────────────── -->
+  <div class="panel cover-dark">
+    <div class="brand-row"><img data-marketing-asset="medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+    <div class="mf-gap10"></div>
+
+    <div class="eyebrow">Talk to us</div>
+    <div class="mf-gap4"></div>
+    <h2 class="section" style="color:#fff">Single chair or<br/>twelve branches —<br/><em style="font-family:'Instrument Serif',serif;font-weight:400;color:#7dd3fc">we'll tailor it.</em></h2>
+    <div class="mf-gap6"></div>
+    <p class="lede" style="color:#cbd5e1;font-size:10.5px">Deployment plan &amp; pricing within 48 hours. Most clinics go live in 5 working days.</p>
+
+    <div class="mf-gap8"></div>
+    <div class="cta" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)">
+      <h4 style="color:#7dd3fc">Book a demo</h4>
+      <div class="links">
+        <span><i>›</i>example.com/demo</span>
+        <span><i>›</i>sales@example.com</span>
+      </div>
+    </div>
+
+    <div class="mf-gap8"></div>
+    <div style="background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.1)">
+      <div style="font-size:8px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#7dd3fc;margin-bottom:7px">Why Medikno?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div class="mf-mini-stat"><b>3.4×</b>faster documentation</div>
+        <div class="mf-mini-stat"><b>92%</b>lesion grading concordance</div>
+        <div class="mf-mini-stat"><b>+40%</b>aesthetic conversion</div>
+        <div class="mf-mini-stat"><b>81/100</b>avg patient NPS</div>
+      </div>
+    </div>
+
+    <div class="mf-gap8"></div>
+    <div class="tags">
+      <span class="tag g">ISO 27001</span>
+      <span class="tag b">ABDM ready</span>
+      <span class="tag">DPDP</span>
+      <span class="tag">Made in India</span>
+    </div>
+    <div class="panel-foot" style="border-top:1px solid rgba(255,255,255,.1);padding-top:8px">
+      <div class="small" style="color:rgba(255,255,255,.4)">© Medikno 2026 · example.com · sales@example.com</div>
+      <div data-marketing-conditional="marketed-by-name.txt" style="display:none;font-size:8px;color:rgba(255,255,255,.35);padding-top:4px">
+        Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② Why Switch / Stats ─────────────────────────────────── -->
+  <div class="panel" style="background:#f0f9ff">
+    <div class="panel-bar"></div>
+    <div class="eyebrow derm">Why dermatologists switch</div>
+    <div class="mf-gap4"></div>
+    <h2 class="section">The numbers behind<br/>a happier clinic.</h2>
+    <div class="mf-gap8"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+      <div class="mf-kpi"><div class="n">3.4<i>×</i></div><div class="l">faster documentation per consult</div></div>
+      <div class="mf-kpi"><div class="n">92<i>%</i></div><div class="l">concordance on validated lesion grading</div></div>
+      <div class="mf-kpi"><div class="n">+40<i>%</i></div><div class="l">aesthetic package conversion rate</div></div>
+      <div class="mf-kpi"><div class="n">81<span style="font-size:11px;font-weight:600;color:#9ca3af">/100</span></div><div class="l">average patient NPS post-rollout</div></div>
+    </div>
+
+    <div class="mf-gap8"></div>
+    <div class="mf-stack">
+      <div class="mf-stack-h">All-in-one platform</div>
+      <div class="mf-stack-row">
+        <b>Hardware:</b> Dermatoscope · Trichoscope · Kiosk<br/>
+        <b>Clinical:</b> DermaSheet EMR · Digital Twin · Scoring · Consent<br/>
+        <b>AI:</b> Medikno LLM · Voice Scribe · CDSS · Semantic Search<br/>
+        <b>Patient:</b> Branded App · Wallet · Loyalty · Teleconsult<br/>
+        <b>Growth:</b> Social Gen · CRM · UTM ROI · Reviews<br/>
+        <b>Ops:</b> Billing · Packages · Inventory · HR · MIS · Franchise
+      </div>
+    </div>
+
+    <div class="mf-source">Source: Medikno pilot cohort, FY25–26.</div>
+  </div>
+
+  <!-- ③ Manifesto ──────────────────────────────────────────── -->
+  <div class="panel">
+    <div class="panel-bar"></div>
+    <div class="eyebrow derm">Our point of view</div>
+    <div class="mf-gap4"></div>
+    <h2 class="section">Dermatology deserves<br/>software designed for it.</h2>
+    <div class="mf-gap6"></div>
+    <p style="font-size:10.5px;line-height:1.5;color:#3f3f46">Generic EMRs treat skin as a checkbox. Medikno treats it as the entire stack — lesion, site, score, photo, drug, package, follow-up.</p>
+
+    <div class="mf-gap8"></div>
+    <img class="mf-img h-lg fill" data-marketing-asset="feature-emr-dermasheet.jpg" alt="" style="box-shadow:0 2px 10px rgba(0,0,0,.08)"/>
+
+    <div class="mf-gap8"></div>
+    <div class="callout b" style="background:linear-gradient(135deg,#eff6ff,#f0f9ff);border:1px solid #bfdbfe">
+      <div class="q">"It's the first time my EMR, my scope and my patient app talk to each other."</div>
+      <div class="a">— Dr. K. Rao, Senior Dermatologist</div>
+    </div>
+  </div>
+
+  <!-- ④ Cover (dark) ──────────────────────────────────────── -->
+  <div class="panel cover-dark" style="border-right:none">
+    <div class="brand-row"><img data-marketing-asset="medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+    <div class="mf-gap10"></div>
+
+    <div class="eyebrow">Dermatology Platform · 2026</div>
+    <div class="mf-gap6"></div>
+    <h1 class="display" style="color:#fff">One platform.<br/><em style="font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:#7dd3fc">One million</em><br/>better skin days.</h1>
+    <div class="mf-gap8"></div>
+    <p class="lede" style="color:#94a3b8;font-size:10.5px">Dermatoscope, EMR, AI and patient app — engineered to work as one product.</p>
+
+    <div class="mf-gap10"></div>
+    <!-- Device image: fixed height, centered, with radial glow backdrop -->
+    <div style="flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:12px;background:radial-gradient(ellipse 80% 70% at 50% 60%,rgba(14,165,233,.18) 0%,rgba(12,74,110,.12) 55%,transparent 100%);overflow:hidden">
+      <img data-marketing-asset="medikno-device-angle.png" alt="Medikno dermatoscope"
+           style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;filter:drop-shadow(0 14px 28px rgba(0,0,0,.7)) drop-shadow(0 4px 8px rgba(14,165,233,.25))"/>
+    </div>
+
+    <div class="mf-gap8"></div>
+    <div class="small" style="color:#94a3b8;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding-top:7px;flex-shrink:0">
+      <span>example.com</span>
+      <span style="letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#7dd3fc">Open →</span>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     INSIDE — four feature panels when fully open
+     ═══════════════════════════════════════════════════════════ -->
+<section class="sheet fourfold">
+
+  <!-- 01 · CAPTURE ────────────────────────────────────────── -->
+  <div class="panel">
+    <div class="panel-bar"></div>
+    <div class="eyebrow derm">01 · Capture</div>
+    <div class="mf-gap4"></div>
+    <h3 class="kicker">Dermatoscope &amp; clinical imaging.</h3>
+    <div class="mf-gap6"></div>
+
+    <img class="mf-img h-md fill" data-marketing-asset="medikno-device-front.png" alt=""/>
+    <div class="mf-gap6"></div>
+
+    <p style="font-size:9.5px;line-height:1.45;color:#52525b">20× P/NP optical USB-C scope — auto-files into DermaSheet with site, side, date &amp; lesion ID.</p>
+    <div class="mf-gap6"></div>
+
+    <div class="mf-feat">
+      <div class="r"><div><b>Smart Photography</b> — guided viewfinder (face, scalp, nails, trunk).</div></div>
+      <div class="r"><div><b>Annotation canvas</b> — measure, mark, draw, pin findings.</div></div>
+      <div class="r"><div><b>Lesion timeline</b> — visit-over-visit visual diff.</div></div>
+      <div class="r"><div><b>Trichoscopy</b> — scalp grid &amp; hair-density mapping.</div></div>
+      <div class="r"><div><b>Body map / Digital Twin</b> — SVG body overlays, pinned.</div></div>
+      <div class="r"><div><b>Mobile scope</b> — Android USB workflow.</div></div>
+      <div class="r"><div><b>Kiosk &amp; QR check-in</b> — branch-aware self-service.</div></div>
+    </div>
+
+    <div class="mf-gap6"></div>
+    <div class="mf-block">
+      <div class="mf-block-h">Validated scoring</div>
+      <div style="margin-top:2px">
+        <span class="mf-chip">PASI</span><span class="mf-chip">EASI</span><span class="mf-chip">SCORAD</span><span class="mf-chip">MASI</span><span class="mf-chip">SALT</span><span class="mf-chip">DLQI</span><span class="mf-chip">GAGS</span><span class="mf-chip">VASI</span><span class="mf-chip">UAS-7</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 · DOCUMENT / DECIDE ──────────────────────────────── -->
+  <div class="panel">
+    <div class="panel-bar"></div>
+    <div class="eyebrow derm">02 · Document &amp; Decide</div>
+    <div class="mf-gap4"></div>
+    <h3 class="kicker">DermaSheet EMR &amp; AI.</h3>
+    <div class="mf-gap6"></div>
+
+    <img class="mf-img h-sm fill" data-marketing-asset="feature-emr-dermasheet.jpg" alt=""/>
+    <div class="mf-gap6"></div>
+
+    <p style="font-size:9.5px;line-height:1.45;color:#52525b">7-tab dermatology-native EMR — history, exam, scoring, photos, Dx, Rx, journey — with AI on every screen.</p>
+    <div class="mf-gap6"></div>
+
+    <div class="mf-block">
+      <div class="mf-block-h">Clinical EMR</div>
+      <div class="mf-feat" style="margin-top:4px">
+        <div class="r"><div><b>Skin · Hair · Aesthetics templates</b> — acne, eczema, psoriasis, AGA, melasma, vitiligo.</div></div>
+        <div class="r"><div><b>Quick Rx</b> — generic + brand library, dose calc, interaction checks.</div></div>
+        <div class="r"><div><b>Digital consent</b> — auto-mapped forms for laser, peel, fillers, PRP.</div></div>
+        <div class="r"><div><b>Patient 360 &amp; Journey</b> — chronological timeline, 6 interaction types.</div></div>
+      </div>
+    </div>
+
+    <div class="mf-gap6"></div>
+    <img class="mf-img h-sm" data-marketing-asset="feature-ai-cdss.jpg" alt=""/>
+    <div class="mf-gap6"></div>
+
+    <div class="mf-block">
+      <div class="mf-block-h">AI &amp; CDSS</div>
+      <div class="mf-feat" style="margin-top:4px">
+        <div class="r"><div><b>"Hey Medikno" voice scribe</b> — wake-word SOAP with ICD-10.</div></div>
+        <div class="r"><div><b>Medikno LLM</b> — facial, hair &amp; skin visual reporting.</div></div>
+        <div class="r"><div><b>Dx → Drug protocols</b> — diagnosis-mapped Rx + procedure plan.</div></div>
+        <div class="r"><div><b>Vector semantic search</b> — across patients, drugs, diagnoses.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 · ENGAGE + GROW ──────────────────────────────────── -->
+  <div class="panel">
+    <div class="panel-bar"></div>
+    <div class="eyebrow derm">03 · Engage &amp; Grow</div>
+    <div class="mf-gap4"></div>
+    <h3 class="kicker">Patient app &amp; marketing.</h3>
+    <div class="mf-gap6"></div>
+
+    <img class="mf-img h-sm fill" data-marketing-asset="feature-patient-app.jpg" alt=""/>
+    <div class="mf-gap6"></div>
+
+    <p style="font-size:9.5px;line-height:1.45;color:#52525b">Branded iOS + Android app and a built-in marketing engine — turn every visit into a long-term relationship, prove ROI on every rupee.</p>
+    <div class="mf-gap6"></div>
+
+    <div class="mf-block">
+      <div class="mf-block-h">Branded patient app</div>
+      <div class="mf-feat" style="margin-top:4px">
+        <div class="r"><div><b>Appointments &amp; teledermatology</b> — branch-aware video consults.</div></div>
+        <div class="r"><div><b>e-Rx · reports · photo journey</b> — signed Rx, before/after gallery.</div></div>
+        <div class="r"><div><b>Loyalty wallet &amp; membership</b> — recharge, redeem, referrals.</div></div>
+        <div class="r"><div><b>Wellness Assistant &amp; NPS</b> — GPT-4o-mini, QR feedback.</div></div>
+      </div>
+    </div>
+
+    <div class="mf-gap6"></div>
+    <img class="mf-img h-sm" data-marketing-asset="feature-marketing-crm.jpg" alt=""/>
+    <div class="mf-gap6"></div>
+
+    <div class="mf-block">
+      <div class="mf-block-h">Marketing &amp; CRM</div>
+      <div class="mf-feat" style="margin-top:4px">
+        <div class="r"><div><b>AI Social Media Generator</b> — Reels, carousels, captions, multi-language.</div></div>
+        <div class="r"><div><b>UTM CRM &amp; drip</b> — Meta, Google, WhatsApp, SMS; unified inbox.</div></div>
+        <div class="r"><div><b>Before/after collages</b> + Google reviews auto-prompted.</div></div>
+        <div class="r"><div><b>Counsellor quotes</b> — WhatsApp PDF estimates in one tap.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 · RUN THE CLINIC ─────────────────────────────────── -->
+  <div class="panel" style="border-right:none">
+    <div class="panel-bar"></div>
+    <div class="eyebrow derm">04 · Run the clinic</div>
+    <div class="mf-gap4"></div>
+    <h3 class="kicker">Billing, ops &amp; MIS.</h3>
+    <div class="mf-gap6"></div>
+
+    <img class="mf-img h-sm fill" data-marketing-asset="feature-billing-ops.jpg" alt=""/>
+    <div class="mf-gap6"></div>
+
+    <p style="font-size:9.5px;line-height:1.45;color:#52525b">The unglamorous backbone — billing, packages, inventory, HR and multi-branch — so your team can focus on patients.</p>
+    <div class="mf-gap6"></div>
+
+    <div class="mf-block">
+      <div class="mf-block-h">Billing &amp; packages</div>
+      <div class="mf-feat" style="margin-top:4px">
+        <div class="r"><div><b>GST/HSN master</b> + custom tax &amp; doctor-branch pricing matrix.</div></div>
+        <div class="r"><div><b>Multi-session packages</b> — wallet, membership, instalments.</div></div>
+        <div class="r"><div><b>Group billing</b> · refunds · back-dated invoices · bulk discounts.</div></div>
+      </div>
+    </div>
+
+    <div class="mf-gap6"></div>
+    <div class="mf-block">
+      <div class="mf-block-h">Inventory &amp; HR</div>
+      <div class="mf-feat" style="margin-top:4px">
+        <div class="r"><div><b>PO/GRN, batch + expiry, cold-chain IoT</b>, auto-deduction on procedure.</div></div>
+        <div class="r"><div><b>Doctor onboarding</b>, commissions, roster, role matrix.</div></div>
+      </div>
+    </div>
+
+    <div class="mf-gap6"></div>
+    <div class="mf-block">
+      <div class="mf-block-h">Multi-branch &amp; MIS</div>
+      <div style="font-size:9px;line-height:1.5;color:#3f3f46;margin-top:3px">
+        Branch-aware kiosks · centralized pricing · franchise royalty · clinical + financial + inventory + marketing dashboards · ABDM-ready · ISO 27001 · DPDP.
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<script src="/marketing/asset-overrides.js"></script>
+<script src="/marketing/print-helper.js"></script>
+</body>
+</html>

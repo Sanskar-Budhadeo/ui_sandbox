@@ -1,0 +1,1 @@
+export const BOOKING_SUCCESS_DURATION_MS = 1500;

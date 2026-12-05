@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../page-overrides.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medikno Risk Assessment | Professional Brochure</title>
+  <link rel="stylesheet" href="styles/brochure-common.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Dark Professional Theme */
+    :root {
+      --dark-bg: #0a0a0a;
+      --dark-card: #171717;
+      --dark-accent: #1f1f1f;
+      --dark-border: #2a2a2a;
+      --light-text: #e5e5e5;
+      --muted-text: #9ca3af;
+      --subtle-accent: #3f3f46;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--dark-bg);
+      color: var(--light-text);
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .brochure-page {
+      width: 8.5in;
+      height: 11in;
+      background: var(--dark-bg);
+      margin: 0 auto;
+      position: relative;
+      overflow: visible;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .page-inner {
+      padding: 0.5in;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Section */
+    .dark-header {
+      background: linear-gradient(135deg, var(--dark-card) 0%, var(--dark-accent) 100%);
+      border: 1px solid var(--dark-border);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dark-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--dark-accent);
+      border: 2px solid var(--dark-border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dark-header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--light-text);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .dark-header .subtitle {
+      font-size: 16px;
+      color: var(--muted-text);
+      font-weight: 500;
+    }
+
+    /* Feature Grid */
+    .dark-feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .dark-feature-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .dark-feature-card:hover {
+      border-color: var(--subtle-accent);
+      transform: translateY(-2px);
+    }
+
+    .dark-icon-box {
+      width: 48px;
+      height: 48px;
+      background: var(--dark-accent);
+      border: 1px solid var(--dark-border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .dark-feature-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--light-text);
+      margin-bottom: 0.5rem;
+    }
+
+    .dark-feature-card p {
+      font-size: 13px;
+      color: var(--muted-text);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Risk Assessment Section */
+    .risk-assessment-section {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .risk-assessment-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--light-text);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .risk-levels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .risk-level-item {
+      background: var(--dark-accent);
+      border: 1px solid var(--dark-border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .risk-level-item .level-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.25rem;
+    }
+
+    .risk-level-item .level-range {
+      font-size: 13px;
+      color: var(--muted-text);
+      font-weight: 500;
+    }
+
+    .level-excellent { color: #10b981; }
+    .level-good { color: #84cc16; }
+    .level-average { color: #f59e0b; }
+    .level-poor { color: #ef4444; }
+    .level-critical { color: #dc2626; }
+
+    /* Benefits Section */
+    .benefits-section {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .benefits-section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--light-text);
+      margin-bottom: 1rem;
+    }
+
+    .benefits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: var(--dark-accent);
+      border-radius: 8px;
+    }
+
+    .benefit-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .benefit-item p {
+      font-size: 13px;
+      color: var(--muted-text);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Footer */
+    .dark-footer {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .dark-footer .qr-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .dark-qr-code {
+      width: 80px;
+      height: 80px;
+      background: white;
+      border: 2px solid var(--dark-border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #000;
+      text-align: center;
+      padding: 0.5rem;
+    }
+
+    .qr-info {
+      text-align: left;
+    }
+
+    .qr-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--light-text);
+      margin-bottom: 0.25rem;
+    }
+
+    .qr-info p {
+      font-size: 12px;
+      color: var(--muted-text);
+      margin: 0;
+    }
+
+    .contact-info {
+      font-size: 12px;
+      color: var(--muted-text);
+      margin-top: 0.75rem;
+    }
+
+    .contact-info a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--dark-bg);
+      }
+
+      .brochure-page {
+        box-shadow: none;
+        margin: 0;
+        page-break-after: always;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color-adjust: exact;
+      }
+
+      h1, h2, h3, h4, h5, h6 {
+        margin-bottom: 0.4em;
+        line-height: 1.15;
+      }
+
+      p {
+        margin-bottom: 0.7em;
+        line-height: 1.45;
+      }
+
+      [data-lucide] {
+        width: calc(100% * 0.95);
+        height: calc(100% * 0.95);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="brochure-page">
+    <div class="page-inner" data-fit>
+      
+      <!-- Header -->
+      <div class="dark-header">
+        <div class="logo-section">
+          <div class="logo-icon">
+            <i data-lucide="shield-check" stroke="#e5e5e5" width="28" height="28"></i>
+          </div>
+          <div>
+            <h1>Medikno</h1>
+            <p class="subtitle">AI-Powered Risk Assessment Platform</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="dark-feature-grid">
+        <div class="dark-feature-card">
+          <div class="dark-icon-box">
+            <i data-lucide="brain" stroke="#9ca3af" width="24" height="24"></i>
+          </div>
+          <h3>AI Analysis</h3>
+          <p>Advanced algorithms analyze ingredient safety and interactions in real-time</p>
+        </div>
+
+        <div class="dark-feature-card">
+          <div class="dark-icon-box">
+            <i data-lucide="activity" stroke="#9ca3af" width="24" height="24"></i>
+          </div>
+          <h3>Real-Time Scoring</h3>
+          <p>Instant risk assessment with detailed scoring across multiple categories</p>
+        </div>
+
+        <div class="dark-feature-card">
+          <div class="dark-icon-box">
+            <i data-lucide="file-text" stroke="#9ca3af" width="24" height="24"></i>
+          </div>
+          <h3>Detailed Reports</h3>
+          <p>Comprehensive risk reports with actionable insights and recommendations</p>
+        </div>
+
+        <div class="dark-feature-card">
+          <div class="dark-icon-box">
+            <i data-lucide="users" stroke="#9ca3af" width="24" height="24"></i>
+          </div>
+          <h3>Patient-Centric</h3>
+          <p>Personalized assessments based on individual health profiles and history</p>
+        </div>
+      </div>
+
+      <!-- Risk Assessment Section -->
+      <div class="risk-assessment-section">
+        <h2>
+          <i data-lucide="gauge" stroke="#e5e5e5" width="24" height="24"></i>
+          Risk Scoring System
+        </h2>
+        <p style="font-size: 13px; color: var(--muted-text); line-height: 1.5; margin-bottom: 1rem;">
+          Our proprietary scoring algorithm evaluates products across multiple dimensions, providing clear, actionable risk levels.
+        </p>
+        <div class="risk-levels">
+          <div class="risk-level-item">
+            <div class="level-label level-excellent">Excellent</div>
+            <div class="level-range">85-100</div>
+          </div>
+          <div class="risk-level-item">
+            <div class="level-label level-good">Good</div>
+            <div class="level-range">70-84</div>
+          </div>
+          <div class="risk-level-item">
+            <div class="level-label level-average">Average</div>
+            <div class="level-range">50-69</div>
+          </div>
+          <div class="risk-level-item">
+            <div class="level-label level-poor">Poor</div>
+            <div class="level-range">30-49</div>
+          </div>
+          <div class="risk-level-item">
+            <div class="level-label level-critical">Critical</div>
+            <div class="level-range">0-29</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benefits Section -->
+      <div class="benefits-section">
+        <h2>Professional Benefits</h2>
+        <div class="benefits-list">
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i data-lucide="check-circle" stroke="#10b981" width="18" height="18"></i>
+            </div>
+            <p><strong style="color: var(--light-text);">Evidence-Based:</strong> Backed by medical research and regulatory databases</p>
+          </div>
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i data-lucide="clock" stroke="#10b981" width="18" height="18"></i>
+            </div>
+            <p><strong style="color: var(--light-text);">Time-Saving:</strong> Instant analysis reduces consultation time by 60%</p>
+          </div>
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i data-lucide="shield" stroke="#10b981" width="18" height="18"></i>
+            </div>
+            <p><strong style="color: var(--light-text);">Risk Mitigation:</strong> Identify potential issues before they become problems</p>
+          </div>
+          <div class="benefit-item">
+            <div class="benefit-icon">
+              <i data-lucide="bar-chart" stroke="#10b981" width="18" height="18"></i>
+            </div>
+            <p><strong style="color: var(--light-text);">Data-Driven:</strong> Track trends and outcomes across your patient base</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="dark-footer">
+        <div class="qr-section">
+          <div class="dark-qr-code" id="qr-code-footer">
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <i data-lucide="qr-code" stroke="#000" width="48" height="48"></i>
+              <span style="font-size: 8px; margin-top: 4px;">Scan to Learn More</span>
+            </div>
+          </div>
+          <div class="qr-info">
+            <h4>Get Started Today</h4>
+            <p>Scan to access our platform</p>
+            <p style="font-weight: 600; color: var(--light-text); margin-top: 0.25rem;">example.com</p>
+          </div>
+        </div>
+        <div class="contact-info">
+          <strong>Contact:</strong> <a href="mailto:sales@example.com">sales@example.com</a>
+        
+          <div data-marketing-conditional="marketed-by-name.txt" style="display:none; font-size:10px; color:#cbd5e1; border-top:1px dashed var(--dark-border); padding-top:6px; margin-top:8px;">
+            Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Auto-fit scaling script -->
+  <script>
+    function fitAll() {
+      const wrappers = document.querySelectorAll('[data-fit]');
+      wrappers.forEach((w) => {
+        const parent = w.parentElement;
+        if (!parent) return;
+
+        w.style.transform = '';
+        w.style.width = '';
+
+        const availH = parent.clientHeight;
+        const fullH = w.scrollHeight;
+
+        if (fullH > availH) {
+          const scale = (availH - 8) / fullH;
+          w.style.transform = `scale(${scale})`;
+          w.style.transformOrigin = 'top left';
+          w.style.width = `${100 / scale}%`;
+        }
+      });
+    }
+    
+    window.addEventListener('load', () => {
+      lucide.createIcons();
+      fitAll();
+    });
+    window.addEventListener('resize', fitAll);
+    window.addEventListener('beforeprint', fitAll);
+  </script>
+<script src="../asset-overrides.js"></script>
+</body>
+</html>

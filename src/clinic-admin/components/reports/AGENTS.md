@@ -1,0 +1,2 @@
+- All Bookings summary/charts/register load via member-checked get_clinic_booking_summary/get_clinic_booking_register (server joins, 25-row pages), so large clinics never pull raw rows into the browser.
+- Report and 360° totals/trends come from member-checked get_clinic_* database summaries, not browser aggregation, so large clinics load fast and complete.

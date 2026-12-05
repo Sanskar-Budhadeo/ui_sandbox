@@ -1,0 +1,1 @@
+- The attendance variant mounts only sign-in and the shared MyAttendance screen, so staff phones never carry other portals.

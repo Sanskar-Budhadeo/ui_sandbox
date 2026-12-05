@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../page-overrides.js"></script>
+<meta charset="UTF-8"/>
+<title>Medikno for Dermatologists — 4-Pager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="stylesheet" href="./styles/derm-brochure.css"/>
+<style>
+/* ── 4-Pager overrides ─────────────────────────────────────── */
+@page { size: A4 portrait; margin: 0; }
+
+/* Each page is exactly A4 */
+.page {
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  background: #fff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* Centre on screen */
+  margin: 0 auto 24px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.18);
+}
+
+/* Page 1 dark cover */
+.page.cover {
+  background: #050e1a;
+  color: #fff;
+}
+
+/* ── Cover ──────────────────────────────────────────────────── */
+.cover-hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 0;
+  padding: 14mm 13mm 10mm;
+  align-items: center;
+}
+.cover-left { display: flex; flex-direction: column; gap: 0; }
+.cover-eyebrow {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: #10b981; margin-bottom: 12px;
+}
+.cover-headline {
+  font-size: 42px; font-weight: 800; line-height: 1.04;
+  letter-spacing: -.03em; color: #fff;
+  margin-bottom: 14px;
+}
+.cover-headline em { color: #10b981; font-style: normal; }
+.cover-sub {
+  font-size: 12px; color: #94a3b8; line-height: 1.65;
+  max-width: 260px; margin-bottom: 18px;
+}
+.cover-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.cover-tag {
+  font-size: 9px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; border: 1px solid rgba(16,185,129,.35);
+  color: #6ee7b7; padding: 4px 9px; border-radius: 99px;
+}
+.cover-device {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 4mm;
+}
+.cover-device img {
+  max-width: 100%; max-height: 100%;
+  width: auto; height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,.6));
+}
+
+/* KPI strip on cover */
+.cover-kpis {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 8mm 13mm;
+}
+.cover-kpis .k { text-align: center; }
+.cover-kpis .k:not(:last-child) { border-right: 1px solid rgba(255,255,255,.08); }
+.cover-kpis .kn {
+  font-size: 28px; font-weight: 800; color: #10b981;
+  letter-spacing: -.03em; line-height: 1;
+}
+.cover-kpis .kl {
+  font-size: 8.5px; color: #94a3b8; margin-top: 4px; line-height: 1.4;
+  max-width: 90px; margin-inline: auto;
+}
+
+/* Cover brand bar */
+.cover-brand-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5mm 13mm;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.cover-brand-bar img {
+  width: 26px; height: 26px; border-radius: 6px;
+  background: #fff; padding: 2px; object-fit: contain;
+}
+.cover-brand-bar .wb {
+  font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -.02em;
+}
+.cover-brand-bar .wb i { color: #10b981; font-style: normal; }
+.cover-brand-bar .sub {
+  margin-left: auto; font-size: 9px; color: #64748b; font-weight: 500;
+}
+
+/* Cover footer */
+.cover-foot {
+  padding: 4mm 13mm;
+  border-top: 1px solid rgba(255,255,255,.06);
+  display: flex; justify-content: space-between;
+  font-size: 8px; color: #475569;
+}
+
+/* ── Page 2 (Capture + EMR) ─────────────────────────────────── */
+.p2-header {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%);
+  padding: 8mm 13mm 7mm;
+  display: flex; align-items: center; gap: 14px;
+}
+.p2-header .brand-row { display: flex; align-items: center; gap: 8px; }
+.p2-header img.logo { width: 22px; height: 22px; border-radius: 5px; background: #fff; padding: 2px; object-fit: contain; }
+.p2-header .wm { font-size: 13px; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+.p2-header .wm i { color: #7dd3fc; font-style: normal; }
+.p2-header .pg { margin-left: auto; font-size: 8px; color: #bae6fd; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+
+.p2-section {
+  flex: 1;
+  padding: 8mm 13mm;
+  display: flex; flex-direction: column; gap: 0;
+  overflow: hidden;
+}
+
+.section-label {
+  font-size: 8.5px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: #0ea5e9; margin-bottom: 5px;
+}
+.section-h2 {
+  font-size: 20px; font-weight: 800; letter-spacing: -.025em;
+  line-height: 1.1; color: #0a0a0a; margin-bottom: 8px;
+}
+.section-body {
+  font-size: 10.5px; color: #374151; line-height: 1.6; margin-bottom: 12px;
+}
+
+/* 2-column feature grid */
+.feat-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.feat {
+  background: #f7f8fc; border-radius: 8px; padding: 9px 11px;
+  border: 1px solid #e5e7eb;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.feat .fi {
+  font-size: 11px; font-weight: 800; color: #0ea5e9;
+  letter-spacing: .14em; text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.feat .ft { font-size: 9.5px; font-weight: 700; color: #0a0a0a; }
+.feat .fb { font-size: 8.5px; color: #6b7280; line-height: 1.45; }
+
+/* Screenshot / hero image — fills remaining cell height */
+.ss-img {
+  width: 100%; border-radius: 8px; overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background: #f1f5f9;
+  flex: 1 1 0;
+  min-height: 28mm;
+  display: flex; align-items: center; justify-content: center;
+}
+.ss-img img {
+  width: 100%; height: 100%; display: block;
+  object-fit: cover;
+}
+
+/* Divider between sections */
+.page-divider {
+  height: 1px; background: #f3f4f6;
+  margin: 10px 13mm;
+  flex-shrink: 0;
+}
+
+/* Split layout for 2 sections per page — each half exactly half the body */
+.split {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  min-height: 0;
+}
+.split-cell {
+  padding: 7mm 13mm;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.split-cell:first-child {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* Inline 2-col inside split — flex to absorb height */
+.split-2col {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  flex: 1 1 0; overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Quote / callout ─────────────────────────────────────────── */
+.quote-box {
+  background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  border-left: 3px solid #10b981;
+  border-radius: 0 8px 8px 0;
+  padding: 9px 11px;
+  margin-top: 8px;
+}
+.quote-box .q { font-size: 9.5px; font-style: italic; color: #1a2d1e; line-height: 1.5; }
+.quote-box .a { font-size: 8px; font-weight: 600; color: #059669; margin-top: 4px; }
+
+/* ── Page 3 (Patient App + CRM) ─────────────────────────────── */
+.p3-header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  padding: 8mm 13mm 7mm;
+  display: flex; align-items: center; gap: 14px;
+}
+
+/* ── Workflow steps ──────────────────────────────────────────── */
+.steps-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+}
+.step-item {
+  display: flex; gap: 8px; align-items: flex-start;
+  background: #f8fafc; border-radius: 7px; padding: 8px 9px;
+  border: 1px solid #e5e7eb;
+}
+.step-num {
+  min-width: 20px; height: 20px; border-radius: 50%;
+  background: #0c4a6e; color: #fff;
+  font-size: 9px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-t { font-size: 8.5px; font-weight: 700; color: #0a0a0a; }
+.step-b { font-size: 7.5px; color: #6b7280; line-height: 1.4; margin-top: 2px; }
+
+/* ── Page 4 (Billing + CTA) ─────────────────────────────────── */
+.p4-header {
+  background: linear-gradient(135deg, #030712 0%, #0c1a2e 100%);
+  padding: 8mm 13mm 7mm;
+  display: flex; align-items: center;
+}
+
+.cta-box {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%);
+  border-radius: 10px; padding: 14px 16px; color: #fff;
+  flex-shrink: 0;
+}
+.cta-box h3 {
+  font-size: 14px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px;
+}
+.cta-box p { font-size: 9px; color: #bae6fd; line-height: 1.55; margin-bottom: 10px; }
+.cta-links { display: flex; flex-direction: column; gap: 5px; }
+.cta-links span {
+  font-size: 9.5px; font-weight: 600; color: #fff;
+  display: flex; align-items: center; gap: 6px;
+}
+.cta-links span::before { content: '›'; color: #10b981; font-size: 14px; line-height: 1; }
+
+/* Modules grid */
+.modules-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+}
+.mod {
+  background: #f7f8fc; border: 1px solid #e5e7eb;
+  border-radius: 8px; padding: 9px 10px;
+}
+.mod .me { font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #0ea5e9; margin-bottom: 3px; }
+.mod .mt { font-size: 9.5px; font-weight: 700; color: #0a0a0a; margin-bottom: 4px; }
+.mod .mb { font-size: 8px; color: #6b7280; line-height: 1.45; }
+
+/* Page footer */
+.pg-foot {
+  border-top: 1px solid #f3f4f6;
+  padding: 3mm 13mm;
+  display: flex; justify-content: space-between;
+  font-size: 7.5px; color: #9ca3af;
+  flex-shrink: 0;
+}
+
+@media print {
+  .toolbar { display: none !important; }
+  .page {
+    margin: 0; box-shadow: none;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-of-type { page-break-after: avoid; break-after: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand"><img data-marketing-asset="medikno-logo.png" alt=""/><span>Medi<i>kno</i></span></div>
+  <div class="title">Dermatologist 4-Pager · A4 × 4</div>
+  <div class="spacer"></div>
+  <a class="btn ghost" href="../index.html">← Marketing Kit</a>
+  <button data-print-btn>Download as PDF</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 1 — COVER
+     ══════════════════════════════════════════════════════════ -->
+<section class="page cover" id="page-1">
+
+  <!-- Brand bar -->
+  <div class="cover-brand-bar">
+    <img data-marketing-asset="medikno-logo.png" alt="Medikno"/>
+    <div class="wb">Medi<i>kno</i></div>
+    <div class="sub">Dermatology · Trichology · Aesthetics</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="cover-hero">
+    <div class="cover-left">
+      <div class="cover-eyebrow">Clinical Platform for Dermatologists</div>
+      <h1 class="cover-headline">
+        Diagnose<br/>deeper.<br/><em>Grow faster.</em>
+      </h1>
+      <p class="cover-sub">
+        An end-to-end dermatology platform — precision dermatoscope,
+        AI-powered EMR, patient engagement app and full clinic operations.
+        Everything in one.
+      </p>
+      <div class="cover-tags">
+        <span class="cover-tag">Dermatoscope</span>
+        <span class="cover-tag">DermaSheet EMR</span>
+        <span class="cover-tag">AI CDSS</span>
+        <span class="cover-tag">Patient App</span>
+        <span class="cover-tag">Billing &amp; CRM</span>
+      </div>
+    </div>
+    <div class="cover-device">
+      <img data-marketing-asset="medikno-device-angle.png" alt="Medikno Dermatoscope"/>
+    </div>
+  </div>
+
+  <!-- KPI strip -->
+  <div class="cover-kpis">
+    <div class="k">
+      <div class="kn">12k<span style="font-size:18px">+</span></div>
+      <div class="kl">dermoscopy captures processed monthly across pilot clinics</div>
+    </div>
+    <div class="k">
+      <div class="kn">92%</div>
+      <div class="kl">concordance with consultant grading on validated lesion sets</div>
+    </div>
+    <div class="k">
+      <div class="kn">3.4×</div>
+      <div class="kl">throughput uplift reported by full-stack derm chains</div>
+    </div>
+  </div>
+
+  <!-- Cover footer -->
+  <div class="cover-foot">
+    <span>Page 1 of 4 · © Medikno 2026</span>
+    <span>example.com</span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 2 — CAPTURE + EMR
+     ══════════════════════════════════════════════════════════ -->
+<section class="page" id="page-2">
+
+  <!-- Header -->
+  <div class="p2-header">
+    <div class="brand-row">
+      <img class="logo" data-marketing-asset="medikno-logo.png" alt="Medikno"/>
+      <div class="wm">Medi<i>kno</i></div>
+    </div>
+    <div class="pg">Capture &amp; Clinical Documentation</div>
+  </div>
+
+  <!-- Two equal sections -->
+  <div class="split">
+
+    <!-- Section A: Dermatoscope -->
+    <div class="split-cell">
+      <div class="section-label">Hardware · Imaging</div>
+      <h2 class="section-h2">The Medikno Dermatoscope</h2>
+      <p class="section-body" style="margin-bottom:10px">
+        Polarized + non-polarized LED illumination, 20× optical magnification, USB-C native.
+        Images land in the patient's DermaSheet — site-tagged, side-tagged, date-stamped.
+        No SD cards. No manual uploads.
+      </p>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="fi">Imaging</div>
+          <div class="ft">20× Optical Zoom</div>
+          <div class="fb">Polarized &amp; non-polarized modes for surface and subsurface analysis.</div>
+        </div>
+        <div class="feat">
+          <div class="fi">Sync</div>
+          <div class="ft">One-Click Capture</div>
+          <div class="fb">Images auto-sync to DermaSheet — no manual tagging or file transfers.</div>
+        </div>
+        <div class="feat">
+          <div class="fi">Anatomy</div>
+          <div class="ft">Body-Map Pinning</div>
+          <div class="fb">Digital body-map twin — every lesion pinned to exact anatomical site.</div>
+        </div>
+        <div class="feat">
+          <div class="fi">Mobile</div>
+          <div class="ft">Mobile + Desktop</div>
+          <div class="fb">Works with Android &amp; iOS via Medikno Capture, and on any browser.</div>
+        </div>
+      </div>
+      <div class="ss-img">
+        <img data-marketing-asset="feature-emr-dermasheet.jpg" alt="DermaSheet EMR screenshot"/>
+      </div>
+    </div>
+
+    <!-- Section B: DermaSheet EMR -->
+    <div class="split-cell">
+      <div class="section-label">Clinical EMR · Documentation</div>
+      <h2 class="section-h2">DermaSheet — Built for Skin</h2>
+      <p class="section-body" style="margin-bottom:10px">
+        The only EMR that starts from a dermatologist's workflow —
+        skin, hair and aesthetic templates, AI voice scribe, validated scoring indices
+        and a complete prior-visit timeline.
+      </p>
+      <div class="split-2col">
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div class="feat">
+            <div class="ft">Voice SOAP</div>
+            <div class="fb">"Hey Medikno" dictates, structures and auto-codes visits.</div>
+          </div>
+          <div class="feat">
+            <div class="ft">Scoring Indices</div>
+            <div class="fb">PASI, SCORAD, EASI, MASI, SALT, DLQI — computed &amp; graphed.</div>
+          </div>
+          <div class="feat">
+            <div class="ft">Smart e-Rx</div>
+            <div class="fb">Diagnosis-to-drug protocols, dose libraries, interaction checks.</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div class="feat">
+            <div class="ft">Prior Timeline</div>
+            <div class="fb">Full visit history with image progression and scoring trends.</div>
+          </div>
+          <div class="feat">
+            <div class="ft">AI CDSS</div>
+            <div class="fb">Lesion triage, Fitzpatrick mapping, Dx → protocol suggestions.</div>
+          </div>
+          <div class="feat">
+            <div class="ft">Consent Manager</div>
+            <div class="fb">Digital consent, signed and stored — procedure-linked.</div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-box" style="margin-top:8px">
+        <div class="q">"It is the first EMR that respects the way a dermatologist thinks."</div>
+        <div class="a">— Dr. A. Mehra · Senior Consultant Dermatologist</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-foot">
+    <span>Page 2 of 4 · © Medikno 2026 · ISO 27001 aligned · ABDM ready</span>
+    <span>example.com · sales@example.com</span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 3 — PATIENT APP + CRM / MARKETING
+     ══════════════════════════════════════════════════════════ -->
+<section class="page" id="page-3">
+
+  <!-- Header -->
+  <div class="p3-header">
+    <div class="brand-row">
+      <img class="logo" data-marketing-asset="medikno-logo.png" alt="Medikno"/>
+      <div class="wm" style="color:#fff">Medi<i style="color:#7dd3fc">kno</i></div>
+    </div>
+    <div class="pg" style="color:#93c5fd">Patient Engagement &amp; Growth</div>
+  </div>
+
+  <div class="split">
+
+    <!-- Section C: Patient App -->
+    <div class="split-cell">
+      <div class="section-label">Patient Engagement</div>
+      <h2 class="section-h2">Your Branded Patient App</h2>
+      <p class="section-body" style="margin-bottom:10px">
+        Every patient carries a clinically-branded app. They see their dermoscopy progress, 
+        book follow-ups, access e-Rx and track their treatment journey — all under your clinic's name.
+      </p>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="fi">Photos</div>
+          <div class="ft">Photo Journey</div>
+          <div class="fb">Lesion before/after timeline visible to patient — boosts treatment adherence.</div>
+        </div>
+        <div class="feat">
+          <div class="fi">Schedule</div>
+          <div class="ft">Appointments</div>
+          <div class="fb">Self-booking with automated WhatsApp + SMS reminders. Zero no-shows.</div>
+        </div>
+        <div class="feat">
+          <div class="fi">Rx</div>
+          <div class="ft">Digital e-Rx</div>
+          <div class="fb">Prescriptions signed, sent and stored in app within seconds of consult.</div>
+        </div>
+        <div class="feat">
+          <div class="fi">Loyalty</div>
+          <div class="ft">Loyalty Wallet</div>
+          <div class="fb">Points, packages, referral credits — patients return and refer.</div>
+        </div>
+      </div>
+      <div class="ss-img">
+        <img data-marketing-asset="feature-patient-app.jpg" alt="Patient App"/>
+      </div>
+    </div>
+
+    <!-- Section D: Marketing CRM -->
+    <div class="split-cell">
+      <div class="section-label">Marketing &amp; CRM</div>
+      <h2 class="section-h2">Grow Your Clinic, Measurably</h2>
+      <p class="section-body" style="margin-bottom:10px">
+        UTM-tracked lead capture, automated WhatsApp campaigns, 
+        before/after social-media generation and ROI-per-channel dashboards — 
+        built for derm clinics competing in the aesthetics economy.
+      </p>
+
+      <div class="steps-grid" style="margin-bottom:10px">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-t">Lead Capture</div>
+            <div class="step-b">UTM-tagged links, Google Ads integration, auto-follow-up sequences.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-t">WhatsApp CRM</div>
+            <div class="step-b">Automated nudges — recall, package expiry, festive offers.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-t">Social Content</div>
+            <div class="step-b">AI-generated before/after posts, consent-tagged and ready to share.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-t">ROI Dashboard</div>
+            <div class="step-b">Channel-wise revenue attribution — know which spend drives visits.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ss-img">
+        <img data-marketing-asset="feature-marketing-crm.jpg" alt="Marketing CRM"/>
+      </div>
+
+      <div class="quote-box" style="margin-top:8px">
+        <div class="q">"In 30 days our NPS moved from 62 to 81 — patients love the photo timeline and the branded app."</div>
+        <div class="a">— Clinic Director, 4-branch derm chain</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-foot">
+    <span>Page 3 of 4 · © Medikno 2026 · ISO 27001 aligned · ABDM ready</span>
+    <span>example.com · sales@example.com</span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 4 — BILLING + OPERATIONS + CTA
+     ══════════════════════════════════════════════════════════ -->
+<section class="page" id="page-4">
+
+  <!-- Header -->
+  <div class="p4-header">
+    <div class="brand-row">
+      <img class="logo" data-marketing-asset="medikno-logo.png" alt="Medikno"/>
+      <div class="wm" style="color:#fff">Medi<i style="color:#10b981">kno</i></div>
+    </div>
+    <div class="pg" style="color:#6ee7b7;margin-left:auto;font-size:8px;font-weight:600;letter-spacing:.1em;text-transform:uppercase">Billing, Operations &amp; Getting Started</div>
+  </div>
+
+  <div style="flex:1;padding:8mm 13mm;display:flex;flex-direction:column;gap:10mm;overflow:hidden;justify-content:space-between">
+
+    <!-- All modules -->
+    <div>
+      <div class="section-label">Full Platform</div>
+      <h2 class="section-h2" style="margin-bottom:10px">Everything a modern derm clinic needs.</h2>
+      <div class="modules-grid">
+        <div class="mod">
+          <div class="me">Hardware</div>
+          <div class="mt">Dermatoscope</div>
+          <div class="mb">20× optical, polarized LED, USB-C, real-time annotation.</div>
+        </div>
+        <div class="mod">
+          <div class="me">Clinical EMR</div>
+          <div class="mt">DermaSheet</div>
+          <div class="mb">Skin/hair/aesthetics templates, body-map, AI scribe, scoring.</div>
+        </div>
+        <div class="mod">
+          <div class="me">AI</div>
+          <div class="mt">CDSS &amp; Triage</div>
+          <div class="mb">Lesion triage, Fitzpatrick, contraindication checks, Dx→protocol.</div>
+        </div>
+        <div class="mod">
+          <div class="me">Engagement</div>
+          <div class="mt">Patient App</div>
+          <div class="mb">Branded app, appointments, e-Rx, photo journey, loyalty wallet.</div>
+        </div>
+        <div class="mod">
+          <div class="me">Operations</div>
+          <div class="mt">Billing &amp; Packages</div>
+          <div class="mb">GST/HSN, multi-session packages, refunds, franchise royalty.</div>
+        </div>
+        <div class="mod">
+          <div class="me">Insights</div>
+          <div class="mt">MIS &amp; Marketing</div>
+          <div class="mb">Clinical + financial dashboards, UTM leads, CRM, ROI/channel.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workflow -->
+    <div>
+      <div class="section-label">A Typical Medikno Visit</div>
+      <h2 class="section-h2" style="margin-bottom:9px">From check-in to follow-up in 9 minutes.</h2>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-t">Self Check-in</div>
+            <div class="step-b">QR-based, branch-aware, auto-photo verified at kiosk.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-t">Dermoscope Capture</div>
+            <div class="step-b">Lesions tagged to site, side, date — no SD cards.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-t">Voice SOAP + CDSS</div>
+            <div class="step-b">Dictate, auto-code; PASI/SCORAD computed; Dx→protocol shown.</div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-t">e-Rx + Billing + App</div>
+            <div class="step-b">Signed digitally, wallet debit, GST invoice, sent to patient app.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA + Compliance row -->
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:12px;flex-shrink:0">
+      <div class="cta-box">
+        <h3>Start with a free 20-min demo</h3>
+        <p>We'll set up a Medikno tenant for your clinic, import one patient and walk you through a real consult — live, no slides.</p>
+        <div class="cta-links">
+          <span>example.com/demo</span>
+          <span>sales@example.com</span>
+          <span>+91 98765 43210</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:9px 11px">
+          <div style="font-size:8px;font-weight:700;color:#059669;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Compliance</div>
+          <div style="font-size:8.5px;color:#064e3b;line-height:1.5">ISO 27001 aligned data security · ABDM-ready · DPDP Act compliant patient records · Encrypted at rest &amp; in transit.</div>
+        </div>
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:9px 11px">
+          <div style="font-size:8px;font-weight:700;color:#0369a1;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Deployment</div>
+          <div style="font-size:8.5px;color:#0c4a6e;line-height:1.5">Cloud SaaS · No hardware lock-in · Go live in &lt; 1 week · Works with your existing computers and phones.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="pg-foot">
+    <div data-marketing-conditional="marketed-by-name.txt" style="display:none;font-size:7px;color:#9ca3af">
+      Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+    </div>
+    <span>Page 4 of 4 · © Medikno 2026 · ABDM &amp; ISO 27001 aligned</span>
+    <span>example.com · sales@example.com</span>
+  </div>
+</section>
+
+<script src="/marketing/asset-overrides.js"></script>
+<script src="/marketing/print-helper.js"></script>
+</body>
+</html>

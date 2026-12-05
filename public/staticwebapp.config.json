@@ -1,0 +1,15 @@
+{
+  "$comment": "Azure Static Web Apps runtime config. Prod hosting only — staging on Vercel does not read this file. SPA fallback: rewrite any unmatched non-asset path to index.html so React Router deep links + refreshes work.",
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/assets/*", "/marketing/*", "/*.{css,js,ico,png,jpg,jpeg,svg,webp,gif,woff,woff2,ttf,map,json,xml,txt}"]
+  },
+  "mimeTypes": {
+    ".json": "application/json",
+    ".webmanifest": "application/manifest+json"
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  }
+}

@@ -1,0 +1,36 @@
+import React from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, render, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+const auth = vi.hoisted(() => ({ user: { id: 'doctor' } }));
+const state = vi.hoisted(() => ({ branch: 'A', calls: [] as Array<{ table: string; filters: unknown[][] }>, resolvers: [] as Array<(response: unknown) => void> }));
+vi.mock('@/hooks/useClinic', () => ({ useClinic: () => ({ clinic: { id: 'clinic' } }) }));
+vi.mock('@/doctor/hooks/useDoctorAuth', () => ({ useDoctorAuth: () => ({ user: auth.user }) }));
+vi.mock('@/contexts/BranchContext', () => ({ useBranchContext: () => ({ selectedBranchId: state.branch }) }));
+const headerActions = vi.hoisted(() => ({ setActions: () => {}, clearActions: () => {} }));
+vi.mock('@/doctor/components/layout/DoctorLayout', () => ({ useDoctorHeaderActions: () => headerActions }));
+vi.mock('@/doctor/components/DermaSheetHeaderActions', () => ({ DermaSheetHeaderActions: () => null }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: (table: string) => {
+  const call = { table, filters: [] as unknown[][] }; state.calls.push(call);
+  const pending = table === 'clinic_patient_relationships' ? new Promise(resolve => state.resolvers.push(resolve)) : Promise.resolve({ data: [], error: null });
+  const query: any = new Proxy({}, { get: (_, method: string) => method === 'then' ? pending.then.bind(pending) : (...args: unknown[]) => { call.filters.push([method, ...args]); return query; } });
+  return query;
+} } }));
+import DermaSheetLanding from '@/doctor/pages/DermaSheetLanding';
+afterEach(() => { cleanup(); state.calls = []; state.resolvers = []; state.branch = 'A'; });
+it('AT-9 ignores a pending patient load from the prior branch, including A→B→A', async () => {
+  const view = render(<MemoryRouter><DermaSheetLanding /></MemoryRouter>);
+  await waitFor(() => expect(state.resolvers.length).toBe(1));
+  state.branch = 'B'; view.rerender(<MemoryRouter><DermaSheetLanding /></MemoryRouter>);
+  await waitFor(() => expect(state.resolvers.length).toBe(2));
+  state.branch = 'A'; view.rerender(<MemoryRouter><DermaSheetLanding /></MemoryRouter>);
+  await waitFor(() => expect(state.resolvers.length).toBe(3));
+  state.resolvers[2]({ data: [{ patient_id: 'latest', patient: { id: 'latest', full_name: 'Current' } }], error: null });
+  await waitFor(() => expect(state.calls.filter(c => c.table === 'derma_case_sheets')).toHaveLength(1));
+  state.resolvers[0]({ data: [{ patient_id: 'stale', patient: { id: 'stale', full_name: 'Old' } }], error: null });
+  state.resolvers[1]({ data: [], error: null });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  expect(state.calls.filter(c => c.table === 'derma_case_sheets')).toHaveLength(1);
+  expect(state.calls.find(c => c.table === 'derma_case_sheets')?.filters).toContainEqual(['in', 'patient_id', ['latest']]);
+  expect(state.calls.filter(c => c.table === 'clinic_patient_relationships').map(c => c.filters.find(f => f[0] === 'eq' && f[1] === 'branch_id'))).toEqual([['eq', 'branch_id', 'A'], ['eq', 'branch_id', 'B'], ['eq', 'branch_id', 'A']]);
+});

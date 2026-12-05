@@ -1,0 +1,10 @@
+# Medikno
+
+> Clinic management and AI skin-analysis platform for dermatology and aesthetics clinics in India.
+
+Medikno covers appointments, billing, packages, prescriptions, inventory, WhatsApp automation and AI skin, hair and facial reports.
+
+## Pages
+
+- [Home](/): Product overview.
+- [Patient login](/login): Patient sign-in with OTP.

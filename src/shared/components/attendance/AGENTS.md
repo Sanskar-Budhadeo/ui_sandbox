@@ -1,0 +1,2 @@
+- Punches go only through staff_attendance_punch, which enforces branch geofence and the daily IST QR code server-side so the UI cannot bypass them.
+- Attendance views share AttendancePunchDetails for saved in/out coordinates, distance, device and on-demand OpenStreetMap; never invent missing punch metadata.

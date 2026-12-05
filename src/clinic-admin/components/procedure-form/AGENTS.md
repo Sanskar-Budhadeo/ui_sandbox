@@ -1,0 +1,1 @@
+- Store procedure workflow overrides and ordered protocol steps on clinic_procedures; null preserves existing defaults/checklists, and session check-in records enabled required protocol checks atomically so disabling a UI gate cannot bypass the protocol.

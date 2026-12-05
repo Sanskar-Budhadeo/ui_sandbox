@@ -1,0 +1,80 @@
+
+/* Authentication UI Improvements - Phase 1 */
+
+@tailwind components;
+
+@layer components {
+  /* Remove red box errors and improve form styling */
+  .auth-form {
+    @apply space-y-4;
+  }
+
+  .auth-input {
+    @apply w-full px-4 py-3 border border-input bg-background rounded-lg text-foreground placeholder:text-muted-foreground;
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+    @apply transition-all duration-200;
+  }
+
+  .auth-input:invalid {
+    @apply border-destructive/50;
+  }
+
+  .auth-error {
+    @apply text-destructive text-body-sm mt-1;
+    @apply bg-destructive/10 border border-destructive/20 rounded-md px-3 py-2;
+  }
+
+  /* Google login button improvements */
+  .google-login-button {
+    @apply w-full flex items-center justify-center gap-3;
+    @apply bg-background border-2 border-border text-foreground;
+    @apply hover:bg-muted hover:border-muted-foreground/20;
+    @apply focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2;
+    @apply transition-all duration-200;
+    @apply px-4 py-3 rounded-lg font-medium;
+  }
+
+  .google-login-button:hover {
+    @apply shadow-sm;
+  }
+
+  /* Form validation styling */
+  .form-field-valid {
+    @apply border-success/50 focus:ring-success/20;
+  }
+
+  .form-field-invalid {
+    @apply border-destructive/50 focus:ring-destructive/20;
+  }
+
+  .validation-message {
+    @apply text-body-xs mt-1 flex items-center gap-1;
+  }
+
+  .validation-success {
+    @apply text-success;
+  }
+
+  .validation-error {
+    @apply text-destructive;
+  }
+
+  /* Header and logo positioning fixes */
+  .auth-header {
+    @apply text-center space-y-4 mb-8;
+  }
+
+  .auth-logo {
+    @apply mx-auto mb-4;
+    height: 48px;
+    width: auto;
+  }
+
+  .auth-title {
+    @apply text-display-md font-bold text-foreground;
+  }
+
+  .auth-subtitle {
+    @apply text-body-md text-muted-foreground;
+  }
+}

@@ -1,0 +1,3 @@
+- Inventory list loaders page deterministically and load independent lists concurrently; large ID filters and duplicate catalog reads make clinic screens slow.
+- Ledger display and exports share stockMovement normalization because legacy quantities may already be signed.
+- Formulary defaults export uses loadFormularyDefaultsForExport with paged clinic-scoped medications columns; strength belongs to brand records, so schema errors cannot drop clinic medicines.

@@ -1,0 +1,97 @@
+
+/* Typography System - Phase 1: Foundation & Design System */
+
+@tailwind base;
+
+@layer base {
+  /* Font Family Standardization */
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Typography Hierarchy */
+  .hero-title {
+    @apply text-display-2xl font-bold tracking-tight text-foreground;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-subtitle {
+    @apply text-body-lg text-muted-foreground leading-relaxed;
+    max-width: 65ch;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    @apply text-display-lg font-bold text-foreground tracking-tight;
+    line-height: 1.2;
+  }
+
+  .section-header {
+    @apply text-heading-xl font-semibold text-foreground;
+    line-height: 1.3;
+  }
+
+  .card-title {
+    @apply text-heading-lg font-semibold text-foreground;
+    line-height: 1.4;
+  }
+
+  .insight-text {
+    @apply text-body-md text-muted-foreground leading-relaxed;
+    line-height: 1.6;
+  }
+
+  .button-text {
+    @apply text-label-md font-medium;
+  }
+
+  /* Text Contrast Improvements */
+  .text-high-contrast {
+    @apply text-foreground;
+    color: hsl(var(--foreground));
+  }
+
+  .text-medium-contrast {
+    @apply text-muted-foreground;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .text-accessible {
+    color: hsl(var(--foreground));
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Responsive Typography */
+@media (max-width: 768px) {
+  .hero-title {
+    @apply text-display-xl;
+  }
+
+  .section-title {
+    @apply text-display-md;
+  }
+
+  .hero-subtitle {
+    @apply text-body-md;
+  }
+}
+
+/* Accessibility Improvements */
+@media (prefers-reduced-motion: reduce) {
+  .hero-title,
+  .section-title {
+    animation: none;
+  }
+}
+
+/* Focus Indicators for Better Accessibility */
+.focus-visible {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+}

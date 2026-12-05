@@ -1,0 +1,731 @@
+import React from 'react';
+import { Badge } from "@/components/ui/badge";
+import { CalendarDays, FileText, User, Microscope, Clock, AlertTriangle, CheckCircle, TrendingUp, Shield, Heart, Brain, Sun, Droplets, Wind, Moon, Activity } from "lucide-react";
+import { ClinicalFacialAnalysisJSON, AnalysisCategory, RegionalAnalysisRegion } from "../types/clinicalFacialTypes";
+import { getScoringBgColor, getScoringTextColor, getScoringBorderColor } from "@/components/ui/scoring-colors";
+import { RiskProfilingDashboard, AcneClassificationPanel, AIConfidenceIndicators, AdaptiveFollowupTimeline, ComparativeProgressTracker } from "./EnhancedClinicalSections";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+
+// Helper: convert 0-10 score to percent (0-100)
+const toPercent = (score: number) => Math.max(0, Math.min(10, score)) * 10;
+
+// Helper: label for 0-10 scale based on provided rubric
+const levelFromTen = (s: number) => {
+  if (s <= 2) return 'Excellent';
+  if (s <= 4) return 'Good';
+  if (s <= 6) return 'Fair';
+  if (s <= 8) return 'Poor';
+  return 'Critical';
+};
+
+// Helper: format date safely
+const formatDate = (dateString: string) => {
+  try {
+    if (!dateString || dateString === "YYYY-MM-DD") {
+      return new Date().toLocaleDateString();
+    }
+    return format(new Date(dateString), 'MMMM dd, yyyy');
+  } catch {
+    return new Date().toLocaleDateString();
+  }
+};
+
+// Enhanced progress bar component with integrated scoring system
+const ProgressBar: React.FC<{ label: string; itemKey: string; score: number; assessment?: string; className?: string }>
+= ({ label, itemKey, score, assessment, className }) => {
+  const percent = toPercent(score);
+  const bgClass = getScoringBgColor(percent);
+  const textClass = getScoringTextColor(percent);
+  const borderClass = getScoringBorderColor(percent);
+  const level = levelFromTen(score);
+  
+  return (
+    <div className={cn("space-y-2 p-3 rounded-lg border-2", borderClass, "bg-white/50", className)} aria-label={`${label} score`}>
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium text-foreground">{label}</span>
+        <div className="flex items-center space-x-2">
+          <span className={cn("text-lg font-bold", textClass)}>{score.toFixed(1)}</span>
+          <span className="text-xs text-muted-foreground">/10</span>
+        </div>
+      </div>
+      <div className="w-full h-4 rounded-full bg-muted/30 overflow-hidden shadow-inner border">
+        <div 
+          className={cn("h-full rounded-full transition-all duration-500 shadow-sm", bgClass)} 
+          style={{ width: `${percent}%` }} 
+        />
+      </div>
+      <div className="flex items-center justify-between text-xs">
+        <span className={cn("font-bold px-3 py-1 rounded-full border", textClass, borderClass, "bg-white shadow-sm")}>
+          {level}
+        </span>
+        {assessment && (
+          <span className="text-muted-foreground italic text-right flex-1 ml-2">{assessment}</span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Enhanced card wrapper with color coding
+const Card: React.FC<React.PropsWithChildren<{ title?: string; className?: string; titleColor?: string }>> = ({ title, className, titleColor, children }) => (
+  <section className={cn("card-elevated p-6 rounded-xl border border-border bg-card shadow-sm", className)}>
+    {title ? (
+      <h3 className={cn("text-lg font-semibold mb-4 flex items-center gap-2", titleColor || "text-foreground")}>
+        <div className="w-1 h-6 bg-primary rounded-full" />
+        {title}
+      </h3>
+    ) : null}
+    {children}
+  </section>
+);
+
+// Enhanced four-metric grid card with better visual hierarchy
+const QuadMetricCard: React.FC<{ title: string; cat: AnalysisCategory; labels: { key: string; label: string }[]; titleIcon?: React.ReactNode }>
+= ({ title, cat, labels, titleIcon }) => {
+  // Calculate average score for overall card color coding
+  const avgScore = labels.reduce((sum, { key }) => sum + (cat?.[key]?.score ?? 0), 0) / labels.length;
+  const avgPercent = toPercent(avgScore);
+  const borderClass = getScoringBorderColor(avgPercent);
+  
+  return (
+    <Card 
+      title={title} 
+      className={cn("border-2 transition-all duration-300 hover:shadow-lg", borderClass)}
+      titleColor={getScoringTextColor(avgPercent)}
+    >
+      <div className="grid grid-cols-1 gap-4">
+        {labels.map(({ key, label }) => (
+          <ProgressBar 
+            key={key} 
+            label={label} 
+            itemKey={key} 
+            score={cat?.[key]?.score ?? 0} 
+            assessment={cat?.[key]?.assessment} 
+          />
+        ))}
+      </div>
+      
+      {/* Average Score Display */}
+      <div className="mt-4 pt-4 border-t border-border/50">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-muted-foreground">Category Average</span>
+          <div className={cn("px-3 py-1 rounded-full text-sm font-bold border-2", 
+            getScoringTextColor(avgPercent), 
+            getScoringBorderColor(avgPercent),
+            "bg-white shadow-sm"
+          )}>
+            {avgScore.toFixed(1)}/10
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+const RegionCard: React.FC<{ name: string; region: RegionalAnalysisRegion }>
+= ({ name, region }) => (
+  <div className="border border-border rounded-lg p-4 bg-card">
+    <div className="flex items-center justify-between">
+      <h4 className="text-sm font-semibold text-foreground">{name}</h4>
+      <div className={cn("text-sm font-semibold", getScoringTextColor(toPercent(region.overall_score)))}>
+        {typeof region.overall_score === 'number' ? region.overall_score.toFixed(1) : ((region.overall_score as any)?.health_score?.toFixed(1) || '0.0')} / 10
+      </div>
+    </div>
+    <ul className="mt-3 list-disc pl-5 text-sm text-foreground/90 space-y-1">
+      {region.key_findings.map((f, i) => (
+        <li key={i}>{f}</li>
+      ))}
+    </ul>
+    <div className="mt-3 text-sm"><span className="font-medium text-foreground">Treatment Focus:</span> <span className="text-muted-foreground">{region.treatment_focus}</span></div>
+  </div>
+);
+
+export interface ClinicalFacialReportProps {
+  data: ClinicalFacialAnalysisJSON;
+  images?: {
+    forehead?: string;
+    right_cheek?: string;
+    left_cheek?: string;
+    chin?: string;
+    nose?: string;
+    primary?: string;
+  };
+  created_at?: string;
+  patientName?: string;
+}
+
+export const ClinicalFacialReport: React.FC<ClinicalFacialReportProps> = ({ data, images, created_at, patientName }) => {
+  // Handle cases where data might be empty or undefined
+  if (!data) {
+    return (
+      <div className="p-8 text-center">
+        <p className="text-muted-foreground">No analysis data available</p>
+      </div>
+    );
+  }
+
+  // Extract comprehensive scoring from data
+  const { report_metadata, executive_summary, comprehensive_scoring, regional_analysis, advanced_insights, treatment_recommendations, follow_up_schedule, daily_routines } = data;
+
+  // Use created_at prop if available, otherwise fall back to current date if metadata date seems incorrect
+  const getCorrectAnalysisDate = () => {
+    if (created_at) return created_at;
+    
+    // Check if the metadata date seems incorrect (future date or old hardcoded date)
+    const metadataDate = report_metadata?.analysis_date;
+    if (metadataDate && metadataDate !== "YYYY-MM-DD") {
+      const analysisDate = new Date(metadataDate);
+      const now = new Date();
+      
+      // If date is in the future or older than 6 months, use current date
+      const sixMonthsAgo = new Date();
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+      
+      if (analysisDate > now || analysisDate < sixMonthsAgo) {
+        return new Date().toISOString();
+      }
+      return metadataDate;
+    }
+    
+    return new Date().toISOString();
+  };
+
+  // Check if this is the enhanced clinical format (v3)
+  const isEnhancedFormat = data.risk_profiling || data.ai_confidence_indicators || data.follow_up_plan;
+
+  return (
+    <article className="report-container mx-auto max-w-6xl px-4 py-6">
+      {/* Header */}
+      <header className="text-center mb-8">
+        <div className="inline-flex items-center gap-3 mb-4">
+          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+            <User className="w-6 h-6 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">{patientName || 'Unknown Patient'}</h1>
+            <p className="text-sm text-muted-foreground">Comprehensive Facial Analysis Report</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+          <div className="flex items-center gap-1">
+            <CalendarDays className="w-4 h-4" />
+            <span>{formatDate(getCorrectAnalysisDate())}</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Activity className="w-4 h-4" />
+            <span>Analysis Complete</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Score Section */}
+      <section className="mb-8">
+        <div className="card-elevated rounded-2xl p-8 text-center bg-gradient-to-br from-primary/5 to-primary/10">
+          <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white shadow-lg mb-4 border-4 border-primary/20">
+            <div className="text-center">
+              <div className={cn("text-3xl font-bold", getScoringTextColor(executive_summary.overall_score))}>
+                {Math.round(executive_summary.overall_score)}
+              </div>
+              <div className="text-xs text-muted-foreground">Score</div>
+            </div>
+          </div>
+          <h2 className="text-xl font-semibold text-foreground mb-2">Overall Skin Health</h2>
+          <p className="text-muted-foreground mb-4">{executive_summary.assessment_level}</p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            <div className="bg-white/50 rounded-lg p-4">
+              <div className="text-sm text-muted-foreground">Analysis Quality</div>
+              <div className="text-lg font-semibold text-foreground">{report_metadata.image_quality}/10</div>
+            </div>
+            <div className="bg-white/50 rounded-lg p-4">
+              <div className="text-sm text-muted-foreground">Treatment Priority</div>
+              <div className="text-lg font-semibold text-foreground capitalize">{executive_summary.treatment_priority}</div>
+            </div>
+            <div className="bg-white/50 rounded-lg p-4">
+              <div className="text-sm text-muted-foreground">Confidence</div>
+              <div className="text-lg font-semibold text-foreground">{report_metadata.confidence_percentage}%</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Key Insights */}
+      <section className="mb-8">
+        <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+          <Brain className="w-5 h-5 text-primary" />
+          Key Insights
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="card-elevated rounded-xl p-6">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                <AlertTriangle className="w-4 h-4 text-amber-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground mb-2">Primary Concerns</h3>
+                <div className="space-y-1">
+                  {executive_summary.primary_concerns.map((concern, i) => (
+                    <div key={i} className="text-sm text-muted-foreground flex items-center gap-2">
+                      <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                      {concern}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="card-elevated rounded-xl p-6">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                <TrendingUp className="w-4 h-4 text-green-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground mb-2">Prognosis</h3>
+                <p className="text-sm text-muted-foreground">{executive_summary.prognosis}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Executive summary visual */}
+      <section className="executive-summary mb-8 border border-border rounded-xl p-4 bg-card">
+        <div className="summary-header flex gap-4 items-center">
+          <div className={cn("score-circle w-20 h-20 rounded-full flex items-center justify-center text-xl font-bold border-2 shadow-lg", 
+            getScoringTextColor(executive_summary.overall_score),
+            getScoringBorderColor(executive_summary.overall_score),
+            "bg-current/10"
+          )}>
+            <div className="text-center">
+              <div className="text-2xl font-bold">{Math.round(executive_summary.overall_score)}</div>
+              <div className="text-xs opacity-75">Score</div>
+            </div>
+          </div>
+          <div className="summary-text">
+            <h3 className="text-base font-semibold text-foreground">OVERALL SKIN HEALTH ASSESSMENT</h3>
+            <p className="text-sm text-foreground"><strong>Status:</strong> {executive_summary.assessment_level}</p>
+            <p className="text-sm text-foreground"><strong>Primary Concerns:</strong> {executive_summary.primary_concerns.join(", ")}</p>
+            <p className="text-sm text-foreground"><strong>Treatment Priority:</strong> {executive_summary.treatment_priority}</p>
+            <p className="text-sm text-foreground"><strong>Prognosis:</strong> {executive_summary.prognosis}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Regional Comparative Analysis with Images */}
+      <section className="mb-8">
+        <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+          <Microscope className="w-5 h-5 text-primary" />
+          Regional Comparative Analysis
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            { key: 'forehead', label: 'Forehead', region: regional_analysis.forehead, img: images?.forehead },
+            { key: 'right_cheek', label: 'Right Cheek', region: regional_analysis.right_cheek, img: images?.right_cheek },
+            { key: 'left_cheek', label: 'Left Cheek', region: regional_analysis.left_cheek, img: images?.left_cheek },
+            { key: 'chin_region', label: 'Chin Region', region: regional_analysis.chin_region, img: images?.chin },
+            { key: 'nose_profile', label: 'Nose Profile', region: regional_analysis.nose_profile, img: images?.nose },
+            { key: 'periocular', label: 'Eye Area', region: regional_analysis.periocular, img: images?.primary },
+          ].map((item) => (
+            <div key={item.key} className="card-elevated rounded-xl overflow-hidden">
+              {/* Image with Score Overlay */}
+              <div className="relative aspect-video bg-muted">
+                {item.img ? (
+                  <img src={item.img} alt={`${item.label} analysis`} className="w-full h-full object-cover" loading="lazy" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <div className="text-center text-muted-foreground">
+                      <FileText className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <div className="text-xs">Image unavailable</div>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Score Badge */}
+                <div className="absolute top-3 right-3">
+                  <div className={cn(
+                    "px-3 py-1 rounded-full text-sm font-bold shadow-lg border-2",
+                    getScoringTextColor(toPercent(item.region.overall_score)),
+                    getScoringBorderColor(toPercent(item.region.overall_score)),
+                    "bg-white/90 backdrop-blur-sm"
+                  )}>
+                    {typeof item.region.overall_score === 'number' ? item.region.overall_score.toFixed(1) : ((item.region.overall_score as any)?.health_score?.toFixed(1) || '0.0')}/10
+                  </div>
+                </div>
+                
+                {/* Status Indicator */}
+                <div className="absolute bottom-3 left-3">
+                  <div className={cn(
+                    "px-2 py-1 rounded-md text-xs font-medium",
+                    getScoringTextColor(toPercent(item.region.overall_score)),
+                    "bg-white/90 backdrop-blur-sm"
+                  )}>
+                    {levelFromTen(item.region.overall_score)}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Content */}
+              <div className="p-4">
+                <h3 className="text-lg font-semibold text-foreground mb-3">{item.label}</h3>
+                
+                {/* Key Findings */}
+                <div className="mb-4">
+                  <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-1">
+                    <CheckCircle className="w-3 h-3" />
+                    Key Findings
+                  </h4>
+                  <ul className="space-y-1">
+                    {item.region.key_findings.slice(0, 3).map((finding, i) => (
+                      <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+                        <div className="w-1 h-1 rounded-full bg-primary mt-2 flex-shrink-0" />
+                        {finding}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                
+                {/* Treatment Focus */}
+                <div className="border-t border-border pt-3">
+                  <h4 className="text-sm font-medium text-foreground mb-1 flex items-center gap-1">
+                    <Heart className="w-3 h-3 text-red-500" />
+                    Treatment Focus
+                  </h4>
+                  <p className="text-sm text-muted-foreground">{item.region.treatment_focus}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Comprehensive Scoring Analysis */}
+      <section className="mb-8">
+        <div className="text-center mb-6">
+          <h2 className="text-2xl font-bold text-foreground mb-2 flex items-center justify-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+              <Activity className="w-5 h-5 text-primary" />
+            </div>
+            Comprehensive Scoring Analysis
+          </h2>
+          <p className="text-muted-foreground">Detailed metrics with color-coded performance indicators</p>
+        </div>
+        
+        {(() => {
+          // Define only the 8 categories that exist in V3 data
+          const v3CategoryMappings = [
+            {
+              key: "acne_classification",
+              title: "Acne Classification",
+              labels: [
+                { key: "blackheads", label: "Blackheads" },
+                { key: "whiteheads", label: "Whiteheads" },
+                { key: "papules", label: "Papules" },
+                { key: "pustules", label: "Pustules" }
+              ],
+              icon: <Microscope className="w-4 h-4" />
+            },
+            {
+              key: "aging_elasticity",
+              title: "Aging & Elasticity", 
+              labels: [
+                { key: "dynamic_wrinkles", label: "Dynamic Wrinkles" },
+                { key: "static_wrinkles", label: "Static Wrinkles" },
+                { key: "sagging_volume_loss", label: "Volume Loss" },
+                { key: "elasticity_firmness", label: "Elasticity" }
+              ],
+              icon: <Clock className="w-4 h-4" />
+            },
+            {
+              key: "conditions_screening",
+              title: "Conditions Screening",
+              labels: [
+                { key: "rosacea_indicators", label: "Rosacea Indicators" },
+                { key: "seborrheic_dermatitis", label: "Seborrheic Dermatitis" },
+                { key: "suspicious_lesions", label: "Suspicious Lesions" },
+                { key: "vascular_findings", label: "Vascular Findings" }
+              ],
+              icon: <Shield className="w-4 h-4" />
+            },
+            {
+              key: "environmental_damage",
+              title: "Environmental Damage",
+              labels: [
+                { key: "uv_damage", label: "UV Damage" },
+                { key: "sunspots", label: "Sunspots" },
+                { key: "cumulative_photodamage", label: "Photodamage" },
+                { key: "blue_light_digital_aging", label: "Digital Aging" }
+              ],
+              icon: <Sun className="w-4 h-4" />
+            },
+            {
+              key: "hydration_barrier",
+              title: "Hydration & Barrier",
+              labels: [
+                { key: "hydration_level", label: "Hydration Level" },
+                { key: "barrier_integrity", label: "Barrier Integrity" }
+              ],
+              icon: <Droplets className="w-4 h-4" />
+            },
+            {
+              key: "pigmentation",
+              title: "Pigmentation Analysis",
+              labels: [
+                { key: "hyperpigmentation", label: "Hyperpigmentation" },
+                { key: "hypopigmentation", label: "Hypopigmentation" },
+                { key: "uneven_tone", label: "Uneven Tone" },
+                { key: "melasma", label: "Melasma" }
+              ],
+              icon: <Moon className="w-4 h-4" />
+            },
+            {
+              key: "scar_typing",
+              title: "Scar Typing",
+              labels: [
+                { key: "icepick", label: "Ice Pick Scars" },
+                { key: "boxcar", label: "Boxcar Scars" },
+                { key: "rolling", label: "Rolling Scars" },
+                { key: "hypertrophic", label: "Hypertrophic Scars" }
+              ],
+              icon: <Activity className="w-4 h-4" />
+            },
+            {
+              key: "sebum_inflammation",
+              title: "Sebum & Inflammation",
+              labels: [
+                { key: "oil_shine", label: "Oil & Shine" },
+                { key: "redness_erythema", label: "Redness/Erythema" }
+              ],
+              icon: <Wind className="w-4 h-4" />
+            }
+          ];
+
+          // Filter to only show categories that have data
+          const availableCategories = v3CategoryMappings.filter(mapping => {
+            const categoryData = comprehensive_scoring?.[mapping.key];
+            return categoryData && Object.keys(categoryData).length > 0;
+          });
+
+          // If no categories are available, show a message
+          if (availableCategories.length === 0) {
+            return (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 rounded-full bg-muted/20 flex items-center justify-center mx-auto mb-4">
+                  <Activity className="w-8 h-8 text-muted-foreground/50" />
+                </div>
+                <p className="text-muted-foreground">No comprehensive scoring data available</p>
+              </div>
+            );
+          }
+
+          // Determine grid columns based on number of available categories
+          const getGridCols = (count: number) => {
+            if (count === 1) return "grid-cols-1";
+            if (count === 2) return "grid-cols-1 lg:grid-cols-2";
+            if (count >= 3) return "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3";
+            return "grid-cols-1 lg:grid-cols-2";
+          };
+
+          return (
+            <div className={cn("analysis-grid grid gap-6", getGridCols(availableCategories.length))}>
+              {availableCategories.map(mapping => {
+                const categoryData = comprehensive_scoring?.[mapping.key];
+                
+                return (
+                  <QuadMetricCard
+                    key={mapping.key}
+                    title={mapping.title}
+                    cat={categoryData}
+                    labels={mapping.labels}
+                    titleIcon={mapping.icon}
+                  />
+                );
+              })}
+            </div>
+          );
+        })()}
+      </section>
+
+
+      {/* Advanced AI Insights */}
+      {advanced_insights && (
+        <section className="insights-section mb-8">
+          <h3 className="text-lg font-semibold text-foreground mb-3">ADVANCED AI INSIGHTS</h3>
+          <div className="insight-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Card title="HORMONAL CORRELATION ANALYSIS"><p className="text-sm text-foreground/90">{advanced_insights.hormonal_correlation}</p></Card>
+            <Card title="MICROBIOME OPTIMIZATION STRATEGY"><p className="text-sm text-foreground/90">{advanced_insights.microbiome_optimization}</p></Card>
+            <Card title="GENETIC TREATMENT RESPONSE PREDICTION"><p className="text-sm text-foreground/90">{advanced_insights.genetic_prediction}</p></Card>
+            <Card title="BEHAVIORAL MODIFICATION OPPORTUNITIES"><p className="text-sm text-foreground/90">{advanced_insights.behavioral_modification}</p></Card>
+            <Card title="CIRCADIAN RHYTHM OPTIMIZATION"><p className="text-sm text-foreground/90">{advanced_insights.circadian_optimization}</p></Card>
+            <Card title="SEASONAL ADAPTATION STRATEGY"><p className="text-sm text-foreground/90">{advanced_insights.seasonal_adaptation}</p></Card>
+          </div>
+        </section>
+      )}
+
+      {/* Recommendations */}
+      <section className="recommendations mb-8">
+        <h3 className="text-lg font-semibold text-foreground mb-3">COMPREHENSIVE TREATMENT STRATEGY</h3>
+        <div className="priority-grid grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {treatment_recommendations?.high_priority && (
+            <Card title="IMMEDIATE PRIORITY (WEEK 1-2)">
+              <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1">
+                {treatment_recommendations.high_priority.items?.map((it, i) => <li key={i}>{it}</li>) || []}
+              </ul>
+              <div className="investment-box mt-3 text-sm text-muted-foreground">
+                <strong>Investment Range:</strong> {treatment_recommendations.high_priority.cost_range} | <strong>Expected Results:</strong> {treatment_recommendations.high_priority.timeline}
+              </div>
+            </Card>
+          )}
+
+          {treatment_recommendations?.medium_priority && (
+            <Card title="HIGH IMPACT INTERVENTIONS (WEEK 3-6)">
+              <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1">
+                {treatment_recommendations.medium_priority.items?.map((it, i) => <li key={i}>{it}</li>) || []}
+              </ul>
+              <div className="investment-box mt-3 text-sm text-muted-foreground">
+                <strong>Investment Range:</strong> {treatment_recommendations.medium_priority.cost_range} | <strong>Expected Results:</strong> {treatment_recommendations.medium_priority.timeline}
+              </div>
+            </Card>
+          )}
+
+          {treatment_recommendations?.low_priority && (
+            <Card title="OPTIMIZATION & ENHANCEMENT (MONTH 2-6)">
+              <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1">
+                {treatment_recommendations.low_priority.items?.map((it, i) => <li key={i}>{it}</li>) || []}
+              </ul>
+              <div className="investment-box mt-3 text-sm text-muted-foreground">
+                <strong>Investment Range:</strong> {treatment_recommendations.low_priority.cost_range} | <strong>Expected Results:</strong> {treatment_recommendations.low_priority.timeline}
+              </div>
+            </Card>
+          )}
+        </div>
+
+        {/* Follow-up schedule */}
+        {follow_up_schedule && (
+          <div className="routine-section mt-6">
+            <h4 className="mb-3 text-base font-semibold text-foreground">FOLLOW-UP MONITORING SCHEDULE</h4>
+            <div className="follow-up-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {[
+                { t: 'WEEK 1', f: follow_up_schedule.week_1_focus }, 
+                { t: 'WEEK 3', f: follow_up_schedule.week_3_focus }, 
+                { t: 'WEEK 6', f: follow_up_schedule.week_6_focus }, 
+                { t: 'MONTH 3', f: follow_up_schedule.month_3_focus }, 
+                { t: 'MONTH 6', f: follow_up_schedule.month_6_focus }
+              ].filter(x => x.f).map((x, i) => (
+                <div key={i} className="follow-up-card border border-border rounded-lg p-3 bg-card">
+                  <div className="timeline text-xs font-semibold text-foreground">{x.t}</div>
+                  <div className="focus text-sm text-muted-foreground mt-1">{x.f}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Daily routines */}
+        {daily_routines && (
+          <div className="routine-section mt-6">
+            <h4 className="mb-3 text-base font-semibold text-foreground">OPTIMIZED DAILY CARE PROTOCOLS</h4>
+            <div className="routine-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card title="MORNING ROUTINE">
+                <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1">
+                  {daily_routines.morning_steps?.map((s, i) => <li key={i}>{s}</li>) || []}
+                </ul>
+                <p className="mt-2 italic text-xs text-muted-foreground">Total Application Time: {daily_routines.morning_time}</p>
+              </Card>
+              <Card title="EVENING ROUTINE">
+                <ul className="list-disc pl-5 text-sm text-foreground/90 space-y-1">
+                  {daily_routines.evening_steps?.map((s, i) => <li key={i}>{s}</li>) || []}
+                </ul>
+                <p className="mt-2 italic text-xs text-muted-foreground">Total Application Time: {daily_routines.evening_time}</p>
+              </Card>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Disclaimer */}
+      <section className="disclaimer border border-border rounded-xl p-4 bg-card">
+        <h3 className="text-base font-semibold text-foreground mb-2">MEDICAL DISCLAIMER</h3>
+        <p className="text-sm text-foreground"><strong>This comprehensive AI analysis is generated for informational and educational purposes only and does not constitute professional medical advice, diagnosis, or treatment recommendations.</strong></p>
+        <p className="text-sm text-muted-foreground mt-2">Always consult with a board-certified dermatologist or qualified healthcare provider for proper clinical diagnosis, treatment planning, and medical guidance. AI analysis cannot detect all skin conditions or replace thorough clinical examination.</p>
+        <p className="text-sm text-muted-foreground mt-2"><strong>Emergency Protocol:</strong> Seek immediate professional medical attention for rapidly changing lesions, bleeding, irregular borders, color changes, or other concerning dermatological symptoms.</p>
+        <p className="text-sm text-muted-foreground mt-2"><strong>Product Safety Notice:</strong> Patch test all new skincare products before full application. Consult healthcare providers before initiating prescription treatments or professional procedures.</p>
+        <p className="text-xs italic text-muted-foreground mt-2">Users assume complete responsibility for all actions taken based on this analytical report. Report creators assume no liability for treatment outcomes, adverse reactions, or clinical decisions.</p>
+      </section>
+
+      {/* Medical Footer */}
+      <footer className="text-center mt-12 p-6 border-t border-border bg-card rounded-xl">
+        <div className="space-y-3">
+          {/* Medikno Branding */}
+          <div className="flex items-center justify-center space-x-2 mb-4">
+            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-sm">M</span>
+            </div>
+            <span className="text-lg font-bold text-foreground">MEDIKNO</span>
+          </div>
+          
+          {/* Report Metadata */}
+          <div className="flex justify-center items-center gap-6 text-xs text-muted-foreground mb-4">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="w-3 h-3" />
+              <span>Generated: {formatDate(report_metadata.analysis_date)}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Shield className="w-3 h-3" />
+              <span>Confidence: {report_metadata?.confidence_percentage || 'N/A'}%</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Activity className="w-3 h-3" />
+              <span>Quality: {report_metadata?.image_quality || 'N/A'}/10</span>
+            </div>
+          </div>
+          
+          {/* Enhanced Clinical Sections - New V3 Features */}
+          {isEnhancedFormat && (
+            <section className="mb-8 space-y-8">
+              {/* Risk Profiling Dashboard */}
+              {data.risk_profiling && (
+                <RiskProfilingDashboard riskData={data.risk_profiling} />
+              )}
+
+              {/* Enhanced Acne Classification */}
+              {comprehensive_scoring?.acne_classification && (
+                <AcneClassificationPanel acneData={comprehensive_scoring.acne_classification} />
+              )}
+
+              {/* AI Confidence Indicators */}
+              {data.ai_confidence_indicators && (
+                <AIConfidenceIndicators confidenceData={data.ai_confidence_indicators} />
+              )}
+
+              {/* Adaptive Follow-up Timeline */}
+              {data.follow_up_plan && (
+                <AdaptiveFollowupTimeline followupData={data.follow_up_plan} />
+              )}
+
+              {/* Comparative Progress Tracker */}
+              {data.comparative_progress_tracker && (
+                <ComparativeProgressTracker trackerData={data.comparative_progress_tracker} />
+              )}
+            </section>
+          )}
+          
+          {/* Medical Disclaimer */}
+          <div className="max-w-4xl mx-auto mt-4 p-4 bg-muted/50 rounded-lg border border-border">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              <span className="font-semibold text-foreground">MEDICAL DISCLAIMER:</span> This AI-powered analysis is designed to assist healthcare professionals and is not intended to replace clinical judgment or professional medical consultation. Results should be interpreted by qualified medical personnel. For medical emergencies or concerning symptoms, seek immediate professional medical attention. This report contains confidential patient information and must be handled in accordance with applicable healthcare privacy regulations including HIPAA.
+            </p>
+          </div>
+          
+          {/* Copyright */}
+          <p className="text-xs text-muted-foreground mt-4">
+            © {new Date().getFullYear()} Medikno Healthcare Technologies. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </article>
+  );
+};
+
+export default ClinicalFacialReport;

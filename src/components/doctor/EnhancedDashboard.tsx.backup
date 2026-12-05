@@ -1,0 +1,440 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { useDoctorAuth } from '@/doctor/hooks/useDoctorAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { useKioskManagement } from '@/hooks/useKioskManagement';
+import { 
+  Plus, 
+  Users, 
+  Calendar, 
+  FileText, 
+  AlertTriangle, 
+  Stethoscope,
+  Activity,
+  Clock,
+  TrendingUp,
+  Search,
+  Zap,
+  CheckCircle,
+  Scan,
+  Monitor,
+  ClipboardList,
+  Settings
+} from 'lucide-react';
+
+interface DashboardMetrics {
+  todaysSessions: number;
+  pendingReviews: number;
+  activePatients: number;
+  monthlySessions: number;
+  yesterdaySessions: number;
+  lastMonthSessions: number;
+}
+
+interface RecentActivity {
+  id: string;
+  type: 'session_completed' | 'patient_added' | 'report_generated';
+  description: string;
+  timestamp: string;
+  patient_name?: string;
+}
+
+export const EnhancedDashboard = () => {
+  const { user } = useDoctorAuth();
+  const navigate = useNavigate();
+  const { enterKioskMode, loading: kioskLoading } = useKioskManagement();
+  const [metrics, setMetrics] = useState<DashboardMetrics>({
+    todaysSessions: 0,
+    pendingReviews: 0,
+    activePatients: 0,
+    monthlySessions: 0,
+    yesterdaySessions: 0,
+    lastMonthSessions: 0
+  });
+  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [metricsLoading, setMetricsLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      loadDashboardData();
+    }
+  }, [user]);
+
+  const loadDashboardData = async () => {
+    if (!user) return;
+    
+    try {
+      await Promise.all([
+        loadMetrics(),
+        loadRecentActivity()
+      ]);
+    } catch (error) {
+      console.error('Error loading dashboard data:', error);
+    } finally {
+      setMetricsLoading(false);
+    }
+  };
+
+  const loadMetrics = async () => {
+    const today = new Date().toISOString().split('T')[0];
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+    const lastMonthStart = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1).toISOString();
+    const lastMonthEnd = new Date(new Date().getFullYear(), new Date().getMonth(), 0).toISOString();
+    
+    const [todaySessions, yesterdaySessions, pendingReviews, activePatients, monthlySessions, lastMonthSessions] = await Promise.all([
+      supabase
+        .from('patient_scan_sessions')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user!.id)
+        .gte('session_date', today),
+      
+      supabase
+        .from('patient_scan_sessions')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user!.id)
+        .gte('session_date', yesterday)
+        .lt('session_date', today),
+      
+      supabase
+        .from('patient_scan_sessions')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user!.id)
+        .eq('session_status', 'active'),
+      
+      supabase
+        .from('doctor_patient_relationships')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user!.id)
+        .eq('relationship_status', 'active'),
+      
+      supabase
+        .from('patient_scan_sessions')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user!.id)
+        .gte('session_date', monthStart),
+      
+      supabase
+        .from('patient_scan_sessions')
+        .select('id', { count: 'exact', head: true })
+        .eq('doctor_id', user!.id)
+        .gte('session_date', lastMonthStart)
+        .lt('session_date', lastMonthEnd)
+    ]);
+
+    setMetrics({
+      todaysSessions: todaySessions.count || 0,
+      yesterdaySessions: yesterdaySessions.count || 0,
+      pendingReviews: pendingReviews.count || 0,
+      activePatients: activePatients.count || 0,
+      monthlySessions: monthlySessions.count || 0,
+      lastMonthSessions: lastMonthSessions.count || 0
+    });
+  };
+
+  const loadRecentActivity = async () => {
+    if (!user) return;
+    
+    try {
+      // Fetch recent sessions and patient relationships
+      const [sessionsResult, patientsResult] = await Promise.all([
+        supabase
+          .from('patient_scan_sessions')
+          .select(`
+            id,
+            session_type,
+            session_status,
+            created_at,
+            profiles!patient_scan_sessions_patient_id_fkey(full_name)
+          `)
+          .eq('doctor_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(5),
+        
+        supabase
+          .from('doctor_patient_relationships')
+          .select(`
+            id,
+            created_at,
+            profiles!doctor_patient_relationships_patient_id_fkey(full_name)
+          `)
+          .eq('doctor_id', user.id)
+          .eq('relationship_status', 'active')
+          .order('created_at', { ascending: false })
+          .limit(3)
+      ]);
+
+      const activities: RecentActivity[] = [];
+
+      // Add recent sessions
+      if (sessionsResult.data) {
+        sessionsResult.data.forEach(session => {
+          activities.push({
+            id: session.id,
+            type: 'session_completed',
+            description: `${session.session_type} session ${session.session_status}`,
+            timestamp: session.created_at,
+            patient_name: session.profiles?.full_name || 'Unknown Patient'
+          });
+        });
+      }
+
+      // Add recent patient additions
+      if (patientsResult.data) {
+        patientsResult.data.forEach(relationship => {
+          activities.push({
+            id: relationship.id,
+            type: 'patient_added',
+            description: 'New patient added',
+            timestamp: relationship.created_at,
+            patient_name: relationship.profiles?.full_name || 'Unknown Patient'
+          });
+        });
+      }
+
+      // Sort by timestamp and take the 5 most recent
+      activities.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+      setRecentActivity(activities.slice(0, 5));
+    } catch (error) {
+      console.error('Error loading recent activity:', error);
+      setRecentActivity([]);
+    }
+  };
+
+  const handleGlobalSearch = (term: string) => {
+    if (term.trim()) {
+      // Navigate to patients page with search term
+      navigate(`/doctor/patients?search=${encodeURIComponent(term)}`);
+    }
+  };
+
+  const getActivityIcon = (type: string) => {
+    switch (type) {
+      case 'session_completed': return <CheckCircle className="w-4 h-4 text-scoring-good" />;
+      case 'patient_added': return <Users className="w-4 h-4 text-primary" />;
+      case 'report_generated': return <FileText className="w-4 h-4 text-category-cosmetic" />;
+      default: return <Activity className="w-4 h-4 text-muted-foreground" />;
+    }
+  };
+
+  const formatTimeAgo = (timestamp: string) => {
+    const diff = Date.now() - new Date(timestamp).getTime();
+    const minutes = Math.floor(diff / (1000 * 60));
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    
+    if (hours > 0) return `${hours}h ago`;
+    return `${minutes}m ago`;
+  };
+
+  const calculateGrowthPercentage = (current: number, previous: number) => {
+    if (previous === 0) return current > 0 ? '+100%' : '0%';
+    const growth = ((current - previous) / previous) * 100;
+    return growth >= 0 ? `+${growth.toFixed(0)}%` : `${growth.toFixed(0)}%`;
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header with Global Search */}
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div>
+          <h1 className="text-display-lg text-foreground">Welcome back, Doctor</h1>
+          <p className="text-body-md text-muted-foreground">
+            {new Date().toLocaleDateString('en-US', { 
+              weekday: 'long', 
+              month: 'long', 
+              day: 'numeric',
+              year: 'numeric'
+            })}
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Input
+              type="text"
+              placeholder="Search patients, reports..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleGlobalSearch(searchTerm);
+                }
+              }}
+              className="pl-10 pr-4 py-2 w-80"
+            />
+          </div>
+          
+          <Button onClick={() => navigate('/doctor/new-session')} className="flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            New Session
+          </Button>
+        </div>
+      </div>
+
+      {/* Enhanced Metrics Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="bg-gradient-to-br from-category-medicine/5 to-category-medicine/10 border-category-medicine/20 hover:shadow-lg transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Today's Sessions</p>
+                <p className="text-3xl font-bold text-foreground">{metricsLoading ? '-' : metrics.todaysSessions}</p>
+                <p className={`text-xs ${metrics.todaysSessions >= metrics.yesterdaySessions ? 'text-scoring-good' : 'text-scoring-average'}`}>
+                  {calculateGrowthPercentage(metrics.todaysSessions, metrics.yesterdaySessions)} from yesterday
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-category-medicine/10 rounded-lg flex items-center justify-center">
+                <Activity className="w-6 h-6 text-category-medicine" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-scoring-average/5 to-scoring-average/10 border-scoring-average/20 hover:shadow-lg transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Pending Reviews</p>
+                <p className="text-3xl font-bold text-foreground">{metricsLoading ? '-' : metrics.pendingReviews}</p>
+                <p className="text-xs text-muted-foreground">Requires attention</p>
+              </div>
+              <div className="w-12 h-12 bg-scoring-average/10 rounded-lg flex items-center justify-center">
+                <Clock className="w-6 h-6 text-scoring-average" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-category-skin/5 to-category-skin/10 border-category-skin/20 hover:shadow-lg transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Active Patients</p>
+                <p className="text-3xl font-bold text-foreground">{metricsLoading ? '-' : metrics.activePatients}</p>
+                <p className="text-xs text-scoring-good">Growing practice</p>
+              </div>
+              <div className="w-12 h-12 bg-category-skin/10 rounded-lg flex items-center justify-center">
+                <Users className="w-6 h-6 text-category-skin" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-category-cosmetic/5 to-category-cosmetic/10 border-category-cosmetic/20 hover:shadow-lg transition-shadow">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Monthly Sessions</p>
+                <p className="text-3xl font-bold text-foreground">{metricsLoading ? '-' : metrics.monthlySessions}</p>
+                <p className={`text-xs ${metrics.monthlySessions >= metrics.lastMonthSessions ? 'text-scoring-good' : 'text-scoring-average'}`}>
+                  {calculateGrowthPercentage(metrics.monthlySessions, metrics.lastMonthSessions)} vs last month
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-category-cosmetic/10 rounded-lg flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-category-cosmetic" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Primary Actions */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Zap className="w-5 h-5 text-primary" />
+            Primary Actions
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Button 
+              className="h-24 flex flex-col gap-2 bg-scoring-excellent/10 border-scoring-excellent/30 text-scoring-excellent hover:bg-scoring-excellent/20"
+              onClick={() => navigate('/doctor/new-session')}
+            >
+              <Plus className="w-7 h-7" />
+              <span className="text-sm font-semibold">New Session</span>
+            </Button>
+            
+            <Button 
+              className="h-24 flex flex-col gap-2 bg-category-medicine/10 border-category-medicine/30 text-category-medicine hover:bg-category-medicine/20"
+              onClick={enterKioskMode}
+              disabled={kioskLoading}
+            >
+              <Monitor className="w-7 h-7" />
+              <span className="text-sm font-semibold">{kioskLoading ? 'Loading...' : 'Kiosk Mode'}</span>
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              className="h-24 flex flex-col gap-2 relative bg-scoring-average/10 border-scoring-average/30 text-scoring-average hover:bg-scoring-average/20"
+              onClick={() => navigate('/doctor/approvals')}
+            >
+              <ClipboardList className="w-7 h-7" />
+              <span className="text-sm font-semibold">Pending Approvals</span>
+              {metrics.pendingReviews > 0 && (
+                <Badge className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground text-xs">
+                  {metrics.pendingReviews}
+                </Badge>
+              )}
+            </Button>
+            
+            <Button 
+              className="h-24 flex flex-col gap-2 bg-category-skin/10 border-category-skin/30 text-category-skin hover:bg-category-skin/20"
+              onClick={() => navigate('/doctor/analysis')}
+            >
+              <TrendingUp className="w-7 h-7" />
+              <span className="text-sm font-semibold">Analysis Center</span>
+            </Button>
+            
+            <Button 
+              variant="outline" 
+              className="h-24 flex flex-col gap-2 bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
+              onClick={() => navigate('/doctor/sessions')}
+            >
+              <Activity className="w-7 h-7" />
+              <span className="text-sm font-semibold">Active Sessions</span>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+
+      {/* Recent Activity Timeline */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Activity className="w-5 h-5 text-primary" />
+            Recent Activity
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {recentActivity.map((activity) => (
+              <div key={activity.id} className="flex items-center gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                <div className="flex-shrink-0">
+                  {getActivityIcon(activity.type)}
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-foreground">{activity.description}</p>
+                  {activity.patient_name && (
+                    <p className="text-xs text-muted-foreground">Patient: {activity.patient_name}</p>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {formatTimeAgo(activity.timestamp)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};

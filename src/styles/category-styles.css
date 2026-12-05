@@ -1,0 +1,163 @@
+
+/* Clean Category Styles for MediKnow - Black & Grey Theme */
+
+/* Clean card utility */
+.glass-card {
+  @apply bg-card/95 border border-border shadow-card;
+}
+
+/* Simplified hover effects */
+.category-card {
+  @apply transition-all duration-300 ease-out;
+}
+
+.category-card:hover {
+  @apply shadow-elevated transform translate-y-[-2px];
+}
+
+/* Tab scrollable utility */
+.tabs-scrollable {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tabs-scrollable::-webkit-scrollbar {
+  display: none;
+}
+
+/* Clean text styling */
+.gradient-text {
+  @apply text-foreground font-semibold;
+}
+
+/* Clean animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Clean card shadows */
+.card-shadow-lg {
+  @apply shadow-card;
+}
+
+.card-shadow-xl {
+  @apply shadow-elevated;
+}
+
+/* Remove pulse animation for cleaner look */
+.button-pulse {
+  /* Removed for minimal approach */
+}
+
+/* Text shadows for readability */
+.text-shadow {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.text-shadow-lg {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Enhanced focus states */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring;
+}
+
+/* Remove all category-specific patterns and gradients */
+.medicine-pattern,
+.cosmetic-pattern,
+.skin-pattern,
+.hair-pattern {
+  /* Clean background */
+  background: transparent;
+}
+
+/* Clean category backgrounds */
+.medicine-gradient,
+.cosmetic-gradient,
+.skin-gradient,
+.hair-gradient {
+  @apply bg-card;
+}
+
+/* Category accent colors (subtle) */
+.category-medicine {
+  @apply text-category-medicine;
+}
+
+.category-cosmetic {
+  @apply text-category-cosmetic;
+}
+
+.category-skin {
+  @apply text-category-skin;
+}
+
+.category-hair {
+  @apply text-category-hair;
+}
+
+/* Clean category backgrounds */
+.category-medicine-bg {
+  @apply bg-category-medicine-light;
+}
+
+.category-cosmetic-bg {
+  @apply bg-category-cosmetic-light;
+}
+
+.category-skin-bg {
+  @apply bg-category-skin-light;
+}
+
+.category-hair-bg {
+  @apply bg-category-hair-light;
+}
+
+/* Icon consistency */
+.category-icon {
+  @apply transition-transform duration-200;
+}
+
+.category-icon:hover {
+  @apply scale-110;
+}
+
+/* Clean typography */
+.category-title {
+  @apply text-heading-lg text-foreground font-semibold;
+}
+
+.category-description {
+  @apply text-body-md text-muted-foreground;
+}
+
+/* Score indicators */
+.score-indicator {
+  @apply rounded-full text-label-sm font-semibold px-2 py-1;
+}
+
+.score-excellent {
+  @apply bg-scoring-excellent text-white;
+}
+
+.score-good {
+  @apply bg-scoring-good text-white;
+}
+
+.score-average {
+  @apply bg-scoring-average text-white;
+}
+
+.score-poor {
+  @apply bg-scoring-poor text-white;
+}
+
+.score-critical {
+  @apply bg-scoring-critical text-white;
+}

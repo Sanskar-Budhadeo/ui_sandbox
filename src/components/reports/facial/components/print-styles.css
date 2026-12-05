@@ -1,0 +1,15 @@
+/* Shimmer animation for progress bars - not used in print */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}
+
+/* All print styles are now consolidated in src/components/reports/print-styles.css */

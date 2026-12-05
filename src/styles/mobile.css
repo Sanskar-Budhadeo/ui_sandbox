@@ -1,0 +1,482 @@
+
+/* Modern Mobile Monolithic Theme */
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-area-pt {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-area-pl {
+  padding-left: env(safe-area-inset-left);
+}
+
+.safe-area-pr {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Platform-specific styling */
+html[data-platform="native"] {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* iOS-specific styles */
+@supports (-webkit-touch-callout: none) {
+  .ios\:rounded-xl {
+    border-radius: 0.75rem;
+  }
+  
+  .min-h-screen {
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* Android-specific styles */
+.android\:rounded-lg {
+  border-radius: 0.5rem;
+}
+
+/* Modern Monolithic Color Scheme */
+html[data-color-scheme="monolithic"] {
+  /* Remove all category colors and use neutral grays */
+  --primary: 220 13% 15%;
+  --primary-foreground: 220 13% 95%;
+  --background: 0 0% 100%;
+  --foreground: 220 13% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 13% 15%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --secondary: 220 13% 96%;
+  --secondary-foreground: 220 13% 15%;
+  --accent: 220 13% 96%;
+  --accent-foreground: 220 13% 15%;
+  --muted: 220 13% 96%;
+  --muted-foreground: 220 13% 45%;
+  
+  /* Keep medical scoring colors vivid even under monolithic UI theme.
+     Reports rely on these tokens to convey clinical severity. */
+  --scoring-excellent: 159 64% 42%;
+  --scoring-good: 84 81% 44%;
+  --scoring-average: 32 95% 44%;
+  --scoring-poor: 0 84% 60%;
+  --scoring-critical: 0 72% 51%;
+  --scoring-neutral: 215 15% 45%;
+}
+
+.dark html[data-color-scheme="monolithic"] {
+  --primary: 220 13% 85%;
+  --primary-foreground: 220 13% 15%;
+  --background: 220 13% 4%;
+  --foreground: 220 13% 95%;
+  --card: 220 13% 6%;
+  --card-foreground: 220 13% 95%;
+  --border: 220 13% 15%;
+  --input: 220 13% 15%;
+  --secondary: 220 13% 10%;
+  --secondary-foreground: 220 13% 95%;
+  --accent: 220 13% 10%;
+  --accent-foreground: 220 13% 95%;
+  --muted: 220 13% 10%;
+  --muted-foreground: 220 13% 65%;
+  
+  /* Keep medical scoring colors vivid in dark mode too. */
+  --scoring-excellent: 159 64% 42%;
+  --scoring-good: 84 81% 44%;
+  --scoring-average: 32 95% 44%;
+  --scoring-poor: 0 84% 60%;
+  --scoring-critical: 0 72% 51%;
+  --scoring-neutral: 215 15% 65%;
+}
+
+/* Modern Card System */
+.monolithic-card {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  box-shadow: 0 1px 3px hsl(var(--foreground) / 0.04);
+  transition: all 0.2s ease;
+}
+
+.monolithic-card:hover {
+  box-shadow: 0 4px 12px hsl(var(--foreground) / 0.08);
+  transform: translateY(-1px);
+}
+
+.monolithic-card-elevated {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 20px;
+  box-shadow: 0 4px 16px hsl(var(--foreground) / 0.06);
+  transition: all 0.3s ease;
+}
+
+.monolithic-card-elevated:hover {
+  box-shadow: 0 8px 24px hsl(var(--foreground) / 0.1);
+  transform: translateY(-2px);
+}
+
+/* Modern Button System */
+.btn-monolithic {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: none;
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.btn-monolithic:hover {
+  background: hsl(var(--primary) / 0.9);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px hsl(var(--foreground) / 0.15);
+}
+
+.btn-monolithic:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px hsl(var(--foreground) / 0.1);
+}
+
+.btn-monolithic-outline {
+  background: transparent;
+  color: hsl(var(--primary));
+  border: 2px solid hsl(var(--border));
+  border-radius: 12px;
+  padding: 14px 22px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.btn-monolithic-outline:hover {
+  background: hsl(var(--secondary));
+  border-color: hsl(var(--primary));
+  transform: translateY(-1px);
+}
+
+.btn-monolithic-secondary {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  padding: 16px 24px;
+  font-weight: 500;
+  font-size: 16px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.btn-monolithic-secondary:hover {
+  background: hsl(var(--secondary) / 0.8);
+  transform: translateY(-1px);
+}
+
+/* Modern Input System */
+.input-monolithic {
+  background: hsl(var(--background));
+  border: 2px solid hsl(var(--border));
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 16px;
+  color: hsl(var(--foreground));
+  transition: all 0.2s ease;
+  width: 100%;
+  min-height: 48px;
+}
+
+.input-monolithic:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.1);
+}
+
+.input-monolithic::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+/* Enhanced Mobile Touch Targets */
+@media (max-width: 768px) {
+  button, a, [role="button"], .touchable {
+    min-height: 48px;
+    min-width: 48px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Tabs, table rows and menu items also need thumb-sized hit areas. */
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="radio"] {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  table td,
+  table th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  /* Icon-only controls inside dense rows stay tappable without stretching. */
+  table td button,
+  table td a,
+  table td [role="button"] {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  
+  .mobile-card-compact {
+    padding: 20px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
+    box-shadow: 0 1px 3px hsl(var(--foreground) / 0.04);
+  }
+  
+  .mobile-text-compact {
+    font-size: 14px;
+    line-height: 1.5;
+    color: hsl(var(--muted-foreground));
+  }
+  
+  .mobile-heading {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+    margin-bottom: 8px;
+  }
+  
+  .mobile-subheading {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: hsl(var(--foreground));
+    margin-bottom: 6px;
+  }
+}
+
+/* Modern Layout System */
+.mobile-container {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.mobile-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .mobile-grid-sm-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Modern Glass Effect */
+.glass-effect {
+  background: hsl(var(--card) / 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid hsl(var(--border) / 0.5);
+  box-shadow: 0 8px 32px hsl(var(--foreground) / 0.06);
+}
+
+/* Modern Progress Indicators */
+.progress-monolithic {
+  background: hsl(var(--secondary));
+  border-radius: 8px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.progress-monolithic .progress-bar {
+  background: hsl(var(--primary));
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.3s ease;
+}
+
+/* Modern Badge System */
+.badge-monolithic {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-monolithic-primary {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-color: hsl(var(--primary));
+}
+
+/* Smooth Scrolling */
+.smooth-scroll {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+}
+
+/* Enhanced Animations */
+.mobile-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.mobile-slide-up {
+  animation: slideUp 0.4s ease-out;
+}
+
+.mobile-scale-in {
+  animation: scaleIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Remove scrollbars on mobile */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Enhanced Focus States */
+.focus-monolithic {
+  outline: none;
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2);
+  border-color: hsl(var(--primary));
+}
+
+/* Modern Dividers */
+.divider-monolithic {
+  border-top: 1px solid hsl(var(--border));
+  margin: 24px 0;
+}
+
+/* Status Bar Safe Area */
+.status-bar-safe {
+  padding-top: max(env(safe-area-inset-top), 20px);
+}
+
+/* Bottom Safe Area */
+.bottom-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 20px);
+}
+
+/* Phone-style shell is also used on tablets / forced mobile layout, so these
+   rules apply at every width — otherwise content slips under the bottom bar. */
+:root {
+  --consumer-mobile-header-height: calc(3.5rem + env(safe-area-inset-top));
+  --consumer-mobile-nav-height: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+}
+
+.consumer-mobile-shell {
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.consumer-mobile-header {
+  min-height: var(--consumer-mobile-header-height);
+}
+
+.consumer-mobile-main {
+  min-height: 100dvh;
+  padding-top: var(--consumer-mobile-header-height);
+  padding-bottom: calc(var(--consumer-mobile-nav-height) + 1.5rem);
+  overflow-x: hidden;
+}
+
+.consumer-mobile-bottom-nav {
+  min-height: var(--consumer-mobile-nav-height);
+}
+
+/* Tablets: keep the bottom bar compact and centred instead of stretched */
+@media (min-width: 768px) {
+  .consumer-mobile-bottom-nav > div {
+    max-width: 44rem;
+    margin: 0 auto;
+  }
+}

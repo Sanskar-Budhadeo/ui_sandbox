@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../page-overrides.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medikno One-Pager - AI-Powered Health Analysis</title>
+  <link rel="stylesheet" href="styles/brochure-common.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --dark-bg: #0a0a0a;
+      --dark-card: #171717;
+      --dark-accent: #1f1f1f;
+      --dark-border: #2a2a2a;
+      --light-text: #e5e5e5;
+      --muted-text: #9ca3af;
+      --subtle-accent: #3f3f46;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--dark-bg);
+      color: var(--light-text);
+    }
+    
+    .page {
+      width: 8.5in;
+      height: 11in;
+      margin: 0 auto;
+      background: var(--dark-bg);
+      padding: 0.5in;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    
+    .page-inner {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .icon-wrapper {
+      width: 45px;
+      height: 45px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.5rem;
+    }
+    
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0;
+      }
+      body {
+        background: var(--dark-bg);
+      }
+      .page {
+        margin: 0;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- FRONT SIDE -->
+  <div class="page">
+    <div class="page-inner" data-fit>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 3px solid var(--dark-border);">
+      <div style="display: flex; align-items: center; gap: 0.8rem;">
+        <div style="width: 60px; height: 60px; background: var(--color-medicine); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+          <i data-lucide="activity" style="width: 36px; height: 36px; color: white;"></i>
+        </div>
+        <div>
+          <h1 style="font-size: 28px; margin: 0; color: var(--light-text);">Medikno</h1>
+          <p style="font-size: 11px; margin: 0; color: var(--muted-text);">AI-Powered Health Analysis Platform</p>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1.2rem; text-align: center;">
+        <div>
+          <div style="font-size: 20px; font-weight: 800; color: var(--color-medicine);">95%+</div>
+          <div style="font-size: 9px; color: var(--muted-text); text-transform: uppercase;">Accuracy</div>
+        </div>
+        <div>
+          <div style="font-size: 20px; font-weight: 800; color: var(--color-medicine);">500+</div>
+          <div style="font-size: 9px; color: var(--muted-text); text-transform: uppercase;">Doctors</div>
+        </div>
+        <div>
+          <div style="font-size: 20px; font-weight: 800; color: var(--color-medicine);">10k+</div>
+          <div style="font-size: 9px; color: var(--muted-text); text-transform: uppercase;">Daily Scans</div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%); color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem; text-align: center;">
+      <h2 style="font-size: 30px; margin: 0 0 0.5rem 0; color: white;">AI That Enhances Clinical Decisions</h2>
+      <p style="font-size: 14px; margin: 0; color: white; opacity: 0.95;">
+        Transform your practice with instant, accurate health analysis powered by cutting-edge AI
+      </p>
+    </div>
+    
+    <h3 style="font-size: 16px; margin-bottom: 0.8rem; text-align: center; color: var(--light-text);">Core Analysis Features</h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1rem;">
+      <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div class="icon-wrapper">
+          <i data-lucide="microscope" style="width: 22px; height: 22px; color: var(--color-medicine);"></i>
+        </div>
+        <h4 style="font-size: 12px; margin-bottom: 0.4rem; color: var(--light-text);">Facial Analysis</h4>
+        <p style="font-size: 10px; margin: 0; line-height: 1.4; color: var(--muted-text);">Detect 50+ skin conditions with 95%+ accuracy</p>
+      </div>
+      
+      <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div class="icon-wrapper">
+          <i data-lucide="pill" style="width: 22px; height: 22px; color: var(--color-medicine);"></i>
+        </div>
+        <h4 style="font-size: 12px; margin-bottom: 0.4rem; color: var(--light-text);">Medicine Safety</h4>
+        <p style="font-size: 10px; margin: 0; line-height: 1.4; color: var(--muted-text);">Drug analysis with interaction checks</p>
+      </div>
+      
+      <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div class="icon-wrapper">
+          <i data-lucide="sparkles" style="width: 22px; height: 22px; color: var(--color-cosmetic);"></i>
+        </div>
+        <h4 style="font-size: 12px; margin-bottom: 0.4rem; color: var(--light-text);">Cosmetic Analysis</h4>
+        <p style="font-size: 10px; margin: 0; line-height: 1.4; color: var(--muted-text);">Ingredient safety & allergen detection</p>
+      </div>
+      
+      <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div class="icon-wrapper">
+          <i data-lucide="user" style="width: 22px; height: 22px; color: var(--color-skin);"></i>
+        </div>
+        <h4 style="font-size: 12px; margin-bottom: 0.4rem; color: var(--light-text);">Hair & Skin</h4>
+        <p style="font-size: 10px; margin: 0; line-height: 1.4; color: var(--muted-text);">Complete dermatological assessment</p>
+      </div>
+      
+      <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div class="icon-wrapper">
+          <i data-lucide="monitor" style="width: 22px; height: 22px; color: var(--color-hair);"></i>
+        </div>
+        <h4 style="font-size: 12px; margin-bottom: 0.4rem; color: var(--light-text);">Kiosk Mode</h4>
+        <p style="font-size: 10px; margin: 0; line-height: 1.4; color: var(--muted-text);">Self-service patient onboarding</p>
+      </div>
+      
+      <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 10px; padding: 1rem; text-align: center;">
+        <div class="icon-wrapper">
+          <i data-lucide="file-text" style="width: 22px; height: 22px; color: var(--color-excellent);"></i>
+        </div>
+        <h4 style="font-size: 12px; margin-bottom: 0.4rem; color: var(--light-text);">Clinical Reports</h4>
+        <p style="font-size: 10px; margin: 0; line-height: 1.4; color: var(--muted-text);">Professional PDF reports</p>
+      </div>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+      <h3 style="font-size: 15px; margin-bottom: 0.6rem; text-align: center; color: var(--light-text);">Sample Reports</h3>
+      
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem;">
+        <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 8px; padding: 0.8rem; font-size: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--dark-border);">
+            <div>
+              <strong style="font-size: 11px; display: block; color: var(--light-text);">Facial</strong>
+              <span style="font-size: 8px; color: var(--muted-text);">Skin Health</span>
+            </div>
+            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--color-excellent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;">92</div>
+          </div>
+          <div style="font-size: 9px; line-height: 1.4; color: var(--muted-text);">
+            <div style="display: flex; justify-content: space-between; margin: 0.2rem 0;"><span>Hydration:</span><strong style="color: var(--color-excellent);">Excellent</strong></div>
+            <div style="display: flex; justify-content: space-between; margin: 0.2rem 0;"><span>Texture:</span><strong style="color: var(--color-good);">Good</strong></div>
+          </div>
+        </div>
+        
+        <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 8px; padding: 0.8rem; font-size: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--dark-border);">
+            <div>
+              <strong style="font-size: 11px; display: block; color: var(--light-text);">Medicine</strong>
+              <span style="font-size: 8px; color: var(--muted-text);">Paracetamol</span>
+            </div>
+            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--color-excellent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;">88</div>
+          </div>
+          <div style="background: rgba(16, 185, 129, 0.15); padding: 0.4rem; border-radius: 4px; text-align: center; font-weight: 600; color: var(--color-excellent); font-size: 8px;">
+            ✓ NO INTERACTIONS
+          </div>
+        </div>
+        
+        <div style="background: var(--dark-card); border: 1px solid var(--dark-border); border-radius: 8px; padding: 0.8rem; font-size: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--dark-border);">
+            <div>
+              <strong style="font-size: 11px; display: block; color: var(--light-text);">Cosmetic</strong>
+              <span style="font-size: 8px; color: var(--muted-text);">Anti-Aging</span>
+            </div>
+            <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--color-good); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px;">75</div>
+          </div>
+          <div style="font-size: 9px; color: var(--muted-text);">
+            <div style="margin: 0.3rem 0;">28 ingredients analyzed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="background: var(--dark-card); border: 1px solid var(--dark-border); padding: 1rem; border-radius: 10px; margin-bottom: 1rem;">
+      <h3 style="font-size: 15px; margin: 0 0 0.4rem 0; text-align: center; color: var(--light-text);">How It Works</h3>
+      <p style="font-size: 10px; text-align: center; margin: 0 0 0.8rem 0; color: var(--muted-text);">
+        Simple 4-step workflow from check-in to report
+      </p>
+      
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem;">
+        <div style="text-align: center; position: relative;">
+          <div style="width: 35px; height: 35px; margin: 0 auto 0.4rem; background: var(--color-medicine); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;">1</div>
+          <h5 style="font-size: 11px; margin-bottom: 0.2rem; color: var(--light-text);">Check-in</h5>
+          <p style="font-size: 9px; margin: 0; color: var(--muted-text);">Patient scan</p>
+          <div style="position: absolute; right: -0.5rem; top: 1rem; font-size: 18px; color: var(--color-medicine); font-weight: bold;">→</div>
+        </div>
+        
+        <div style="text-align: center; position: relative;">
+          <div style="width: 35px; height: 35px; margin: 0 auto 0.4rem; background: var(--color-medicine); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;">2</div>
+          <h5 style="font-size: 11px; margin-bottom: 0.2rem; color: var(--light-text);">Capture</h5>
+          <p style="font-size: 9px; margin: 0; color: var(--muted-text);">Photo scan</p>
+          <div style="position: absolute; right: -0.5rem; top: 1rem; font-size: 18px; color: var(--color-medicine); font-weight: bold;">→</div>
+        </div>
+        
+        <div style="text-align: center; position: relative;">
+          <div style="width: 35px; height: 35px; margin: 0 auto 0.4rem; background: var(--color-medicine); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;">3</div>
+          <h5 style="font-size: 11px; margin-bottom: 0.2rem; color: var(--light-text);">Analyze</h5>
+          <p style="font-size: 9px; margin: 0; color: var(--muted-text);">AI processes</p>
+          <div style="position: absolute; right: -0.5rem; top: 1rem; font-size: 18px; color: var(--color-medicine); font-weight: bold;">→</div>
+        </div>
+        
+        <div style="text-align: center;">
+          <div style="width: 35px; height: 35px; margin: 0 auto 0.4rem; background: var(--color-medicine); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;">4</div>
+          <h5 style="font-size: 11px; margin-bottom: 0.2rem; color: var(--light-text);">Report</h5>
+          <p style="font-size: 9px; margin: 0; color: var(--muted-text);">Print PDF</p>
+        </div>
+      </div>
+    </div>
+    
+    <div style="background: var(--dark-accent); border: 1px solid var(--dark-border); padding: 1rem; border-radius: 10px; margin-top: auto; display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 1.5rem; align-items: center;">
+      <div>
+        <h4 style="font-size: 13px; margin-bottom: 0.5rem; color: var(--light-text);">Why Doctors Choose Medikno</h4>
+        <div style="font-size: 10px; line-height: 1.8; color: var(--muted-text);">
+          <div style="display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="clock" style="width: 12px; height: 12px;"></i><span>Save 15-20 min/consultation</span></div>
+          <div style="display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="trending-up" style="width: 12px; height: 12px;"></i><span>95%+ AI accuracy</span></div>
+          <div style="display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="indian-rupee" style="width: 12px; height: 12px;"></i><span>Increase revenue</span></div>
+          <div style="display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="shield-check" style="width: 12px; height: 12px;"></i><span>HIPAA compliant</span></div>
+        </div>
+      </div>
+      
+      <div>
+        <h4 style="font-size: 13px; margin-bottom: 0.5rem; color: var(--light-text);">Get Started</h4>
+        <div style="font-size: 10px; line-height: 1.8; color: var(--muted-text);">
+          
+          <div style="display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="mail" style="width: 11px; height: 11px;"></i><span>sales@example.com</span></div>
+          <div style="display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="globe" style="width: 11px; height: 11px;"></i><span>example.com</span></div>
+        </div>
+        <p style="margin-top: 0.5rem; font-weight: 700; font-size: 11px; color: var(--color-medicine);">
+          <i data-lucide="gift" style="width: 12px; height: 12px; display: inline; vertical-align: middle;"></i>
+          30 Days Free Trial
+        </p>
+      </div>
+      
+      <div>
+        <div id="qr-demo" style="width: 85px; height: 85px; background: white; border-radius: 8px; padding: 0.3rem;"></div>
+        <p style="font-size: 8px; text-align: center; margin: 0.3rem 0 0 0; color: var(--muted-text);">Scan for Demo</p>
+      </div>
+    </div>
+      <div data-marketing-conditional="marketed-by-name.txt" style="display:none; font-size:10px; color:#cbd5e1; border-top:1px dashed var(--dark-border); padding-top:6px; margin-top:8px;">
+        Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+      </div>
+    </div>
+  </div>
+  <script>
+    lucide.createIcons();
+    
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(document.getElementById('qr-demo'), {
+        text: 'https://example.com/demo',
+        width: 85,
+        height: 85,
+        colorDark: '#171717',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+    
+    function fitAll() {
+      const wrappers = document.querySelectorAll('[data-fit]');
+      wrappers.forEach((w) => {
+        const parent = w.parentElement;
+        if (!parent) return;
+        w.style.transform = '';
+        w.style.width = '';
+        const availH = parent.clientHeight;
+        const fullH = w.scrollHeight;
+        if (fullH > availH) {
+          const scale = (availH - 8) / fullH;
+          w.style.transform = `scale(${scale})`;
+          w.style.transformOrigin = 'top left';
+          w.style.width = `${100 / scale}%`;
+        }
+      });
+    }
+    window.addEventListener('load', fitAll);
+    window.addEventListener('resize', fitAll);
+    window.addEventListener('beforeprint', fitAll);
+  </script>
+<script src="../asset-overrides.js"></script>
+</body>
+</html>

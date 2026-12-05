@@ -1,0 +1,494 @@
+/* Common styles for all Medikno brochures */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Brand Colors */
+  --medikno-black: #171717;
+  --medikno-white: #ffffff;
+  --medikno-grey: #6b7280;
+  --medikno-border: #e5e5e5;
+  
+  /* Scoring Colors */
+  --color-excellent: #10b981;
+  --color-good: #84cc16;
+  --color-average: #f59e0b;
+  --color-poor: #ef4444;
+  --color-critical: #dc2626;
+  
+  /* Category Colors */
+  --color-medicine: #8b5cf6;
+  --color-cosmetic: #3b82f6;
+  --color-skin: #10b981;
+  --color-hair: #f59e0b;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--medikno-black);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.5em;
+  color: var(--medikno-black);
+}
+
+h1 { font-size: 36px; }
+h2 { font-size: 30px; }
+h3 { font-size: 24px; }
+h4 { font-size: 20px; }
+h5 { font-size: 18px; }
+h6 { font-size: 16px; }
+
+p {
+  margin-bottom: 1em;
+  font-size: 14px;
+  color: var(--medikno-grey);
+}
+
+.text-small { font-size: 12px; }
+.text-medium { font-size: 14px; }
+.text-large { font-size: 16px; }
+
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+
+/* Colors */
+.text-primary { color: var(--medikno-black); }
+.text-secondary { color: var(--medikno-grey); }
+.text-excellent { color: var(--color-excellent); }
+.text-good { color: var(--color-good); }
+.text-average { color: var(--color-average); }
+.text-poor { color: var(--color-poor); }
+
+.bg-primary { background-color: var(--medikno-black); }
+.bg-white { background-color: var(--medikno-white); }
+.bg-grey-light { background-color: #f9fafb; }
+.bg-excellent { background-color: var(--color-excellent); }
+.bg-medicine { background-color: var(--color-medicine); }
+.bg-cosmetic { background-color: var(--color-cosmetic); }
+
+/* Layout Utilities */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+.gap-3 { gap: 1.5rem; }
+.gap-4 { gap: 2rem; }
+
+.grid { display: grid; }
+.grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+/* Spacing */
+.p-2 { padding: 1rem; }
+.p-3 { padding: 1.5rem; }
+.p-4 { padding: 2rem; }
+.p-6 { padding: 3rem; }
+
+.m-2 { margin: 1rem; }
+.m-3 { margin: 1.5rem; }
+.m-4 { margin: 2rem; }
+
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
+
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mt-4 { margin-top: 2rem; }
+
+/* Components */
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--medikno-border);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-excellent {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: var(--color-excellent);
+}
+
+.badge-good {
+  background-color: rgba(132, 204, 22, 0.1);
+  color: var(--color-good);
+}
+
+.badge-average {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: var(--color-average);
+}
+
+.icon-box {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.score-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+  color: white;
+  box-shadow: var(--shadow-lg);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+
+.feature-item {
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.feature-item .icon {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 1rem;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.qr-code {
+  width: 100px;
+  height: 100px;
+  border: 2px solid var(--medikno-border);
+  border-radius: 8px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.sample-report {
+  border: 2px solid var(--medikno-border);
+  border-radius: 8px;
+  padding: 1rem;
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.sample-report img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+.callout {
+  background: rgba(139, 92, 246, 0.05);
+  border-left: 4px solid var(--color-medicine);
+  padding: 1rem 1.5rem;
+  margin: 1rem 0;
+  border-radius: 4px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+}
+
+.button-primary {
+  background: var(--medikno-black);
+  color: white;
+}
+
+.button-secondary {
+  background: white;
+  color: var(--medikno-black);
+  border: 2px solid var(--medikno-black);
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    size: letter;
+    margin: 0;
+  }
+  
+  body {
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+  
+  .no-print {
+    display: none !important;
+  }
+  
+  .page-break {
+    page-break-after: always;
+  }
+  
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+  
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
+  
+  .card, .badge, .icon-box, .score-circle {
+    box-shadow: none !important;
+  }
+  
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .fold-guide {
+    display: block !important;
+  }
+  
+  /* Ensure icons print properly */
+  svg {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  
+  /* Optimize for print quality */
+  body {
+    font-smooth: always;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Tighten spacing for print */
+  h1, h2, h3, h4, h5, h6 {
+    margin-bottom: 0.4em;
+    line-height: 1.15;
+  }
+  
+  p {
+    margin-bottom: 0.7em;
+    line-height: 1.45;
+  }
+  
+  /* Slightly reduce icon sizes to create extra room */
+  [data-lucide] {
+    width: calc(100% * 0.95);
+    height: calc(100% * 0.95);
+  }
+}
+
+/* Fold Guides (show only in print or when toggled) */
+.fold-guide {
+  position: absolute;
+  border: none;
+  border-left: 1px dashed #999;
+  height: 100%;
+  z-index: 1000;
+  opacity: 0.3;
+  display: none;
+}
+
+.show-fold-guides .fold-guide {
+  display: block;
+}
+
+/* Text alignment */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+/* Border utilities */
+.border { border: 1px solid var(--medikno-border); }
+.border-2 { border: 2px solid var(--medikno-border); }
+.rounded { border-radius: 8px; }
+.rounded-lg { border-radius: 12px; }
+.rounded-full { border-radius: 9999px; }
+
+/* Width utilities */
+.w-full { width: 100%; }
+.w-auto { width: auto; }
+
+/* Height utilities */
+.h-full { height: 100%; }
+.h-auto { height: auto; }
+
+/* Image Container System - Proper aspect ratios and sizing */
+.image-hero {
+  width: 100%;
+  max-height: 220px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 14px 0;
+  box-shadow: var(--shadow-md);
+  background: #f8f9fa;
+}
+
+.image-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.image-inline {
+  width: 100%;
+  max-height: 140px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+  box-shadow: var(--shadow-sm);
+  background: #f8f9fa;
+}
+
+.image-inline img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.image-thumbnail {
+  width: 100%;
+  max-height: 90px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 8px 0;
+  background: #f8f9fa;
+}
+
+.image-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Compact content boxes for better density */
+.feature-box-compact {
+  background: white;
+  border: 1px solid var(--medikno-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.feature-box-compact h3 {
+  font-size: 14px;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feature-box-compact p {
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Step boxes with images */
+.step-box-with-image {
+  background: white;
+  border: 1px solid var(--medikno-border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.step-box-with-image h4 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.step-box-with-image p {
+  font-size: 11px;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+/* ---------- Image containment safety net (prevents clipped artwork) ---------- */
+[data-asset-missing] {
+  display: none !important;
+}
+.image-hero,
+.image-inline,
+.image-thumbnail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.image-hero img,
+.image-inline img,
+.image-thumbnail img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: center !important;
+}

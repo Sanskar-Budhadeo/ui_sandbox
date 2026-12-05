@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Medikno — IMC 2026 ASPIRE Poster (1.6 ft × 3.3 ft)</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 19.2in 39.6in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0a0a0a; }
+  .poster {
+    width: 19.2in; height: 39.6in; position: relative; overflow: hidden;
+    background: radial-gradient(120% 50% at 50% 30%, #0f2a20 0%, #0a0a0a 60%);
+    color: #fff; font-family: 'Manrope', sans-serif;
+    display: flex; flex-direction: column; padding: 70px 110px 70px;
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(140px); }
+  .o1 { width: 1100px; height: 1100px; background: rgba(16,185,129,.28); top: 700px; left: -300px; }
+  .o2 { width: 900px; height: 900px; background: rgba(6,182,212,.18); top: 1100px; right: -350px; }
+  .o3 { width: 1000px; height: 700px; background: rgba(16,185,129,.16); bottom: 300px; left: 400px; }
+  .grid { position: absolute; inset: 0; opacity: .07;
+    background-image: linear-gradient(#34d399 1px, transparent 1px), linear-gradient(90deg, #34d399 1px, transparent 1px);
+    background-size: 90px 90px; }
+  .z { position: relative; z-index: 2; flex-shrink: 0; }
+  .sora { font-family: 'Sora', sans-serif; }
+  .em { color: #34d399; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 0; }
+  .brand img { width: 330px; height: 330px; object-fit: cover; margin: -40px -30px -40px -50px; mix-blend-mode: lighten; }
+  .event { text-align: right; border: 3px solid rgba(52,211,153,.45); background: rgba(16,185,129,.1);
+    border-radius: 999px; padding: 26px 50px; font-size: 40px; font-weight: 700; letter-spacing: .12em; }
+  .event small { display: block; font-size: 28px; font-weight: 500; letter-spacing: .08em; color: rgba(255,255,255,.65); margin-top: 6px; }
+
+  h1 { font-size: 145px; line-height: 1.02; font-weight: 800; letter-spacing: -4px; margin-top: 50px; }
+  .sub { font-size: 50px; line-height: 1.35; color: rgba(255,255,255,.75); margin-top: 30px; max-width: 1550px; }
+
+  .hero { position: relative; height: 800px; margin-top: 0; }
+  .hero img { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 800px;
+    filter: drop-shadow(0 60px 80px rgba(0,0,0,.7)) drop-shadow(0 0 120px rgba(16,185,129,.35)); }
+  .tag { font-size: 40px !important; position: absolute; background: rgba(10,10,10,.82); border: 3px solid rgba(52,211,153,.55);
+    border-radius: 28px; padding: 24px 32px; font-size: 34px; font-weight: 700; backdrop-filter: blur(8px); }
+  .tag span { display: block; font-size: 25px; font-weight: 500; color: rgba(255,255,255,.65); margin-top: 4px; }
+  .tag::before { content: ''; display: inline-block; width: 18px; height: 18px; border-radius: 50%;
+    background: #34d399; box-shadow: 0 0 20px #34d399; margin-right: 14px; vertical-align: middle; }
+  .t1 { top: 110px; left: -10px; } .t2 { top: 330px; right: -10px; }
+  .t3 { top: 500px; left: -10px; } .t4 { top: 680px; right: -10px; }
+
+  .spot { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 20px; }
+  .sp { border-radius: 40px; padding: 44px 46px; position: relative; overflow: hidden; }
+  .sp h3 { font-size: 104px; font-weight: 800; line-height: 1; letter-spacing: -3px; margin: 16px 0 20px; }
+  .sp p { font-size: 36px; line-height: 1.45; color: rgba(255,255,255,.85); }
+  .sp .kick { font-size: 27px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+  .lep { background: linear-gradient(150deg, rgba(245,158,11,.28), rgba(245,158,11,.06)); border: 3px solid rgba(251,191,36,.7); }
+  .lep .kick, .lep h3 { color: #fbbf24; }
+  .can { background: linear-gradient(150deg, rgba(239,68,68,.3), rgba(239,68,68,.06)); border: 3px solid rgba(248,113,113,.7); }
+  .can .kick, .can h3 { color: #f87171; }
+  .india { margin-top: 40px; display: flex; align-items: center; gap: 40px; border-radius: 40px; padding: 40px 46px;
+    background: rgba(255,255,255,.06); border: 3px solid rgba(255,255,255,.2); }
+  .flag { width: 22px; height: 210px; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+  .flag i { flex: 1; } .flag i:nth-child(1){background:#ff9933} .flag i:nth-child(2){background:#fff} .flag i:nth-child(3){background:#138808}
+  .mi { font-size: 84px; font-weight: 800; letter-spacing: 2px; line-height: 1;
+    background: linear-gradient(90deg,#ff9933,#ffffff 50%,#22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .rc { font-size: 50px; font-weight: 700; margin-top: 14px; } .rc b { color: #34d399; }
+  .ipills { margin-left: auto; display: flex; flex-direction: column; gap: 14px; }
+  .ipills div { border: 2px solid rgba(52,211,153,.45); background: rgba(16,185,129,.12); border-radius: 999px; padding: 12px 26px; font-size: 26px; font-weight: 700; color: #34d399; white-space: nowrap; }
+  .cost { text-align: center; margin-top: 36px; font-size: 54px; font-weight: 700; }
+  .cost b { color: #34d399; }
+
+  .eyebrow { font-size: 32px; letter-spacing: .3em; text-transform: uppercase; color: #34d399; font-weight: 700; margin: 60px 0 30px; text-align: center; }
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+  .card { background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.14); border-radius: 40px; padding: 34px 40px; }
+  .card .ic { width: 96px; height: 96px; border-radius: 26px; background: rgba(16,185,129,.16); border: 2px solid rgba(52,211,153,.4);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 30px; }
+  .card .ic svg { width: 54px; height: 54px; stroke: #34d399; fill: none; stroke-width: 2; }
+  .card h3 { font-size: 46px; line-height: 1.1; font-weight: 700; }
+  .card p { font-size: 34px; line-height: 1.45; color: rgba(255,255,255,.7); margin-top: 18px; }
+  .card.main { border-color: rgba(52,211,153,.6); background: rgba(16,185,129,.1); }
+
+  .flow { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 36px; font-size: 32px; font-weight: 600; flex-wrap: nowrap; }
+  .flow div { background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.15); border-radius: 999px; padding: 18px 30px; white-space: nowrap; }
+  .flow i { color: #34d399; font-style: normal; font-size: 40px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 44px; border-top: 2px solid rgba(255,255,255,.15); border-bottom: 2px solid rgba(255,255,255,.15); padding: 40px 0; }
+  .stat { text-align: center; border-right: 2px solid rgba(255,255,255,.12); padding: 0 16px; }
+  .stat:last-child { border: 0; }
+  .stat b { display: block; font-family: 'Sora'; font-size: 92px; font-weight: 800; color: #34d399; line-height: 1; }
+  .stat span { display: block; font-size: 27px; color: rgba(255,255,255,.72); margin-top: 16px; line-height: 1.35; }
+
+  .langs { text-align: center; margin-top: 30px; font-size: 32px; color: rgba(255,255,255,.75); }
+  .langs b { color: #fff; }
+
+  .cta { margin-top: auto; flex-shrink:0; display: grid; grid-template-columns: 1fr auto auto; gap: 50px; align-items: center;
+    background: #fff; color: #0a0a0a; border-radius: 48px; padding: 46px 56px; }
+  .cta h2 { font-size: 66px; line-height: 1.05; font-weight: 800; letter-spacing: -1px; }
+  .cta h2 span { color: #059669; }
+  .cta p { font-size: 30px; color: #404040; margin-top: 22px; line-height: 1.45; }
+  .qr { text-align: center; }
+  .qr img { width: 290px; height: 290px; display: block; border-radius: 16px; }
+  .qr span { display: block; font-size: 26px; font-weight: 700; margin-top: 14px; }
+
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; font-size: 30px; color: rgba(255,255,255,.75); }
+  .foot b { color: #fff; font-size: 36px; }
+  .trust { display: flex; gap: 20px; }
+  .trust div { border: 2px solid rgba(52,211,153,.4); background: rgba(16,185,129,.1); border-radius: 999px; padding: 12px 26px; font-size: 26px; font-weight: 700; color: #34d399; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="grid"></div>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+  <div class="z top">
+    <div class="brand"><img src="../brochures/assets/medikno-logo.png" alt="Medikno"></div>
+    <div class="event sora">IMC 2026 · ASPIRE<small>Startup Pavilion · New Delhi</small></div>
+  </div>
+
+  <h1 class="z sora">Spot <span class="em">leprosy</span> &amp; <span class="em">skin cancer</span> early.</h1>
+  <p class="z sub">AI dermatoscope on any smartphone.</p>
+
+  <div class="z hero">
+    <img src="../images/medikno-device-angle.png" alt="Medikno AI Dermatoscope">
+    <div class="tag t1">Clinical lens</div>
+    <div class="tag t2">Real-time AI</div>
+    <div class="tag t3">Results in seconds</div>
+    <div class="tag t4">Tele-dermatology</div>
+  </div>
+  <div class="z spot">
+    <div class="sp lep"><div class="kick">Screen early · Stop spread</div><h3 class="sora">Leprosy</h3>
+      <p>Photo + 2-minute check flags suspected patches.</p></div>
+    <div class="sp can"><div class="kick">Catch it early · Save lives</div><h3 class="sora">Skin Cancer</h3>
+      <p>AI spots risky moles & refers to a dermatologist.</p></div>
+  </div>
+  <div class="z india">
+    <div class="flag"><i></i><i></i><i></i></div>
+    <div class="itxt"><div class="mi sora">MADE IN INDIA</div><div class="rc sora">Built for <b>rural clinics</b> &amp; PHCs</div></div>
+    <div class="ipills"><div>Works on low internet</div><div>Health-worker friendly</div><div>Hindi · Marathi · 20+ languages</div></div>
+  </div>
+
+  <div class="z eyebrow">One connected ecosystem</div>
+  <div class="z pillars">
+    <div class="card main">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg></div>
+      <h3 class="sora">AI Dermatoscope</h3>
+      <p>Scan, AI report, refer.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <h3 class="sora">Dermat Clinic Suite</h3>
+      <p>EMR, voice Rx, billing, WhatsApp.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div>
+      <h3 class="sora">Wellness App</h3>
+      <p>Skin, hair & lifestyle tracking.</p>
+    </div>
+  </div>
+
+
+  <div class="z stats">
+    <div class="stat"><b>60%</b><span>faster consult<br>to prescription</span></div>
+    <div class="stat"><b>14+</b><span>clinical AI<br>analyses</span></div>
+    <div class="stat"><b>4–5</b><span>software tools<br>replaced by one</span></div>
+    <div class="stat"><b>23</b><span>languages in<br>the patient app</span></div>
+  </div>
+
+  <div class="z cta">
+    <div>
+      <h2 class="sora">Try a <span>live skin scan</span> at our booth.</h2>
+      <p>Book a demo for your clinic or programme.</p>
+    </div>
+    <div class="qr"><img src="qr-whatsapp.png" alt="WhatsApp QR"><span>WhatsApp us</span></div>
+    <div class="qr"><img src="qr-website.png" alt="Website QR"><span>example.com</span></div>
+  </div>
+
+  <div class="z foot">
+    <div><b>Demo Health Systems</b><br>example.com · +91 90000 00000</div>
+    <div class="trust"><div>DPDP Act ready</div></div>
+  </div>
+</div>
+</body>
+</html>

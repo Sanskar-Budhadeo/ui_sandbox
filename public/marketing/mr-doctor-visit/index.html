@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Medikno — MR Doctor Visit Kit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0a;--card:#141414;--line:#262626;--text:#fafafa;--muted:#a3a3a3;--accent:#10b981}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .container{max-width:1100px;margin:0 auto;padding:48px 24px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:32px}
+  header .name{font-size:22px;font-weight:700}
+  header .name span{color:var(--accent)}
+  header .tag{margin-left:auto;color:var(--muted);font-size:14px}
+  h1{font-size:44px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px;line-height:1.1}
+  .lead{color:var(--muted);font-size:17px;max-width:760px;margin-bottom:40px;line-height:1.6}
+  .section-title{font-size:12px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin:40px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card h3{font-size:17px;font-weight:600}
+  .card p{color:var(--muted);font-size:14px;line-height:1.5;flex:1}
+  .badge{display:inline-block;background:rgba(16,185,129,.15);color:var(--accent);padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;width:fit-content}
+  .btn{background:var(--accent);color:#0a0a0a;padding:9px 14px;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none;text-align:center;margin-top:8px}
+  .btn:hover{opacity:.88}
+  .timing{background:#0f0f0f;border:1px solid var(--line);border-radius:12px;padding:24px;margin-top:16px}
+  .timing table{width:100%;border-collapse:collapse;font-size:14px}
+  .timing td,.timing th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+  .timing th{color:var(--accent);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .timing td:first-child{color:var(--accent);font-weight:600;width:90px;white-space:nowrap}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="name">Medi<span>kno</span></div>
+    <div class="tag">MR Doctor Visit Kit · 2026</div>
+  </header>
+
+  <h1>MR Doctor Visit Kit</h1>
+  <p class="lead">A complete 10-minute in-clinic pitch package for Medical Representatives visiting dermatologists, cosmetologists and GPs. Includes talk-track, demo video script, objection handling, and a one-page leave-behind covering <b>Medikno</b>, <b>Medikno CDSS</b> and the <b>MediknoScan Dermatoscope</b>.</p>
+
+  <div class="section-title">10-Minute Visit Timeline</div>
+  <div class="timing">
+    <table>
+      <tr><th>Time</th><th>Segment</th><th>Goal</th></tr>
+      <tr><td>0:00–1:00</td><td>Hook &amp; Introduction</td><td>Earn attention with a pain-point question</td></tr>
+      <tr><td>1:00–2:30</td><td>Medikno Platform Overview</td><td>Position the full stack in 90 seconds</td></tr>
+      <tr><td>2:30–4:30</td><td>Medikno CDSS Demo</td><td>Show AI-assisted diagnosis on video</td></tr>
+      <tr><td>4:30–6:30</td><td>MediknoScan Dermatoscope</td><td>Hardware demo &amp; image capture</td></tr>
+      <tr><td>6:30–8:00</td><td>Clinical Workflow &amp; ROI</td><td>Time saved, revenue unlocked</td></tr>
+      <tr><td>8:00–9:00</td><td>Objection Handling &amp; Pricing</td><td>Answer top 3 questions</td></tr>
+      <tr><td>9:00–10:00</td><td>Close &amp; Next Step</td><td>Book a free clinic demo</td></tr>
+    </table>
+  </div>
+
+  <div class="section-title">Documents</div>
+  <div class="grid">
+    <div class="card">
+      <span class="badge">Talk Track</span>
+      <h3>10-Minute MR Pitch Script</h3>
+      <p>Word-for-word script the MR speaks during the visit — with cues for when to play the video, hand over the device, and open the brochure.</p>
+      <a class="btn" href="./mr-pitch-script.html" target="_blank">Open Script</a>
+    </div>
+    <div class="card">
+      <span class="badge">Video · 3 min</span>
+      <h3>Demo Video Script (AI-generated)</h3>
+      <p>Shot-by-shot script for a 3-minute demo video — scene, on-screen text, voice-over, and B-roll — ready for AI video tools (Sora, Runway, HeyGen, Synthesia).</p>
+      <a class="btn" href="./video-script.html" target="_blank">Open Video Script</a>
+    </div>
+    <div class="card">
+      <span class="badge">FAQ</span>
+      <h3>Objection Handling Sheet</h3>
+      <p>Top 12 doctor objections — price, AI trust, medico-legal, data privacy, learning curve — with crisp MR responses.</p>
+      <a class="btn" href="./objection-handling.html" target="_blank">Open FAQ</a>
+    </div>
+    <div class="card">
+      <span class="badge">Leave-behind · A4</span>
+      <h3>MR One-Pager</h3>
+      <p>Print-ready single-page summary the MR leaves with the doctor after the visit. Includes QR to book a demo.</p>
+      <a class="btn" href="./mr-one-pager.html" target="_blank">Open One-Pager</a>
+    </div>
+    <div class="card">
+      <span class="badge">Checklist</span>
+      <h3>Pre-Visit Checklist</h3>
+      <p>What the MR should carry, install, and rehearse before knocking on the doctor's cabin. Post-visit CRM follow-up steps included.</p>
+      <a class="btn" href="./pre-visit-checklist.html" target="_blank">Open Checklist</a>
+    </div>
+    <div class="card">
+      <span class="badge">Recording Guide</span>
+      <h3>Video Recording Plan</h3>
+      <p>How to produce the demo video — AI tools, voice-over options, shot list, screen-recording cues, and export settings.</p>
+      <a class="btn" href="./recording-plan.html" target="_blank">Open Recording Plan</a>
+    </div>
+  </div>
+
+  <footer>© Medikno 2026 · sales@example.com · example.com</footer>
+</div>
+</body>
+</html>

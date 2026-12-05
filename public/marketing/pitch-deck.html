@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="./page-overrides.js"></script>
+<meta charset="UTF-8" />
+<title>Medikno — Investor & Sales Pitch Deck 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a; --ink-2:#171717; --paper:#fafaf7; --line:#e5e5e5;
+    --muted:#737373; --accent:#10b981; --derm:#0c4a6e; --derm-2:#0ea5e9; --gold:#c9a84c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{font-family:'Inter',system-ui,sans-serif;background:#1d1d1d;color:var(--paper)}
+  .serif{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic}
+  .mono{font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.02em}
+
+  /* ---------- Toolbar (screen only) ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:50;background:#0a0a0a;border-bottom:1px solid #1f1f1f;
+    padding:14px 24px;display:flex;align-items:center;gap:14px
+  }
+  .toolbar .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .toolbar .brand img{width:30px;height:30px;border-radius:6px;background:#fff;padding:3px;object-fit:contain}
+  .toolbar .brand i{color:var(--accent);font-style:normal}
+  .toolbar .title{color:#737373;font-size:13px;margin-left:6px}
+  .toolbar .spacer{flex:1}
+  .toolbar .btn{background:var(--accent);color:#0a0a0a;border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;text-decoration:none}
+  .toolbar .btn.ghost{background:transparent;color:#fff;border:1px solid #2a2a2a;font-weight:600}
+  .toolbar .btn:disabled{opacity:.6;cursor:wait}
+
+  /* ---------- Deck container ---------- */
+  .deck{max-width:1320px;margin:32px auto;padding:0 24px;display:flex;flex-direction:column;gap:28px}
+  .slide{
+    width:100%;aspect-ratio:16/9;background:var(--paper);color:var(--ink);
+    border-radius:14px;overflow:hidden;position:relative;
+    box-shadow:0 30px 80px rgba(0,0,0,.4);
+    display:flex;flex-direction:column;
+  }
+  .slide.dark{background:var(--ink);color:var(--paper)}
+  .slide.cream{background:#f1ede4;color:var(--ink)}
+  .slide.blue{background:linear-gradient(135deg,#0c4a6e 0%,#082f4a 100%);color:#fff}
+
+  /* ---------- Slide chrome ---------- */
+  .chrome{position:absolute;inset:0;padding:48px 56px;display:flex;flex-direction:column}
+  .chrome.tight{padding:0}
+  .head{display:flex;align-items:center;gap:10px}
+  .head img{width:30px;height:30px;border-radius:6px;background:#fff;padding:3px;object-fit:contain}
+  .head .wm{font-weight:800;letter-spacing:-.01em;font-size:16px}
+  .head .wm i{color:var(--accent);font-style:normal}
+  .dark .head .wm,.blue .head .wm{color:#fff}
+  .foot{position:absolute;bottom:24px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+  .dark .foot,.blue .foot{color:#737373}
+  .pageno{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--muted)}
+
+  /* ---------- Typography ---------- */
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:500}
+  .eyebrow.dim{color:var(--muted)}
+  .blue .eyebrow{color:#7dd3fc}
+  h1.mega{font-size:108px;line-height:.92;letter-spacing:-.045em;font-weight:800}
+  h1.big{font-size:88px;line-height:.95;letter-spacing:-.04em;font-weight:800}
+  h1.title{font-size:64px;line-height:1;letter-spacing:-.035em;font-weight:800}
+  h2.section{font-size:44px;line-height:1.05;letter-spacing:-.025em;font-weight:700}
+  h3.kicker{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  p.lede{font-size:19px;line-height:1.5;color:#3f3f46;font-weight:400;max-width:640px}
+  .dark p.lede,.blue p.lede{color:#d4d4d8}
+  p.body{font-size:15px;line-height:1.55;color:#3f3f46}
+  .dark p.body,.blue p.body{color:#d4d4d8}
+  .small{font-size:12px;color:var(--muted);line-height:1.4}
+
+  /* ---------- Cover composition ---------- */
+  .cover{display:grid;grid-template-columns:1.05fr .95fr;height:100%}
+  .cover .left{padding:52px 56px;display:flex;flex-direction:column;justify-content:space-between;background:var(--ink);color:#fff;position:relative;overflow:hidden}
+  .cover .left::after{content:"";position:absolute;inset:auto -20% -40% -20%;height:60%;background:radial-gradient(circle at 50% 0,rgba(16,185,129,.18),transparent 70%)}
+  .cover .right{position:relative;background:#0a0a0a;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .cover .right img{width:78%;filter:drop-shadow(0 30px 60px rgba(16,185,129,.25))}
+  .cover .right::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 60% 50%,rgba(14,165,233,.15),transparent 60%)}
+  .cover .meta{display:flex;gap:32px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#737373;letter-spacing:.2em;text-transform:uppercase;border-top:1px solid #1f1f1f;padding-top:18px;margin-top:18px}
+  .cover .meta span i{color:var(--accent);font-style:normal;margin-right:4px}
+
+  /* ---------- Reusable composition blocks ---------- */
+  .body-grid{display:grid;gap:32px;flex:1;align-items:center;padding-top:24px}
+  .g-2{grid-template-columns:1fr 1fr}
+  .g-1-2{grid-template-columns:1fr 1.4fr}
+  .g-2-1{grid-template-columns:1.4fr 1fr}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  .g-4{grid-template-columns:repeat(4,1fr)}
+
+  .img-full{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+  .img-frame{position:relative;border-radius:14px;overflow:hidden;background:#0a0a0a;height:100%}
+  .img-frame img{width:100%;height:100%;object-fit:cover;display:block}
+  .img-frame .tag{position:absolute;top:14px;left:14px;background:rgba(10,10,10,.65);color:#fff;backdrop-filter:blur(8px);padding:6px 12px;border-radius:99px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+
+  .kpi{padding:24px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .dark .kpi,.blue .kpi{background:#171717;border-color:#262626}
+  .kpi .n{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:.95;color:var(--ink)}
+  .dark .kpi .n,.blue .kpi .n{color:#fff}
+  .kpi .n i{color:var(--accent);font-style:normal}
+  .kpi .l{font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px}
+
+  .feat{display:grid;grid-template-columns:30px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+  .dark .feat,.blue .feat{border-top-color:#262626}
+  .feat .n{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);font-weight:600}
+  .feat b{display:block;font-size:17px;font-weight:700;margin-bottom:4px;letter-spacing:-.005em}
+  .feat span{font-size:14px;color:var(--muted);line-height:1.5}
+  .dark .feat span,.blue .feat span{color:#a3a3a3}
+
+  .quote{font-family:'Instrument Serif',serif;font-size:42px;line-height:1.15;letter-spacing:-.02em;font-style:italic}
+  .quote-attr{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:18px}
+
+  .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .price-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px}
+  .price-card.feat{border:2px solid var(--ink);position:relative}
+  .price-card.feat::before{content:"Most popular";position:absolute;top:-12px;left:24px;background:var(--ink);color:#fff;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:5px 10px;border-radius:99px}
+  .price-tier{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .price-amt{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .price-amt small{font-size:14px;color:var(--muted);font-weight:500;display:block;margin-top:4px}
+  .price-list{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink);border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+  .price-list span{display:flex;gap:8px;align-items:flex-start}
+  .price-list span::before{content:"›";color:var(--accent);font-weight:700}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);color:var(--accent);padding:6px 12px;border-radius:99px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:500;width:max-content}
+  .pill.blue{background:rgba(14,165,233,.12);color:#0284c7}
+  .blue .pill{background:rgba(255,255,255,.12);color:#fff}
+
+  .divider{border:none;border-top:1px solid var(--line);margin:24px 0}
+  .dark .divider,.blue .divider{border-top-color:#262626}
+
+  /* ---------- Cover decorative grid lines ---------- */
+  .crosshatch{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px}
+
+  /* ---------- Print ---------- */
+  @page{size:A4 landscape;margin:0}
+  @media print{
+    body{background:#fff}
+    .toolbar{display:none}
+    .deck{gap:0;padding:0;max-width:none;margin:0}
+    .slide{box-shadow:none;border-radius:0;aspect-ratio:auto;width:297mm;height:210mm;page-break-after:always;page-break-inside:avoid}
+    .slide:last-child{page-break-after:auto}
+    img{max-width:100%}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="brand"><img src="/medikno-logo.png" alt=""/><span>Medi<i>kno</i></span></div>
+  <div class="title">Pitch Deck · 12 slides · 16:9</div>
+  <div class="spacer"></div>
+  <a class="btn ghost" href="./index.html">← Marketing Kit</a>
+  <button class="btn" data-print-btn>Download as PDF</button>
+</div>
+
+<div class="deck">
+
+  <!-- ============ 01 · COVER ============ -->
+  <section class="slide">
+    <div class="chrome tight">
+      <div class="cover">
+        <div class="left">
+          <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+          <div>
+            <div class="eyebrow">Pitch Deck · 2026</div>
+            <h1 class="mega" style="margin-top:18px">The<br/><span class="serif" style="color:#7dd3fc">operating&nbsp;system</span><br/>for skin.</h1>
+            <p class="lede" style="margin-top:22px;color:#d4d4d8">A clinical-grade dermatoscope, an AI-assisted dermatology EMR, and a branded patient app — engineered to work as one product.</p>
+          </div>
+          <div class="meta">
+            <span><i>›</i>example.com</span>
+            <span><i>›</i>sales@example.com</span>
+            
+            <span><i>›</i>Confidential</span>
+          </div>
+          <div class="crosshatch"></div>
+        </div>
+        <div class="right">
+          <img src="/marketing/images/medikno-device-angle.png" alt="Medikno dermatoscope"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 · PROBLEM ============ -->
+  <section class="slide cream">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div class="body-grid g-2-1">
+        <div>
+          <div class="eyebrow dim">01 · Problem</div>
+          <h1 class="big" style="margin-top:14px">Dermatology<br/>runs on tools<br/>that <span class="serif" style="color:var(--derm)">were never<br/>designed for it.</span></h1>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="kpi"><div class="n">12 min</div><div class="l">average SOAP documentation per derm OPD visit</div></div>
+          <div class="kpi"><div class="n">38%</div><div class="l">of dermoscope captures never reach the chart</div></div>
+          <div class="kpi"><div class="n">3 systems</div><div class="l">stitched together by most aesthetic clinics — EMR, billing, scope viewer</div></div>
+        </div>
+      </div>
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">02 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 · SOLUTION ============ -->
+  <section class="slide dark">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div class="body-grid g-1-2">
+        <div>
+          <div class="eyebrow">02 · Solution</div>
+          <h1 class="title" style="margin-top:14px;color:#fff">One product.<br/>Three surfaces.<br/><span class="serif" style="color:#5eead4">Zero seams.</span></h1>
+          <p class="lede" style="margin-top:18px">Capture, decide, and engage — all in a single flow that respects how dermatologists actually think.</p>
+          <div class="pill" style="margin-top:18px">Hardware + EMR + Patient App</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.1fr .9fr;grid-template-rows:1fr 1fr;gap:14px;height:100%">
+          <div class="img-frame" style="grid-row:1/3"><img src="/marketing/images/medikno-device-portrait.png" alt=""/><span class="tag">Dermatoscope</span></div>
+          <div class="img-frame"><img src="/marketing/images/doctor-dashboard.jpg" alt=""/><span class="tag">DermaSheet EMR</span></div>
+          <div class="img-frame"><img src="/marketing/images/medikno-patient-interaction.png" alt=""/><span class="tag">Patient App</span></div>
+        </div>
+      </div>
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">03 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · DERMATOSCOPE ============ -->
+  <section class="slide">
+    <div class="chrome tight">
+      <div style="display:grid;grid-template-columns:1fr 1.1fr;height:100%">
+        <div style="background:#f7f7f5;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+          <img src="/marketing/images/medikno-device-front.png" alt="" style="width:62%;filter:drop-shadow(0 30px 50px rgba(0,0,0,.15))"/>
+          <div style="position:absolute;top:32px;left:32px"><div class="eyebrow dim">Hardware spec</div></div>
+        </div>
+        <div style="padding:48px 56px;display:flex;flex-direction:column">
+          <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+          <div style="margin-top:32px">
+            <div class="eyebrow">03 · The Dermatoscope</div>
+            <h1 class="title" style="margin-top:10px">Clinical-grade<br/>capture, made<br/><span class="serif" style="color:var(--derm)">elegant.</span></h1>
+          </div>
+          <div style="margin-top:18px">
+            <div class="feat"><div class="n">01</div><div><b>20× optical magnification</b><span>Polarized + non-polarized LED ring for vascular & pigment clarity.</span></div></div>
+            <div class="feat"><div class="n">02</div><div><b>USB-C tethered or wireless</b><span>Captures land directly in the patient's DermaSheet — site, side, date auto-tagged.</span></div></div>
+            <div class="feat"><div class="n">03</div><div><b>Ergonomic for long clinic days</b><span>225 g, balanced grip, single-button capture, charging dock included.</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot" style="left:calc(50% + 32px)"><span></span><span class="pageno">04 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 05 · EMR ============ -->
+  <section class="slide cream">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div class="body-grid g-2">
+        <div>
+          <div class="eyebrow dim">04 · The EMR</div>
+          <h1 class="title" style="margin-top:10px">DermaSheet —<br/>the chart that<br/><span class="serif" style="color:var(--derm)">thinks in skin.</span></h1>
+          <p class="lede" style="margin-top:16px">Skin, hair and aesthetics templates. Validated scoring built in. AI scribe ready when you are. Designed by dermatologists, for dermatologists.</p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px">
+            <span class="pill">PASI</span><span class="pill">SCORAD</span><span class="pill">EASI</span>
+            <span class="pill">MASI</span><span class="pill">SALT</span><span class="pill">DLQI</span>
+          </div>
+        </div>
+        <div class="img-frame" style="aspect-ratio:4/3;height:auto"><img src="/marketing/images/doctor-dashboard.jpg" alt=""/><span class="tag">Live workspace</span></div>
+      </div>
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">05 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 06 · WORKFLOW ============ -->
+  <section class="slide dark">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div style="padding-top:24px">
+        <div class="eyebrow">05 · A typical visit</div>
+        <h2 class="section" style="margin-top:8px;color:#fff">Nine minutes from <span class="serif" style="color:#5eead4">check-in</span> to <span class="serif" style="color:#5eead4">follow-up</span>.</h2>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:18px;margin-top:32px;flex:1;align-items:stretch">
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="mono" style="font-size:32px;color:var(--accent);font-weight:600;line-height:1">01</div><span class="mono" style="font-size:11px;color:#737373">~30s</span></div>
+          <b style="font-size:18px;color:#fff">Check-in</b><span class="small" style="color:#a3a3a3;line-height:1.5">Kiosk or QR scan — branch-aware, multi-clinic ready.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="mono" style="font-size:32px;color:var(--accent);font-weight:600;line-height:1">02</div><span class="mono" style="font-size:11px;color:#737373">~90s</span></div>
+          <b style="font-size:18px;color:#fff">Capture</b><span class="small" style="color:#a3a3a3;line-height:1.5">Dermatoscope streams straight to the patient chart.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="mono" style="font-size:32px;color:var(--accent);font-weight:600;line-height:1">03</div><span class="mono" style="font-size:11px;color:#737373">~2m</span></div>
+          <b style="font-size:18px;color:#fff">Dictate</b><span class="small" style="color:#a3a3a3;line-height:1.5">"Hey Medikno" — voice scribe writes structured SOAP.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="mono" style="font-size:32px;color:var(--accent);font-weight:600;line-height:1">04</div><span class="mono" style="font-size:11px;color:#737373">~1m</span></div>
+          <b style="font-size:18px;color:#fff">Score</b><span class="small" style="color:#a3a3a3;line-height:1.5">PASI, SCORAD, IGA auto-calculated from the exam.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="mono" style="font-size:32px;color:var(--accent);font-weight:600;line-height:1">05</div><span class="mono" style="font-size:11px;color:#737373">~2m</span></div>
+          <b style="font-size:18px;color:#fff">Prescribe</b><span class="small" style="color:#a3a3a3;line-height:1.5">e-Rx, digital consent and quotation in one tap.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.03)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between"><div class="mono" style="font-size:32px;color:var(--accent);font-weight:600;line-height:1">06</div><span class="mono" style="font-size:11px;color:#737373">~2m</span></div>
+          <b style="font-size:18px;color:#fff">Bill &amp; retain</b><span class="small" style="color:#a3a3a3;line-height:1.5">Wallet, packages and loyalty close the loop.</span>
+        </div>
+      </div>
+
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">06 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 07 · IN PRACTICE (full-bleed) ============ -->
+  <section class="slide" style="background:#0a0a0a">
+    <div class="chrome tight">
+      <img src="/marketing/images/medikno-doctor-consultation.png" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.85"/>
+      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,10,.75) 0%,rgba(10,10,10,.4) 45%,transparent 75%)"></div>
+      <div style="position:absolute;top:48px;left:56px;color:#fff;display:flex;align-items:center;gap:10px">
+        <img src="/medikno-logo.png" style="width:30px;height:30px;border-radius:6px;background:#fff;padding:3px;object-fit:contain" alt=""/>
+        <div style="font-weight:800;font-size:16px">Medi<span style="color:var(--accent)">kno</span></div>
+      </div>
+      <div style="position:absolute;left:56px;bottom:64px;max-width:560px;color:#fff">
+        <div class="eyebrow" style="color:#5eead4">06 · In practice</div>
+        <div class="quote" style="margin-top:14px;color:#fff">"Reports that took twelve minutes now take three. My patients see the difference — and so does my billing."</div>
+        <div class="quote-attr" style="color:#a3a3a3">— Dr. R. Nair · Cosmetic Dermatologist · Mumbai</div>
+      </div>
+      <div class="foot" style="color:#737373"><span>Medikno · 2026</span><span class="pageno">07 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 08 · MARKET ============ -->
+  <section class="slide">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div class="body-grid g-1-2">
+        <div>
+          <div class="eyebrow dim">07 · Market</div>
+          <h1 class="title" style="margin-top:10px">A market<br/>that's <span class="serif" style="color:var(--derm)">finally</span><br/>ready to digitise.</h1>
+          <p class="lede" style="margin-top:14px">India alone hosts 30,000+ dermatology and aesthetics outlets — a fragmented, high-growth segment with no purpose-built platform.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="kpi"><div class="n">$8.2<i>B</i></div><div class="l">global dermatology software TAM by 2030</div></div>
+          <div class="kpi"><div class="n">30<i>k+</i></div><div class="l">target clinics across India tier 1–3</div></div>
+          <div class="kpi"><div class="n">17%</div><div class="l">CAGR — aesthetics services in APAC</div></div>
+          <div class="kpi"><div class="n">$420</div><div class="l">average ACV per clinic in pilot cohort</div></div>
+        </div>
+      </div>
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">08 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 09 · TRACTION ============ -->
+  <section class="slide cream">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div style="padding-top:18px">
+        <div class="eyebrow dim">08 · Traction</div>
+        <h2 class="section" style="margin-top:8px">Proof, not promise.</h2>
+      </div>
+      <div class="body-grid g-2-1" style="padding-top:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="kpi"><div class="n">120+</div><div class="l">clinics live across India · FY26 cohort</div></div>
+          <div class="kpi"><div class="n">12<i>k</i>+</div><div class="l">monthly dermoscopy captures processed</div></div>
+          <div class="kpi"><div class="n">92%</div><div class="l">concordance vs consultant grading</div></div>
+          <div class="kpi"><div class="n">81 NPS</div><div class="l">post-rollout patient satisfaction</div></div>
+        </div>
+        <div class="img-frame" style="aspect-ratio:3/4;height:auto"><img src="/marketing/images/clinic-integration.jpg" alt=""/><span class="tag">Pilot clinics</span></div>
+      </div>
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">09 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 10 · MOAT / WHY US ============ -->
+  <section class="slide dark">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div style="padding-top:18px">
+        <div class="eyebrow">09 · Why us</div>
+        <h2 class="section" style="margin-top:8px;color:#fff">Specialist depth. <span class="serif" style="color:#5eead4">Generalist polish.</span></h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:28px;flex:1;align-content:stretch">
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:24px 26px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="color:var(--accent);font-size:12px;letter-spacing:.12em">01 · HARDWARE</span><span style="flex:1;height:1px;background:rgba(255,255,255,.1)"></span></div>
+          <b style="font-size:22px;color:#fff;font-weight:700">Own the lens</b>
+          <span class="small" style="color:#a3a3a3;line-height:1.6;font-size:14px">Dermatoscope designed in-house. Every image is one we can debug, improve and trust — not a third-party black box.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:24px 26px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="color:var(--accent);font-size:12px;letter-spacing:.12em">02 · DATA</span><span style="flex:1;height:1px;background:rgba(255,255,255,.1)"></span></div>
+          <b style="font-size:22px;color:#fff;font-weight:700">Closed-loop derm corpus</b>
+          <span class="small" style="color:#a3a3a3;line-height:1.6;font-size:14px">Annotated lesion library growing daily. The AI sharpens with every visit — a compounding moat competitors can't shortcut.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:24px 26px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="color:var(--accent);font-size:12px;letter-spacing:.12em">03 · WORKFLOW</span><span style="flex:1;height:1px;background:rgba(255,255,255,.1)"></span></div>
+          <b style="font-size:22px;color:#fff;font-weight:700">Built around derm</b>
+          <span class="small" style="color:#a3a3a3;line-height:1.6;font-size:14px">Not a generic EMR with a dermatology skin. Schema, scoring instruments and treatment protocols are native to the specialty.</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:24px 26px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span class="mono" style="color:var(--accent);font-size:12px;letter-spacing:.12em">04 · DISTRIBUTION</span><span style="flex:1;height:1px;background:rgba(255,255,255,.1)"></span></div>
+          <b style="font-size:22px;color:#fff;font-weight:700">India-first, global-ready</b>
+          <span class="small" style="color:#a3a3a3;line-height:1.6;font-size:14px">ABDM-ready and DPDP-compliant out of the box, with multi-currency and HIPAA scaffolding for global expansion.</span>
+        </div>
+      </div>
+      <div class="foot"><span>Medikno · 2026</span><span class="pageno">10 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 11 · PRICING ============ -->
+  <section class="slide">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div style="padding-top:18px">
+        <div class="eyebrow dim">10 · Pricing</div>
+        <h2 class="section" style="margin-top:8px">Honest plans. <span class="serif" style="color:var(--derm)">No surprises.</span></h2>
+      </div>
+
+      <div class="pricing" style="margin-top:28px;flex:1;align-items:stretch">
+        <div class="price-card">
+          <div class="price-tier">Solo</div>
+          <div class="price-amt">₹4,999<small>per month · single doctor</small></div>
+          <div class="price-list">
+            <span>DermaSheet EMR</span>
+            <span>Patient app (Medikno brand)</span>
+            <span>e-Rx, billing, GST/HSN</span>
+            <span>1 dermatoscope (one-time ₹49k)</span>
+          </div>
+        </div>
+        <div class="price-card feat">
+          <div class="price-tier">Clinic</div>
+          <div class="price-amt">₹14,999<small>per month · up to 5 doctors</small></div>
+          <div class="price-list">
+            <span>Everything in Solo</span>
+            <span>AI scribe + CDSS</span>
+            <span>Packages, wallet, loyalty</span>
+            <span>2 dermatoscopes included</span>
+            <span>MIS dashboards + marketing CRM</span>
+          </div>
+        </div>
+        <div class="price-card">
+          <div class="price-tier">Chain · Enterprise</div>
+          <div class="price-amt">Custom<small>multi-branch, franchise royalty</small></div>
+          <div class="price-list">
+            <span>Everything in Clinic</span>
+            <span>Branded patient app + domain</span>
+            <span>Academy + clinical trials</span>
+            <span>Onsite training & SLA</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Medikno · 2026 · Indicative INR pricing</span><span class="pageno">11 / 12</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 12 · CTA ============ -->
+  <section class="slide blue">
+    <div class="chrome">
+      <div class="head"><img src="/medikno-logo.png" alt=""/><div class="wm">Medi<i>kno</i></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+        <div class="pill">Next step</div>
+        <h1 class="mega" style="margin-top:18px;color:#fff">Let's give your<br/>clinic <span class="serif" style="color:#fef9c3">its sharpest<br/>quarter yet.</span></h1>
+        <p class="lede" style="margin-top:22px;color:#e0f2fe">Book a 20-minute live demo. We'll spin up a private Medikno tenant for your clinic and run a real consult — your patient, your protocols.</p>
+
+        <div style="display:flex;gap:32px;margin-top:36px;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase">
+          <span><span style="color:#fef9c3">›</span> example.com/demo</span>
+          <span><span style="color:#fef9c3">›</span> sales@example.com</span>
+          
+        </div>
+      </div>
+      <div class="foot" style="color:#bae6fd; flex-direction:column; align-items:flex-start; gap:4px; height:auto; padding-top:12px;">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+          <span>Medikno · 2026 · Confidential</span>
+          <span class="pageno">12 / 12</span>
+        </div>
+        <div data-marketing-conditional="marketed-by-name.txt" style="display:none; font-size:11px; color:#bae6fd; border-top:1px dashed rgba(255,255,255,0.15); padding-top:4px; width:100%; text-align:left;">
+          Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="/marketing/asset-overrides.js"></script>
+<script src="/marketing/print-helper.js"></script>
+</body>
+</html>

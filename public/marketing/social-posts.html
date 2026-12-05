@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="./page-overrides.js"></script>
+<meta charset="UTF-8" />
+<title>Medikno — Social Media Pack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0a;--card:#141414;--line:#262626;--text:#fafafa;--muted:#a3a3a3;--accent:#10b981}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#1a1a1a;color:var(--text);padding:24px}
+  .toolbar{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.9);backdrop-filter:blur(8px);padding:12px 24px;display:flex;gap:12px;justify-content:center;border-bottom:1px solid var(--line);margin:-24px -24px 32px}
+  .btn{background:var(--accent);color:#0a0a0a;border:none;padding:10px 18px;border-radius:8px;font-weight:600;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:14px}
+  .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  h1.title{text-align:center;font-size:28px;margin-bottom:6px}
+  p.sub{text-align:center;color:var(--muted);margin-bottom:32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:32px;max-width:1400px;margin:0 auto}
+  .post-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .post{width:540px;height:540px;background:var(--bg);border-radius:16px;overflow:hidden;position:relative;color:#fff;display:flex;flex-direction:column;padding:40px;border:1px solid var(--line)}
+  .post .brand{display:flex;align-items:center;gap:10px;margin-bottom:auto}
+  .post .brand img{width:36px;height:36px;background:#fff;border-radius:8px;padding:4px;object-fit:contain}
+  .post .brand b{font-weight:700;font-size:16px}
+  .post .brand b span{color:var(--accent)}
+  .post .pill{display:inline-block;background:rgba(16,185,129,.15);color:var(--accent);padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;align-self:flex-start}
+  .post h2{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin-bottom:14px}
+  .post p{color:var(--muted);font-size:15px;line-height:1.5}
+  .post .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:end;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .post .device{position:absolute;right:-40px;bottom:-30px;width:280px;opacity:.95;filter:drop-shadow(0 20px 40px rgba(16,185,129,.25))}
+  .post .glow{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle, rgba(16,185,129,.18), transparent 70%);top:-100px;right:-100px;pointer-events:none}
+  .post-launch{background:linear-gradient(135deg,#0a0a0a,#0f1f17)}
+  .post-stats h2{font-size:30px}
+  .stat-row{display:flex;gap:24px;margin:18px 0}
+  .stat-row .s{flex:1}
+  .stat-row .n{font-size:42px;font-weight:800;color:var(--accent);line-height:1}
+  .stat-row .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+  .post-quote{background:linear-gradient(135deg,#0a0a0a,#1a0f0a)}
+  .post-quote h2{font-size:28px;font-style:italic;font-weight:600}
+  .caption{max-width:540px;text-align:left;color:var(--muted);font-size:13px;line-height:1.5;background:var(--card);border:1px solid var(--line);padding:14px;border-radius:10px;width:100%}
+  .caption b{color:var(--text)}
+  .dl-row{display:flex;gap:8px}
+  .dl-btn{background:var(--accent);color:#0a0a0a;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;font-family:inherit;font-size:13px}
+  .dl-btn.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+  @media print{.toolbar,.dl-row{display:none}body{background:#fff}.post{box-shadow:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js"></script>
+</head>
+<body>
+<div class="toolbar">
+  <button class="btn" onclick="downloadAll()">⬇ Download All Posts (PNG)</button>
+  <button class="btn secondary" onclick="window.print()">Print / PDF</button>
+  <a class="btn secondary" href="./index.html">← Back to Marketing Kit</a>
+</div>
+
+<h1 class="title">Social Media Pack — 1080×1080</h1>
+<p class="sub">Click "Download PNG" under any post to save it for Instagram, LinkedIn, or Facebook. Captions below each post.</p>
+
+<div class="grid">
+
+  <!-- Launch -->
+  <div class="post-wrap">
+    <div class="post post-launch">
+      <div class="glow"></div>
+      <div class="brand"><img src="/medikno-logo.png" alt=""/><b>Medi<span>kno</span></b></div>
+      <span class="pill">Now Live</span>
+      <h2>Dermatology, intelligently.</h2>
+      <p>AI dermatoscope + clinical EMR — purpose-built for skin &amp; aesthetic clinics.</p>
+      <div class="foot"><span>example.com</span><span>Book Demo →</span></div>
+      <img class="device" src="/marketing/images/medikno-device-angle.png" alt=""/>
+    </div>
+    <div class="caption"><b>Caption:</b> Meet Medikno — the dermatoscope and EMR built for modern skin clinics. Scan, score, prescribe and retain — all in one workflow. <br/>#Dermatology #SkinClinic #AIinHealthcare #MediknoIndia</div>
+    <div class="dl-row"><button class="dl-btn" onclick="downloadPost(this)">⬇ Download PNG</button></div>
+  </div>
+
+  <!-- Dermatoscope feature -->
+  <div class="post-wrap">
+    <div class="post">
+      <div class="glow"></div>
+      <div class="brand"><img src="/medikno-logo.png" alt=""/><b>Medi<span>kno</span></b></div>
+      <span class="pill">Hardware</span>
+      <h2>20× clarity. <br/>Zero friction.</h2>
+      <p>Plug-and-play USB-C dermatoscope. Polarised + non-polarised. Auto-sync to patient chart.</p>
+      <div class="foot"><span>Medikno Dermatoscope</span><span>From ₹4,999/mo</span></div>
+      <img class="device" src="/marketing/images/medikno-device-front.png" alt=""/>
+    </div>
+    <div class="caption"><b>Caption:</b> Stop juggling phones and lenses. The Medikno Dermatoscope captures HD lesion images and pushes them straight into the patient record — with AI tags and severity scores. <br/>#Dermatoscope #Teledermatology #ClinicalAI</div>
+    <div class="dl-row"><button class="dl-btn" onclick="downloadPost(this)">⬇ Download PNG</button></div>
+  </div>
+
+  <!-- EMR feature -->
+  <div class="post-wrap">
+    <div class="post post-stats">
+      <div class="glow"></div>
+      <div class="brand"><img src="/medikno-logo.png" alt=""/><b>Medi<span>kno</span></b></div>
+      <span class="pill">EMR</span>
+      <h2>What clinics<br/>see in 90 days.</h2>
+      <div class="stat-row">
+        <div class="s"><div class="n">3.2×</div><div class="l">Faster consults</div></div>
+        <div class="s"><div class="n">+38%</div><div class="l">Repeat visits</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="s"><div class="n">-62%</div><div class="l">Billing leakage</div></div>
+        <div class="s"><div class="n">100%</div><div class="l">Digital records</div></div>
+      </div>
+      <div class="foot"><span>example.com</span><span>Switch in a week</span></div>
+    </div>
+    <div class="caption"><b>Caption:</b> Numbers from pilot clinics running Medikno EMR. Structured SOAP, voice scribe, packages, loyalty and MIS — out of the box. <br/>#ClinicGrowth #AestheticClinic #PracticeManagement</div>
+    <div class="dl-row"><button class="dl-btn" onclick="downloadPost(this)">⬇ Download PNG</button></div>
+  </div>
+
+  <!-- Workflow -->
+  <div class="post-wrap">
+    <div class="post post-quote">
+      <div class="glow"></div>
+      <div class="brand"><img src="/medikno-logo.png" alt=""/><b>Medi<span>kno</span></b></div>
+      <span class="pill">Workflow</span>
+      <h2>“From scan to script in under 4 minutes.”</h2>
+      <p>Capture → Analyse → Prescribe → Retain. One platform, one login, one patient view.</p>
+      <div class="foot"><span>Built with dermatologists</span><span>Made in India 🇮🇳</span></div>
+    </div>
+    <div class="caption"><b>Caption:</b> The fastest derm workflow we've seen — because every step talks to the next. <br/>#Dermatology #EMR #HealthTechIndia</div>
+    <div class="dl-row"><button class="dl-btn" onclick="downloadPost(this)">⬇ Download PNG</button></div>
+  </div>
+</div>
+<script src="/marketing/asset-overrides.js"></script>
+<script>
+  async function nodeToPng(node){
+    // Render at 1080x1080 for social
+    const scale = 1080 / node.offsetWidth;
+    return await htmlToImage.toPng(node, {
+      pixelRatio: scale * 2,
+      cacheBust: true,
+      backgroundColor: '#0a0a0a',
+      width: node.offsetWidth,
+      height: node.offsetHeight,
+    });
+  }
+  function filenameFor(post){
+    const pill = post.querySelector('.pill')?.textContent?.trim().toLowerCase().replace(/\s+/g,'-') || 'post';
+    return `medikno-${pill}-1080.png`;
+  }
+  async function downloadPost(btn){
+    const wrap = btn.closest('.post-wrap');
+    const post = wrap.querySelector('.post');
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'Rendering…';
+    try{
+      const url = await nodeToPng(post);
+      const a = document.createElement('a'); a.href = url; a.download = filenameFor(post); a.click();
+    }catch(e){ console.error(e); alert('Could not render image: ' + e.message); }
+    finally{ btn.disabled=false; btn.textContent=old; }
+  }
+  async function downloadAll(){
+    const posts = document.querySelectorAll('.post');
+    for(const post of posts){
+      try{
+        const url = await nodeToPng(post);
+        const a = document.createElement('a'); a.href = url; a.download = filenameFor(post); a.click();
+        await new Promise(r=>setTimeout(r,400));
+      }catch(e){ console.error(e); }
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>MR Pre-Visit Checklist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#fafafa;color:#171717;line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:48px 24px}
+  .brand{font-size:20px;font-weight:800}.brand span{color:#10b981}
+  h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:14px 0 24px}
+  h2{font-size:13px;color:#10b981;letter-spacing:.15em;text-transform:uppercase;font-weight:800;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid #171717}
+  .item{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:12px 16px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
+  .item .box{width:18px;height:18px;border:2px solid #10b981;border-radius:4px;flex-shrink:0;margin-top:2px}
+  .item .t{font-size:14px}
+  .item .t b{color:#171717}
+  .item .t span{color:#737373;display:block;font-size:12px;margin-top:2px}
+  .print{position:fixed;top:16px;right:16px;background:#10b981;color:#fff;padding:8px 14px;border-radius:8px;border:none;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  @media print{.print{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Download PDF</button>
+<div class="wrap">
+  <div class="brand">Medi<span>kno</span></div>
+  <h1>MR Pre-Visit &amp; Post-Visit Checklist</h1>
+
+  <h2>Night Before</h2>
+  <div class="item"><div class="box"></div><div class="t"><b>Confirm appointment</b><span>WhatsApp the clinic receptionist to reconfirm the doctor's slot.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Charge tablet &amp; phone to 100%</b><span>Video plays on tablet. Phone runs the MediknoScan demo.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Download demo video offline</b><span>Never rely on clinic Wi-Fi. Keep <i>Medikno-Demo-3min.mp4</i> saved on device.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Rehearse the script once</b><span>Aloud, timed. Should land at 9:30, leaving 30-second buffer.</span></div></div>
+
+  <h2>In the Bag</h2>
+  <div class="item"><div class="box"></div><div class="t"><b>MediknoScan device</b><span>Cleaned, capped, in soft pouch. USB-C cable + Lightning adapter.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Tablet (10" min)</b><span>Loaded with demo video, MR one-pager PDF, brochure PDFs.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>5 × printed MR one-pagers</b><span>Colour, 130 GSM, one for the doctor + spares for junior &amp; front-desk.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Business cards</b><span>Yours + Regional Sales Manager's.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Alcohol wipes</b><span>Clean the dermatoscope tip before &amp; after doctor touches it.</span></div></div>
+
+  <h2>At the Clinic — Before Being Called In</h2>
+  <div class="item"><div class="box"></div><div class="t"><b>Greet the front-desk by name</b><span>They control your access. Never skip this.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Ask what the doctor is like today</b><span>Busy? Grumpy? Adjust tone accordingly.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Silence phone, open video app</b><span>Video pre-loaded, volume checked, brightness at max.</span></div></div>
+
+  <h2>Post-Visit — Within 30 Minutes</h2>
+  <div class="item"><div class="box"></div><div class="t"><b>Log visit in CRM</b><span>Sentiment: Hot / Warm / Cold. Notes on what excited/objected them.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>WhatsApp thank-you</b><span>"Thank you Dr. [Name]. Here's the demo we watched: [link]. Demo booking: [link]."</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Calendar next step</b><span>If demo booked — confirm in CRM. If not — schedule follow-up call at 48h.</span></div></div>
+
+  <h2>Post-Visit — Within 48 Hours</h2>
+  <div class="item"><div class="box"></div><div class="t"><b>Follow-up call</b><span>"Dr [Name], any thoughts on Medikno? Can I block time for a clinic demo?"</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Share doctor references</b><span>If asked — send 3 named dermatologists in same city with consent.</span></div></div>
+  <div class="item"><div class="box"></div><div class="t"><b>Loop in sales manager</b><span>If pricing negotiation opens — escalate. Never invent discounts.</span></div></div>
+</div>
+</body>
+</html>

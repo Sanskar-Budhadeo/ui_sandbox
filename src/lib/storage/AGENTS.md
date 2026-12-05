@@ -1,0 +1,1 @@
+- BCA requests preserve the stored file reference and resolve a fresh signed access URL per extraction/retry, so private files stay accessible without persisting expiring links.

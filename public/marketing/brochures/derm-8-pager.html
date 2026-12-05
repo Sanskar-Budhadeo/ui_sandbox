@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="../page-overrides.js"></script>
+  <meta charset="UTF-8" />
+  <title>Medikno for Dermatologists — 8 Page Brochure</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="./styles/derm-brochure.css" />
+  <style>
+    /* local refinements just for the 8-pager */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px
+    }
+
+    .chip {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 99px;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 2px 4px 2px 0
+    }
+
+    .chip.g {
+      background: #ecfdf5;
+      color: #047857
+    }
+
+    .chip.b {
+      background: #eff6ff;
+      color: #1d4ed8
+    }
+
+    .chip.p {
+      background: #f5f3ff;
+      color: #6d28d9
+    }
+
+    .chip.a {
+      background: #fffbeb;
+      color: #b45309
+    }
+
+    .mini {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #3f3f46
+    }
+
+    .mini b {
+      color: #0a0a0a
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .num-card {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 14px
+    }
+
+    .num-card .h {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0a0a0a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .num-card .h .b {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800
+    }
+
+    .modlist {
+      display: grid;
+      gap: 8px
+    }
+
+    .modlist .row {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #27272a;
+      line-height: 1.5
+    }
+
+    .modlist .row::before {
+      content: "●";
+      color: var(--accent);
+      font-size: 10px;
+      line-height: 1.7
+    }
+
+    .twocol-feat {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar">
+    <div class="brand">
+      <img data-marketing-asset="medikno-logo.png" alt="" /><span>Medi<i>kno</i></span>
+    </div>
+    <div class="title">Dermatologist 8-Pager · A4 × 8</div>
+    <div class="spacer"></div>
+    <a class="btn ghost" href="../index.html">← Marketing Kit</a>
+    <button data-print-btn>Download as PDF</button>
+  </div>
+
+  <!-- ============== PAGE 1 · COVER ============== -->
+  <section class="sheet a4 cover-dark" style="padding:18mm 16mm;display:flex;flex-direction:column;gap:18px">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="Medikno" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small" style="color:#a1a1aa">For Dermatologists · 2026</div>
+    </div>
+
+    <div style="margin-top:22mm">
+      <div class="eyebrow">The complete dermatology platform</div>
+      <h1 class="display" style="margin-top:10px">
+        See the skin.<br /><em>Score the disease.</em><br />Scale the clinic.
+      </h1>
+      <p class="lede" style="margin-top:18px;max-width:560px">
+        Medikno brings together a clinical-grade dermatoscope, an AI-assisted dermatology EMR (DermaSheet), a branded
+        patient app and a built-in marketing engine — purpose-built for skin, hair and aesthetics practices.
+      </p>
+    </div>
+
+    <div
+      style="display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:nowrap;margin-top:auto">
+      <div style="flex:1;min-width:0">
+        <div class="pill-row">
+          <span class="chip g">Dermatoscope</span>
+          <span class="chip b">EMR · DermaSheet</span>
+          <span class="chip p">AI / CDSS</span>
+          <span class="chip a">Patient App</span>
+          <span class="chip">Billing · Packages</span>
+          <span class="chip">Marketing · CRM</span>
+        </div>
+        <div class="small" style="color:#cbd5e1;margin-top:14px">
+          example.com · sales@example.com
+        </div>
+        <div data-marketing-conditional="marketed-by-name.txt"
+          style="display:none; font-size:10px; color:#cbd5e1; margin-top:8px;">
+          Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span
+            data-marketing-text="marketed-by-address.txt"></span>
+        </div>
+      </div>
+      <img data-marketing-asset="medikno-device-angle.png" alt="Medikno dermatoscope"
+        style="width:340px;max-width:42%;height:auto;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 28px 44px rgba(0,0,0,.5))" />
+    </div>
+  </section>
+
+  <!-- ============== PAGE 2 · WHY MEDIKNO ============== -->
+  <section class="sheet a4">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small">02 · Why Medikno</div>
+    </div>
+
+    <div class="eyebrow derm" style="margin-top:18px">The problem with general-purpose EMRs</div>
+    <h2 class="section" style="margin-top:6px">Dermatology deserves more than a text box.</h2>
+    <p class="body" style="margin-top:8px;max-width:760px">
+      Most EMRs treat dermatology as a side-feature — a freeform note, a generic image upload, a billing line item.
+      Medikno is engineered from the lesion outward: every screen, score and template is built for skin, hair and
+      aesthetics workflows.
+    </p>
+
+    <div class="kpi-row" style="margin-top:18px">
+      <div class="kpi">
+        <div class="n">9<i>min</i></div>
+        <div class="l">average check-in to follow-up cycle time at pilot derm clinics</div>
+      </div>
+      <div class="kpi">
+        <div class="n">3.4×</div>
+        <div class="l">throughput uplift reported by multi-branch derm chains</div>
+      </div>
+      <div class="kpi">
+        <div class="n">92%</div>
+        <div class="l">concordance of AI triage with consultant grading on validated sets</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px">
+      <div>
+        <div class="eyebrow">What dermatologists tell us</div>
+        <h3 class="kicker" style="margin-top:6px">Five pain points Medikno solves on day one.</h3>
+        <div class="feature-list" style="margin-top:12px">
+          <div class="f">
+            <div class="dot">1</div>
+            <div class="t"><b>Image chaos</b>Dermoscope photos scattered across phones, SD cards and WhatsApp.</div>
+          </div>
+          <div class="f">
+            <div class="dot">2</div>
+            <div class="t">
+              <b>Manual scoring</b>PASI / SCORAD / SALT calculated on paper, never tracked over time.
+            </div>
+          </div>
+          <div class="f">
+            <div class="dot">3</div>
+            <div class="t"><b>Repetitive Rx</b>Same protocols re-typed for every acne, AGA, melasma patient.</div>
+          </div>
+          <div class="f">
+            <div class="dot b">4</div>
+            <div class="t"><b>Lost follow-ups</b>No structured recall for packages, sessions and review visits.</div>
+          </div>
+          <div class="f">
+            <div class="dot b">5</div>
+            <div class="t"><b>Marketing in the dark</b>Lead spend with no idea which channel converts.</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <img class="hero-img wide" data-marketing-asset="feature-emr-dermasheet.jpg" alt="" />
+        <div class="callout b">
+          <div class="q">"Medikno is the first EMR that respects the way a dermatologist actually thinks."</div>
+          <div class="a">— Dr. A. Mehra · Senior Consultant Dermatologist</div>
+        </div>
+        <div class="bg-soft">
+          <div class="eyebrow">Built for</div>
+          <div class="mini" style="margin-top:6px">
+            Independent dermatologists · Multi-branch derm + aesthetics chains · Trichology clinics · Academic
+            dermatology departments · Cosmetology academies.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Page 2 of 8 · © Medikno 2026</div>
+      <div>example.com</div>
+    </div>
+  </section>
+
+  <!-- ============== PAGE 3 · DERMATOSCOPE ============== -->
+  <section class="sheet a4">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small">03 · Hardware</div>
+    </div>
+
+    <div class="eyebrow derm" style="margin-top:18px">Medikno Dermatoscope</div>
+    <h2 class="section" style="margin-top:6px">A clinical-grade scope that talks to your EMR.</h2>
+
+    <div class="grid-2" style="margin-top:14px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <img class="hero-img" data-marketing-asset="medikno-device-angle.png" alt="Medikno dermatoscope"
+          style="aspect-ratio:4/3;object-fit:contain;background:linear-gradient(180deg,#0f172a,#1e293b);padding:18px;filter:drop-shadow(0 18px 28px rgba(0,0,0,.25))" />
+
+        <div class="callout b" style="margin-top:12px">
+          <div style="
+      display:grid;
+      grid-template-columns:140px 1fr;
+      gap:14px;
+      margin-bottom:12px;
+  ">
+            <div style="font-size:30px;font-weight:800;color:var(--accent)">20× Optical</div>
+            <div class="body">
+              True optical magnification with edge-to-edge sharpness across the entire field of view.
+            </div>
+          </div>
+
+          <div style="
+      display:grid;
+      grid-template-columns:140px 1fr;
+      gap:14px;
+      margin-bottom:12px;
+  ">
+            <div style="font-size:30px;font-weight:800;color:var(--accent)">P/NP LED</div>
+            <div class="body">Polarized and non-polarized LED illumination modes switchable with a single tap.</div>
+          </div>
+
+          <div style="
+      display:grid;
+      grid-template-columns:140px 1fr;
+      gap:14px;
+  ">
+            <div style="font-size:30px;font-weight:800;color:var(--accent)">USB-C Plug</div>
+            <div class="body">
+              Direct USB-C connectivity with Doctor App on phone, tablet or desktop with no SD cards or drivers.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 class="kicker">Capture → Chart in one click.</h3>
+        <p class="body" style="margin-top:6px">
+          Every image lands directly inside the patient's DermaSheet, auto-tagged with body site, side, date and
+          lesion ID. Compare visits side-by-side, annotate on canvas, and export with a single click.
+        </p>
+
+        <div class="modlist" style="margin-top:12px">
+          <div class="row">
+            <div><b>Smart Photography</b> — guided viewfinder for face, scalp, nails and trunk.</div>
+          </div>
+          <div class="row">
+            <div><b>Annotation canvas</b> — measure, mark, draw and pin findings.</div>
+          </div>
+          <div class="row">
+            <div><b>Mobile Dermatoscope</b> — dedicated workflow for USB scope on Android.</div>
+          </div>
+          <div class="row">
+            <div><b>Lesion timeline</b> — visit-over-visit diff of the same lesion.</div>
+          </div>
+          <div class="row">
+            <div><b>Cold-chain & batch link</b> — image tied to procedure batch and machine.</div>
+          </div>
+          <div class="row">
+            <div><b>Multi-doctor capture</b> — attribution per shot for academic use.</div>
+          </div>
+        </div>
+
+        <div class="bg-soft" style="margin-top:14px">
+          <div class="eyebrow">In the box</div>
+          <div class="mini" style="margin-top:6px">
+            Dermatoscope head · USB-C cable · Calibration card · Cleaning kit · 12-month replacement warranty ·
+            Optional smartphone mount.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Page 3 of 8 · Hardware</div>
+      <div>example.com</div>
+    </div>
+  </section>
+
+  <!-- ============== PAGE 4 · DERMASHEET EMR ============== -->
+  <section class="sheet a4">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small">04 · Clinical EMR</div>
+    </div>
+
+    <div class="eyebrow derm" style="margin-top:18px">DermaSheet · The clinical core</div>
+    <h2 class="section" style="margin-top:6px">An EMR shaped like a dermatology consult.</h2>
+    <p class="body" style="margin-top:8px;max-width:780px">
+      DermaSheet replaces freeform notes with structured, derm-native templates. Seven intelligent tabs hold the
+      entire visit — history, examination, scoring, photos, Dx, Rx and journey — and every field is searchable,
+      reportable and consent-aware.
+    </p>
+
+    <div class="grid-3" style="margin-top:14px">
+      <div class="bg-soft">
+        <div class="eyebrow">Templates</div>
+        <h3 class="kicker" style="margin-top:4px">Skin · Hair · Aesthetics</h3>
+        <div class="mini" style="margin-top:6px">
+          Acne, eczema, psoriasis, vitiligo, AGA, melasma, urticaria, pigmentary and post-procedure templates with
+          default fields and ICD-10 mapping.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Body Map</div>
+        <h3 class="kicker" style="margin-top:4px">Digital Twin</h3>
+        <div class="mini" style="margin-top:6px">
+          SVG body overlays for face, scalp and full body. Pin lesions, attach photos and replay severity across
+          visits.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Scoring</div>
+        <h3 class="kicker" style="margin-top:4px">Validated instruments</h3>
+        <div class="mini" style="margin-top:6px">
+          PASI, SCORAD, EASI, MASI, SALT, DLQI, GAGS and more — calculated, versioned and graphed automatically.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">e-Prescription</div>
+        <h3 class="kicker" style="margin-top:4px">Quick Rx</h3>
+        <div class="mini" style="margin-top:6px">
+          Diagnosis → Drug protocols, smart templates, generic + brand library, dose calculators, drug-interaction
+          checks.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Consent</div>
+        <h3 class="kicker" style="margin-top:4px">Digital signature</h3>
+        <div class="mini" style="margin-top:6px">
+          Auto-mapped consent forms for procedures (chem peel, laser, fillers, PRP) with on-tablet signature and audit
+          trail.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Photography</div>
+        <h3 class="kicker" style="margin-top:4px">Guided clinical shots</h3>
+        <div class="mini" style="margin-top:6px">
+          Pose-aware viewfinder for front/side, scalp grid and trichoscopy — annotated and synced to the DermaSheet.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:16px">
+      <div>
+        <div class="eyebrow">Inside the 7-tab DermaSheet</div>
+        <div class="twocol-feat" style="margin-top:10px">
+          <div class="mini">
+            <b>1 · Patient 360</b><br />Demographics, Fitzpatrick, allergies, contraindications, skin profile.
+          </div>
+          <div class="mini">
+            <b>2 · History</b><br />Chief complaint, duration, prior Rx, family history, lifestyle.
+          </div>
+          <div class="mini">
+            <b>3 · Examination</b><br />Body map, photographs, dermoscopy and trichoscopy captures.
+          </div>
+          <div class="mini"><b>4 · Scoring</b><br />Validated calculators with auto-graphing over time.</div>
+          <div class="mini"><b>5 · Diagnosis</b><br />ICD-10 picker with Dx → Treatment Protocol suggestions.</div>
+          <div class="mini"><b>6 · Treatment</b><br />e-Rx, in-clinic procedures, packages and consent capture.</div>
+          <div class="mini"><b>7 · Journey</b><br />Chronological timeline across 6 interaction types.</div>
+          <div class="mini"><b>+ AI Panel</b><br />CDSS suggestions, AI summary, education snippets.</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <img class="hero-img wide" data-marketing-asset="feature-ai-cdss.jpg" alt="" />
+
+        <div class="callout">
+          <div class="q">"The structured SOAP and auto-scoring alone saved us 11 minutes per patient."</div>
+          <div class="a">— Lead Consultant · 6-chair aesthetics clinic</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Page 4 of 8 · DermaSheet EMR</div>
+      <div>example.com</div>
+    </div>
+  </section>
+
+  <!-- ============== PAGE 5 · AI & CDSS ============== -->
+  <section class="sheet a4">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small">05 · AI · Voice · CDSS</div>
+    </div>
+
+    <div class="eyebrow derm" style="margin-top:18px">Medikno Intelligence</div>
+    <h2 class="section" style="margin-top:6px">Clinical AI that sits beside you, not in front of you.</h2>
+
+    <div class="grid-2" style="margin-top:14px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="num-card">
+          <div class="h"><span class="b">AI</span>Medikno LLM &amp; Visual Reporting</div>
+          <div class="mini" style="margin-top:6px">
+            Facial, hair-density and targeted skin-condition analysis. Generates a markdown clinical summary, severity
+            bands and counsellor-ready insights for every visit.
+          </div>
+        </div>
+        <div class="num-card">
+          <div class="h"><span class="b">Dx</span>Diagnosis → Drug Protocols</div>
+          <div class="mini" style="margin-top:6px">
+            Standardized regimens mapped to ICD-10 diagnoses. One click moves Dx → recommended Rx, procedure and
+            follow-up plan.
+          </div>
+        </div>
+        <div class="num-card">
+          <div class="h"><span class="b">CDSS</span>Triage &amp; Safety</div>
+          <div class="mini" style="margin-top:6px">
+            Lesion triage, Fitzpatrick guidance, drug-interaction warnings and contraindication alerts for laser, peel
+            and injectables.
+          </div>
+        </div>
+        <div class="num-card">
+          <div class="h"><span class="b">🎙</span>"Hey Medikno" — Voice Scribe</div>
+          <div class="mini" style="margin-top:6px">
+            Wake-word voice assistant inside DermaSheet. Dictate, structure, code and sign off SOAP notes without
+            touching the keyboard.
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <img class="hero-img wide" data-marketing-asset="feature-voice-scribe.jpg" alt="" />
+
+        <div class="bg-soft">
+          <div class="eyebrow">Validated dermatology calculators</div>
+          <div class="pill-row">
+            <span class="chip g">PASI</span><span class="chip g">EASI</span><span class="chip g">SCORAD</span>
+            <span class="chip g">MASI</span><span class="chip g">SALT</span><span class="chip g">DLQI</span>
+            <span class="chip g">GAGS</span><span class="chip g">IGA</span><span class="chip g">VASI</span>
+            <span class="chip g">UAS-7</span>
+          </div>
+        </div>
+
+        <div class="bg-soft">
+          <div class="eyebrow">Patient education</div>
+          <div class="mini" style="margin-top:6px">
+            Multi-language condition guides (acne, eczema, melasma, AGA, vitiligo, post-laser care) delivered to the
+            patient on WhatsApp — auto-attached to the Rx.
+          </div>
+        </div>
+
+        <div class="bg-soft">
+          <div class="eyebrow">Semantic search</div>
+          <div class="mini" style="margin-top:6px">
+            Vector search across patients, procedures, drugs and diagnoses — find "all peri-oral dermatitis cases on
+            doxycycline in last 6 months" in seconds.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Page 5 of 8 · Intelligence</div>
+      <div>example.com</div>
+    </div>
+  </section>
+
+  <!-- ============== PAGE 6 · PATIENT ENGAGEMENT ============== -->
+  <section class="sheet a4">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small">06 · Patient Engagement</div>
+    </div>
+
+    <div class="eyebrow derm" style="margin-top:18px">Branded Patient App &amp; Retention</div>
+    <h2 class="section" style="margin-top:6px">Your clinic, in your patient's pocket.</h2>
+
+    <div class="grid-2" style="margin-top:14px;align-items:start">
+      <div>
+        <p class="body">
+          A fully white-labelled iOS + Android app for your clinic — appointments, reports, e-Rx, photo journey,
+          wallet, loyalty and teledermatology in one place.
+        </p>
+
+        <div class="grid-2" style="margin-top:14px;gap:10px">
+          <div class="num-card">
+            <div class="h"><span class="b">📅</span>Appointments</div>
+            <div class="mini">Branch-aware booking with doctor + procedure selection.</div>
+          </div>
+          <div class="num-card">
+            <div class="h"><span class="b">💊</span>e-Rx &amp; Reports</div>
+            <div class="mini">Digitally-signed Rx, lab reports and clinical photos.</div>
+          </div>
+          <div class="num-card">
+            <div class="h"><span class="b">💎</span>Loyalty Wallet</div>
+            <div class="mini">Recharge, redeem, membership tiers, referral credits.</div>
+          </div>
+          <div class="num-card">
+            <div class="h"><span class="b">📸</span>Photo Journey</div>
+            <div class="mini">Before/after gallery driven by clinical captures.</div>
+          </div>
+          <div class="num-card">
+            <div class="h"><span class="b">📞</span>Teledermatology</div>
+            <div class="mini">Video consults with secure Rx delivery.</div>
+          </div>
+          <div class="num-card">
+            <div class="h"><span class="b">🤖</span>Wellness Assistant</div>
+            <div class="mini">GPT-4o-mini consumer assistant for skin queries.</div>
+          </div>
+        </div>
+
+        <div class="bg-soft" style="margin-top:14px">
+          <div class="eyebrow">NPS &amp; Feedback</div>
+          <div class="mini" style="margin-top:6px">
+            QR-based and link-based NPS collection auto-triggered after every visit. Branch-wise feedback dashboard
+            with sentiment and verbatim comments.
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <img class="hero-img wide" data-marketing-asset="feature-patient-app.jpg" alt="" />
+        <div class="callout b">
+          <div class="q">
+            "In 30 days, our NPS moved from 62 to 81 — patients love the photo timeline and the branded app."
+          </div>
+          <div class="a">— Clinic Director · 4-branch derm chain</div>
+        </div>
+        <div class="kpi">
+          <div class="n">68%</div>
+          <div class="l">of repeat visits booked through the patient app within 90 days of go-live</div>
+        </div>
+        <div class="kpi">
+          <div class="n">2.1×</div>
+          <div class="l">lift in referrals from in-app loyalty + referral credit programs</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Page 6 of 8 · Patient App</div>
+      <div>example.com</div>
+    </div>
+  </section>
+
+  <!-- ============== PAGE 7 · MARKETING + SOCIAL CONTENT GEN ============== -->
+  <section class="sheet a4">
+    <div class="brand-row">
+      <img data-marketing-asset="medikno-logo.png" alt="" />
+      <div class="wm">Medi<i>kno</i></div>
+      <div style="margin-left:auto" class="small">07 · Marketing &amp; Growth</div>
+    </div>
+
+    <div class="eyebrow derm" style="margin-top:18px">Marketing engine &amp; CRM</div>
+    <h2 class="section" style="margin-top:6px">Generate, publish and prove ROI — from inside the EMR.</h2>
+    <p class="body" style="margin-top:8px;max-width:800px">
+      Medikno ships with a built-in <b>AI Social Media Content Generator</b> and a UTM-aware CRM. Stop paying agencies
+      for templated reels and start tracking every lead from ad-click to consult to revenue.
+    </p>
+
+    <div class="grid-2" style="margin-top:14px;align-items:start">
+      <div class="num-card" style="padding:0;overflow:hidden">
+        <img data-marketing-asset="feature-social-content.jpg" alt=""
+          style="width:100%;aspect-ratio:16/8;object-fit:cover;display:block" />
+        <div style="padding:14px">
+          <div class="h"><span class="b">AI</span>Social Media Content Generator</div>
+          <div class="mini" style="margin-top:6px">
+            Generate <b>Instagram, Facebook, YouTube Shorts and WhatsApp</b> posts in one click. Pick a condition
+            (acne, AGA, melasma, hair PRP, laser), pick a tone, and Medikno writes the caption, hashtags, hook and CTA
+            — using your clinic's brand voice.
+          </div>
+          <div class="pill-row" style="margin-top:8px">
+            <span class="chip p">Reels scripts</span>
+            <span class="chip p">Carousel copy</span>
+            <span class="chip p">Story prompts</span>
+            <span class="chip p">Hashtag sets</span>
+            <span class="chip p">Multi-language</span>
+            <span class="chip p">Doctor &amp; clinic voice</span>
+          </div>
+        </div>
+      </div>
+      <div class="num-card" style="padding:0;overflow:hidden">
+        <img data-marketing-asset="feature-marketing-crm.jpg" alt=""
+          style="width:100%;aspect-ratio:16/8;object-fit:cover;display:block" />
+        <div style="padding:14px">
+          <div class="h"><span class="b">📣</span>Campaign &amp; CRM</div>
+          <div class="mini" style="margin-top:6px">
+            UTM-tagged landing pages, lead capture, auto-assignment to counsellors, drip sequences over WhatsApp and
+            SMS, and a unified inbox for Meta + Google leads.
+          </div>
+          <div class="pill-row" style="margin-top:8px">
+            <span class="chip b">Meta Ads</span>
+            <span class="chip b">Google Ads</span>
+            <span class="chip b">WhatsApp drip</span>
+            <span class="chip b">SMS</span>
+            <span class="chip b">Email</span>
+            <span class="chip b">Walk-in QR</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:14px">
+      <div class="bg-soft">
+        <div class="eyebrow">Before / After</div>
+        <h3 class="kicker" style="margin-top:4px">Auto-built collages</h3>
+        <div class="mini" style="margin-top:6px">
+          Pull consented clinical photos directly into Reels-ready before/after frames with watermark and disclaimer.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Lead → Revenue</div>
+        <h3 class="kicker" style="margin-top:4px">Closed-loop ROI</h3>
+        <div class="mini" style="margin-top:6px">
+          Every UTM tied to an appointment, invoice and package revenue. See ROAS per channel, per condition, per
+          doctor.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Reviews</div>
+        <h3 class="kicker" style="margin-top:4px">Google reputation</h3>
+        <div class="mini" style="margin-top:6px">
+          Happy NPS responders auto-prompted to leave a Google review. Detractors routed to clinic ops first.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Counsellor</div>
+        <h3 class="kicker" style="margin-top:4px">Quotation studio</h3>
+        <div class="mini" style="margin-top:6px">
+          Branded quote PDFs with packages, instalments and validity — sent over WhatsApp with one tap.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Walk-in Enquiry</div>
+        <h3 class="kicker" style="margin-top:4px">QR enquiry form</h3>
+        <div class="mini" style="margin-top:6px">
+          Front-desk QR turns walk-ins into structured leads with auto-registration into the EMR.
+        </div>
+      </div>
+      <div class="bg-soft">
+        <div class="eyebrow">Insights</div>
+        <h3 class="kicker" style="margin-top:4px">Marketing ROI dashboard</h3>
+        <div class="mini" style="margin-top:6px">
+          CAC, LTV, conversion funnel and channel ROAS — refreshed daily, segmented by branch.
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div>Page 7 of 8 · Marketing &amp; Growth</div>
+      <div>example.com</div>
+    </div>
+  </section>
+
+  <!-- ============== PAGE 8 · OPERATIONS + CTA ============== -->
+  <section class="sheet a4 cover-blue" style="padding:0">
+    <div style="display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:18mm 16mm;gap:14px">
+      <div class="brand-row">
+        <img data-marketing-asset="medikno-logo.png" alt="" />
+        <div class="wm">Medi<i>kno</i></div>
+        <div style="margin-left:auto;color:#bae6fd" class="small">08 · Operations &amp; CTA</div>
+      </div>
+
+      <div>
+        <div class="eyebrow">Operations · Billing · MIS</div>
+        <h1 class="display" style="margin-top:8px;font-size:46px">Run the clinic.<br /><em>All of it.</em></h1>
+        <p class="lede" style="margin-top:12px;max-width:620px">
+          Medikno handles the unglamorous backbone — billing, packages, inventory, HR, multi-branch — so the clinical
+          team can focus on patients.
+        </p>
+
+        <div class="grid-3" style="margin-top:18px">
+          <div
+            style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0;backdrop-filter:blur(6px);overflow:hidden">
+            <img data-marketing-asset="feature-billing-ops.jpg" alt=""
+              style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="eyebrow" style="color:#bae6fd">Billing</div>
+              <div class="mini" style="color:#e0f2fe;margin-top:6px">
+                GST/HSN master, custom tax matrix, bulk discounts, group billing, refunds, back-dated invoices.
+              </div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0;backdrop-filter:blur(6px);overflow:hidden">
+            <img data-marketing-asset="feature-packages.jpg" alt=""
+              style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="eyebrow" style="color:#bae6fd">Packages</div>
+              <div class="mini" style="color:#e0f2fe;margin-top:6px">
+                Multi-session packages, wallet, membership tiers, instalments, sessions-remaining tracking.
+              </div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0;backdrop-filter:blur(6px);overflow:hidden">
+            <img data-marketing-asset="feature-inventory.jpg" alt=""
+              style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="eyebrow" style="color:#bae6fd">Inventory</div>
+              <div class="mini" style="color:#e0f2fe;margin-top:6px">
+                2-layer product master, PO/GRN, batch + expiry, cold-chain IoT, auto-deduction on procedure.
+              </div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0;backdrop-filter:blur(6px);overflow:hidden">
+            <img data-marketing-asset="feature-hr-roster.jpg" alt=""
+              style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="eyebrow" style="color:#bae6fd">HR &amp; Roster</div>
+              <div class="mini" style="color:#e0f2fe;margin-top:6px">
+                Doctor onboarding wizard, commissions, attendance, branch roaming, role-responsibility matrix.
+              </div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0;backdrop-filter:blur(6px);overflow:hidden">
+            <img data-marketing-asset="feature-multi-branch.jpg" alt=""
+              style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="eyebrow" style="color:#bae6fd">Multi-Branch</div>
+              <div class="mini" style="color:#e0f2fe;margin-top:6px">
+                Branch-aware kiosks, centralized pricing, franchise royalty, enterprise commercial control.
+              </div>
+            </div>
+          </div>
+          <div
+            style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0;backdrop-filter:blur(6px);overflow:hidden">
+            <img data-marketing-asset="feature-mis-reports.jpg" alt=""
+              style="width:100%;aspect-ratio:16/7;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="eyebrow" style="color:#bae6fd">MIS &amp; Reports</div>
+              <div class="mini" style="color:#e0f2fe;margin-top:6px">
+                Clinical, financial, inventory and marketing dashboards — branch-aware and export-ready.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:14px">
+        <div class="cta" style="background:#0a0a0a">
+          <h4>Start with a free 20-min demo</h4>
+          <p>
+            We'll spin up a Medikno tenant for your clinic, import one patient and walk you through a real consult —
+            capture to invoice.
+          </p>
+          <div class="links">
+            <span><i>›</i>example.com/demo</span>
+            <span><i>›</i>sales@example.com</span>
+          </div>
+        </div>
+        <div
+          style="background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:16px;color:#fff;backdrop-filter:blur(8px)">
+          <div class="eyebrow" style="color:#bae6fd">Deployment &amp; compliance</div>
+          <div class="mini" style="color:#e0f2fe;margin-top:8px">
+            <b style="color:#fff">Cloud or on-prem</b> · ISO 27001 aligned · ABDM-ready · Encrypted at rest &amp; in
+            transit · Role-based access · Multi-tenant isolation by clinic and branch.
+          </div>
+          <div class="pill-row" style="margin-top:10px">
+            <span class="chip" style="background:rgba(255,255,255,.18);color:#fff">ISO 27001</span>
+            <span class="chip" style="background:rgba(255,255,255,.18);color:#fff">ABDM</span>
+            <span class="chip" style="background:rgba(255,255,255,.18);color:#fff">DPDP</span>
+            <span class="chip" style="background:rgba(255,255,255,.18);color:#fff">HIPAA-aligned</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot"
+        style="border-top-color:rgba(255,255,255,.2);color:#cbd5e1; flex-direction:column; align-items:flex-start; gap:4px; height:auto; margin-top:auto;">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+          <div>Page 8 of 8 · © Medikno 2026</div>
+          <div>example.com · sales@example.com </div>
+        </div>
+        <div data-marketing-conditional="marketed-by-name.txt"
+          style="display:none; font-size:10px; color:#cbd5e1; border-top:1px dashed rgba(255,255,255,0.15); padding-top:4px; width:100%; text-align:left;">
+          Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span
+            data-marketing-text="marketed-by-address.txt"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/marketing/asset-overrides.js"></script>
+  <script src="/marketing/print-helper.js"></script>
+</body>
+
+</html>

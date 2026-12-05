@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="./page-overrides.js"></script>
+<meta charset="UTF-8" />
+<title>Medikno — Marketing Kit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0a;--card:#141414;--line:#262626;--text:#fafafa;--muted:#a3a3a3;--accent:#10b981}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .container{max-width:1200px;margin:0 auto;padding:48px 24px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:48px}
+  header img{width:48px;height:48px;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
+  header .name{font-size:22px;font-weight:700}
+  header .name span{color:var(--accent)}
+  header .tag{margin-left:auto;color:var(--muted);font-size:14px}
+  h1{font-size:48px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px;line-height:1.1}
+  .lead{color:var(--muted);font-size:18px;max-width:720px;margin-bottom:48px;line-height:1.6}
+  .section-title{font-size:13px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin:48px 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .thumb{aspect-ratio:16/10;background:#0f0f0f;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .thumb img{max-width:80%;max-height:80%;object-fit:contain;min-height:40px;min-width:40px}
+  .thumb img[style*="visibility: hidden"],.thumb img:not([src]){visibility:hidden!important;min-height:0;min-width:0}
+  .thumb .badge{position:absolute;top:12px;left:12px;background:rgba(16,185,129,.15);color:var(--accent);padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+  .body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .body h3{font-size:17px;font-weight:600}
+  .body p{color:var(--muted);font-size:14px;line-height:1.5;flex:1}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;background:var(--accent);color:#0a0a0a;padding:9px 14px;border-radius:8px;font-weight:600;font-size:13px;text-decoration:none;text-align:center;border:none;cursor:pointer;font-family:inherit}
+  .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn:hover{opacity:.88}
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <img src="/medikno-logo.png" alt="Medikno logo"/>
+    <div class="name">Medi<span>kno</span></div>
+    <div class="tag">Marketing Kit · 2026</div>
+  </header>
+
+  <h1>Marketing Kit</h1>
+  <p class="lead">Pitch decks, brochures and social posts for the Medikno Dermatoscope and Dermatology EMR. Click <b>Open</b> to preview, then use the <b>Download as PDF</b> button at the top of each asset (or right-click an image and save).</p>
+
+  <div class="section-title">MR Doctor Visit Kit ✨ New</div>
+  <div class="grid">
+    <div class="card">
+      <div class="thumb"><span class="badge">10-min visit · Full kit</span><img data-marketing-asset="doctor-dashboard.jpg" alt="MR Doctor Visit"/></div>
+      <div class="body">
+        <h3>MR Doctor Visit Kit</h3>
+        <p>Complete 10-minute in-clinic pitch package for Medical Representatives: talk-track, demo video script, objection handling, one-page leave-behind, checklists, and recording plan.</p>
+        <div class="actions">
+          <a class="btn" href="./mr-doctor-visit/index.html" target="_blank">Open Kit</a>
+          <a class="btn secondary" href="./mr-doctor-visit/mr-pitch-script.html" target="_blank">Talk Track</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Pitch Deck</div>
+  <div class="grid">
+    <div class="card">
+      <div class="thumb"><span class="badge">10 slides · 16:9</span><img data-marketing-asset="medikno-device-angle.png" alt="Medikno Dermatoscope"/></div>
+      <div class="body">
+        <h3>Sales Pitch Deck</h3>
+        <p>Full 10-slide deck covering the problem, solution, dermatoscope, EMR, workflow, outcomes, pricing and CTA. Real device imagery + Medikno branding.</p>
+        <div class="actions">
+          <a class="btn" href="./pitch-deck.html" target="_blank">Open Deck</a>
+          <a class="btn secondary" href="./pitch-deck.html" target="_blank">Download PDF</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">2 slides · 16:9 ✨ New</span><img data-marketing-asset="medikno-device-front.png" alt="Medikno Device"/></div>
+      <div class="body">
+        <h3>2-Slide Sales Pitch (Doctors)</h3>
+        <p>Ultra-tight 2-slide pitch for dermatologist conversations — hook + promise, no pricing. Designed to land in 60 seconds.</p>
+        <div class="actions">
+          <a class="btn" href="./sales-pitch-2slide.html" target="_blank">Open Pitch</a>
+          <a class="btn secondary" href="./sales-pitch-2slide.html" target="_blank">Download PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Dermatologist Brochure Suite ✨ New</div>
+  <div class="grid">
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 · 1 page</span><img data-marketing-asset="doctor-dashboard.jpg" alt="Doctor Dashboard"/></div>
+      <div class="body">
+        <h3>Derm One-Pager</h3>
+        <p>Punchy single-page sales sheet for dermatologists — KPIs, device, EMR, AI scribe, patient app and demo CTA.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/derm-one-pager.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/derm-one-pager.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 · 2 pages</span><img data-marketing-asset="medikno-device-angle.png" alt="Medikno Dermatoscope"/></div>
+      <div class="body">
+        <h3>Derm 2-Pager</h3>
+        <p>Editorial cover + modules spread — built to leave behind after a demo. Covers full stack and clinic workflow.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/derm-two-pager.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/derm-two-pager.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 landscape · Tri-fold</span><img data-marketing-asset="medikno-device-front.png" alt="Medikno Device"/></div>
+      <div class="body">
+        <h3>Derm Tri-Fold</h3>
+        <p>6-panel tri-fold — Capture · Decide · Engage. Ideal for in-clinic and conference handouts.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/derm-tri-fold.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/derm-tri-fold.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">A3 landscape · 4-panel</span><img data-marketing-asset="clinic-integration.jpg" alt="Clinic"/></div>
+      <div class="body">
+        <h3>Derm Multi-Fold</h3>
+        <p>Premium 8-panel (4+4) brochure with manifesto, numbers and full clinical workflow. Best for chains &amp; enterprise sales.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/derm-multi-fold.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/derm-multi-fold.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 · 4 pages ✨ New</span><img data-marketing-asset="medikno-device-angle.png" alt="Medikno Dermatoscope"/></div>
+      <div class="body">
+        <h3>Derm 4-Pager</h3>
+        <p>Clean 4-page A4 brochure — Cover, Capture &amp; EMR, Patient App &amp; CRM, Billing &amp; CTA. Perfect leave-behind for enterprise sales calls.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/derm-4-pager.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/derm-4-pager.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 · 8 pages ✨ New</span><img data-marketing-asset="feature-ai-cdss.jpg" alt="AI CDSS"/></div>
+      <div class="body">
+        <h3>Derm 8-Pager (Full Platform)</h3>
+        <p>Comprehensive 8-page A4 brochure covering Dermatoscope, DermaSheet EMR, AI/CDSS, Patient App, Social Media Content Generator, CRM and Operations.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/derm-8-pager.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/derm-8-pager.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Legacy Brochures &amp; One-Pagers</div>
+  <div class="grid">
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 · 2 pages</span><img data-marketing-asset="medikno-device-front.png" alt="Medikno Device"/></div>
+      <div class="body">
+        <h3>Dermatoscope Brochure</h3>
+        <p>Print-ready brochure featuring the dermatoscope hardware specs, features and clinical workflow.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/medikno-device-brochure.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/medikno-device-brochure.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">A4 · 1 page</span><img data-marketing-asset="doctor-dashboard.jpg" alt="Doctor Dashboard"/></div>
+      <div class="body">
+        <h3>EMR One-Pager</h3>
+        <p>Single-page summary of the EMR — DermaSheet, AI scribe, packages, billing and patient app.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/medikno-one-pager.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/medikno-one-pager.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">Tri-fold</span><img data-marketing-asset="clinic-integration.jpg" alt="Clinic"/></div>
+      <div class="body">
+        <h3>Tri-Fold Brochure</h3>
+        <p>Six-panel tri-fold for in-clinic distribution — covers both hardware and software.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/medikno-tri-fold.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/medikno-tri-fold.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">Bi-fold</span><img data-marketing-asset="feature-ai-cdss.jpg" alt="AI CDSS"/></div>
+      <div class="body">
+        <h3>Bi-Fold Brochure</h3>
+        <p>Compact four-panel bi-fold suitable for events and reception desks.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/medikno-bi-fold.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/medikno-bi-fold.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">Workflow</span><img data-marketing-asset="feature-emr-dermasheet.jpg" alt="EMR Dermasheet"/></div>
+      <div class="body">
+        <h3>Clinical Workflow Brochure</h3>
+        <p>Step-by-step illustrated workflow — capture, analyse, prescribe, retain.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/medikno-workflow-brochure.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/medikno-workflow-brochure.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="thumb"><span class="badge">Standee · 2×5 ft</span><img data-marketing-asset="medikno-device-angle.png" alt="Medikno Dermatoscope"/></div>
+      <div class="body">
+        <h3>Event Standee</h3>
+        <p>Roll-up standee artwork for conferences, derm meets and clinic launches.</p>
+        <div class="actions">
+          <a class="btn" href="./brochures/standee-banner.html" target="_blank">Open</a>
+          <a class="btn secondary" href="./brochures/standee-banner-2x5.html" target="_blank">2×5 ft</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Social Media</div>
+  <div class="grid">
+    <div class="card">
+      <div class="thumb"><span class="badge">4 posts · 1080²</span><img data-marketing-asset="medikno-device-front.png" alt="Medikno Device"/></div>
+      <div class="body">
+        <h3>Instagram / LinkedIn Pack</h3>
+        <p>Four ready-to-post 1080×1080 designs with captions — launch, dermatoscope, outcomes and workflow.</p>
+        <div class="actions">
+          <a class="btn" href="./social-posts.html" target="_blank">Open Pack</a>
+          <a class="btn secondary" href="./social-posts.html" target="_blank">Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © Medikno 2026 · example.com · sales@example.com
+  </footer>
+</div>
+<script src="/marketing/asset-overrides.js"></script>
+</body>
+</html>

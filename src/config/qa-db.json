@@ -1,0 +1,4946 @@
+{
+  "portalStats": {
+    "super-admin": {
+      "name": "Super Admin",
+      "totalCases": 17,
+      "types": {
+        "hand-written": 1,
+        "qa:gen": 16,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 17,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 34,
+        "covered": 8,
+        "uncovered": 26
+      }
+    },
+    "clinic-admin": {
+      "name": "Clinic Admin",
+      "totalCases": 28,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 28,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 28,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 58,
+        "covered": 0,
+        "uncovered": 58
+      }
+    },
+    "doctor": {
+      "name": "Doctor Portal",
+      "totalCases": 28,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 28,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 28,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 74,
+        "covered": 0,
+        "uncovered": 74
+      }
+    },
+    "staff": {
+      "name": "Staff Portal",
+      "totalCases": 16,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 16,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 16,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 30,
+        "covered": 0,
+        "uncovered": 30
+      }
+    },
+    "consumer": {
+      "name": "Consumer",
+      "totalCases": 21,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 21,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 21,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 77,
+        "covered": 0,
+        "uncovered": 77
+      }
+    },
+    "kiosk": {
+      "name": "Kiosk",
+      "totalCases": 6,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 6,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 6,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 22,
+        "covered": 0,
+        "uncovered": 22
+      }
+    },
+    "security": {
+      "name": "Security",
+      "totalCases": 5,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 5,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 5,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 26,
+        "covered": 0,
+        "uncovered": 26
+      }
+    },
+    "integration": {
+      "name": "Integration",
+      "totalCases": 5,
+      "types": {
+        "hand-written": 5,
+        "qa:gen": 0,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 5,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 7,
+        "covered": 7,
+        "uncovered": 0
+      }
+    },
+    "mobile": {
+      "name": "Mobile",
+      "totalCases": 5,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 5,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 5,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 16,
+        "covered": 0,
+        "uncovered": 16
+      }
+    },
+    "dermatoscope": {
+      "name": "Dermatoscope",
+      "totalCases": 4,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 4,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 4,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 0,
+        "covered": 0,
+        "uncovered": 0
+      }
+    },
+    "gp": {
+      "name": "GP Portal",
+      "totalCases": 5,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 5,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 5,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 0,
+        "covered": 0,
+        "uncovered": 0
+      }
+    },
+    "academy": {
+      "name": "Academy",
+      "totalCases": 6,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 6,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 6,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 0,
+        "covered": 0,
+        "uncovered": 0
+      }
+    },
+    "trials": {
+      "name": "Clinical Trials",
+      "totalCases": 12,
+      "types": {
+        "hand-written": 0,
+        "qa:gen": 12,
+        "qa:agent": 0,
+        "manual": 0
+      },
+      "statuses": {
+        "pass": 0,
+        "fail": 0,
+        "untested": 12,
+        "in-progress": 0,
+        "retest": 0
+      },
+      "blockers": {
+        "total": 0,
+        "covered": 0,
+        "uncovered": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "caseId": "SA-01-authentication",
+      "title": "SA-01: Authentication",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-01-authentication.md",
+      "testCases": [
+        {
+          "tcId": "SA-AUTH-001",
+          "name": "Valid Super Admin Login",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-002",
+          "name": "Invalid Email Login Attempt",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-003",
+          "name": "Invalid Password Login Attempt",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-004",
+          "name": "Non-Admin User Login Attempt",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-005",
+          "name": "Session Persistence",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-006",
+          "name": "Logout Functionality",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-007",
+          "name": "Protected Route Access Without Auth",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-008",
+          "name": "Role-Based Access Within Admin",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-009",
+          "name": "Password Reset Request",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AUTH-010",
+          "name": "Concurrent Session Handling",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "hand-written"
+    },
+    {
+      "caseId": "SA-02-clinic-management",
+      "title": "SA-02: Clinic Management",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-02-clinic-management.md",
+      "testCases": [
+        {
+          "tcId": "SA-CLI-001",
+          "name": "Create New Clinic",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-002",
+          "name": "View Clinic Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-003",
+          "name": "Update Clinic Information",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-004",
+          "name": "Deactivate Clinic",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-005",
+          "name": "Reactivate Clinic",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-006",
+          "name": "Search Clinics",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-007",
+          "name": "Filter Clinics by Status",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-008",
+          "name": "Clinic Data Isolation",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-009",
+          "name": "Clinic Statistics Dashboard",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-CLI-010",
+          "name": "Duplicate Clinic Prevention",
+          "priority": "High",
+          "type": "Validation",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-03-admin-user-management",
+      "title": "SA-03: Admin User Management",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-03-admin-user-management.md",
+      "testCases": [
+        {
+          "tcId": "SA-ADM-001",
+          "name": "Create New Admin User",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-002",
+          "name": "View Admin User List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-003",
+          "name": "Change Admin Role",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-004",
+          "name": "Deactivate Admin User",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-005",
+          "name": "Self-Role Change Prevention",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-006",
+          "name": "Role Hierarchy Enforcement",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-007",
+          "name": "Admin Audit Trail",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ADM-008",
+          "name": "Duplicate Email Prevention",
+          "priority": "High",
+          "type": "Validation",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-05-ai-prompts",
+      "title": "SA-05: AI Prompts Management",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-05-ai-prompts.md",
+      "testCases": [
+        {
+          "tcId": "SA-AIP-001",
+          "name": "View AI Prompts List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-002",
+          "name": "View Prompt Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-003",
+          "name": "Edit Prompt Content",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-004",
+          "name": "Test Prompt with Image",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-005",
+          "name": "View Prompt Version History",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-006",
+          "name": "Rollback to Previous Version",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-007",
+          "name": "Activate/Deactivate Prompt",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-008",
+          "name": "Create New Prompt",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-009",
+          "name": "Prompt Schema Validation",
+          "priority": "High",
+          "type": "Validation",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-AIP-010",
+          "name": "Duplicate Prompt Key Prevention",
+          "priority": "High",
+          "type": "Validation",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-06-procedure-types",
+      "title": "SA-06: Procedure Types Management",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-06-procedure-types.md",
+      "testCases": [
+        {
+          "tcId": "SA-PRC-001",
+          "name": "View Procedure Types",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-PRC-002",
+          "name": "Add Procedure Type",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-PRC-003",
+          "name": "Edit Procedure Type",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-PRC-004",
+          "name": "Deactivate Procedure Type",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-PRC-005",
+          "name": "Search Procedure Types",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-07-analytics",
+      "title": "SA-07: Platform Analytics",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-07-analytics.md",
+      "testCases": [
+        {
+          "tcId": "SA-ANL-001",
+          "name": "View Dashboard Overview",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ANL-002",
+          "name": "Clinic Performance Comparison",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ANL-003",
+          "name": "AI Usage Analytics",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ANL-004",
+          "name": "Date Range Filtering",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ANL-005",
+          "name": "Export Analytics Data",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "SA-ANL-006",
+          "name": "User Registration Trends",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-08-dashboard",
+      "title": "SA-08: Advanced Dashboard",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-08-dashboard.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-09-user-management",
+      "title": "SA-09: User Management",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-09-user-management.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-10-clinic-management",
+      "title": "SA-10: Clinic Management",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-10-clinic-management.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-11-clinical-configuration",
+      "title": "SA-11: Clinical Configuration",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-11-clinical-configuration.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-12-pharmacy-inventory",
+      "title": "SA-12: Pharmacy & Inventory",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-12-pharmacy-inventory.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-13-coding-compliance",
+      "title": "SA-13: Coding & Compliance",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-13-coding-compliance.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-14-ai-templates",
+      "title": "SA-14: AI & Templates",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-14-ai-templates.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-15-analytics-enhanced",
+      "title": "SA-15: Enhanced Analytics",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-15-analytics-enhanced.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-16-clinical-trials",
+      "title": "SA-16: Clinical Trials",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-16-clinical-trials.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-17-system-settings",
+      "title": "SA-17: System Settings",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-17-system-settings.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SA-18-documentation",
+      "title": "SA-18: Documentation",
+      "portal": "super-admin",
+      "filePath": "tests\\1-super-admin\\SA-18-documentation.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-01-dashboard",
+      "title": "CA-01: Dashboard",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-01-dashboard.md",
+      "testCases": [
+        {
+          "tcId": "CA-DSH-001",
+          "name": "Dashboard Load",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-DSH-002",
+          "name": "Today's Appointments Widget",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-DSH-003",
+          "name": "Revenue Summary Widget",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-DSH-004",
+          "name": "Low Stock Alerts",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-DSH-005",
+          "name": "Quick Actions",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-DSH-006",
+          "name": "Branch Selector",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-02-staff-management",
+      "title": "CA-02: Staff Management",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-02-staff-management.md",
+      "testCases": [
+        {
+          "tcId": "CA-STF-001",
+          "name": "View Staff List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-002",
+          "name": "Register New Staff",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-003",
+          "name": "Credentials Modal Display",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-004",
+          "name": "Update Staff Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-005",
+          "name": "Change Staff Role",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-006",
+          "name": "Deactivate Staff",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-007",
+          "name": "Transfer Staff to Branch",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-008",
+          "name": "Duplicate Email Prevention",
+          "priority": "High",
+          "type": "Validation",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-009",
+          "name": "Staff Role Permissions",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-STF-010",
+          "name": "Search Staff",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-03-branch-management",
+      "title": "CA-03: Branch Management",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-03-branch-management.md",
+      "testCases": [
+        {
+          "tcId": "CA-BRN-001",
+          "name": "View Branch List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BRN-002",
+          "name": "Create New Branch",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BRN-003",
+          "name": "Edit Branch Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BRN-004",
+          "name": "Set Operating Hours",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BRN-005",
+          "name": "Deactivate Branch",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BRN-006",
+          "name": "Branch-Specific Settings",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-04-inventory",
+      "title": "CA-04: Inventory Management",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-04-inventory.md",
+      "testCases": [
+        {
+          "tcId": "CA-INV-001",
+          "name": "View Inventory List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-002",
+          "name": "Add Inventory Item",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-003",
+          "name": "Update Stock Levels",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-004",
+          "name": "Stock Transfer Between Branches",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-005",
+          "name": "Low Stock Alerts",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-006",
+          "name": "Expiry Tracking",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-007",
+          "name": "Inventory Value Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-INV-008",
+          "name": "Bulk Update Stock",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-05-procurement",
+      "title": "CA-05: Procurement",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-05-procurement.md",
+      "testCases": [
+        {
+          "tcId": "CA-VND-001",
+          "name": "View Vendor List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-VND-002",
+          "name": "Add New Vendor",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-PO-001",
+          "name": "Create Purchase Order",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-PO-002",
+          "name": "AI Document Parsing",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-GRN-001",
+          "name": "Receive Goods (GRN)",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-GRN-002",
+          "name": "Partial Receipt",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-VND-003",
+          "name": "Vendor GST Matching",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-VND-004",
+          "name": "Bulk Vendor Import",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-06-billing-pos",
+      "title": "CA-06: Billing & POS",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-06-billing-pos.md",
+      "testCases": [
+        {
+          "tcId": "CA-BIL-001",
+          "name": "Create New Invoice",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-002",
+          "name": "GST Calculation",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-003",
+          "name": "Payment Recording",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-004",
+          "name": "Split Payment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-005",
+          "name": "Wallet Payment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-006",
+          "name": "Apply Discount",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-007",
+          "name": "Invoice PDF Generation",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-008",
+          "name": "Credit Note / Refund",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-009",
+          "name": "Invoice Search & Filter",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-BIL-010",
+          "name": "Void Invoice",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-07-queue-management",
+      "title": "CA-07: Queue Management",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-07-queue-management.md",
+      "testCases": [
+        {
+          "tcId": "CA-QUE-001",
+          "name": "View Today's Queue",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-QUE-002",
+          "name": "Check-In Patient",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-QUE-003",
+          "name": "Token Number Generation",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-QUE-004",
+          "name": "Call Next Patient",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-QUE-005",
+          "name": "Skip/Delay Patient",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-QUE-006",
+          "name": "Walk-in Patient Queue",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-QUE-007",
+          "name": "Queue Display Screen",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-08-resource-equipment",
+      "title": "CA-08: Resource & Equipment",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-08-resource-equipment.md",
+      "testCases": [
+        {
+          "tcId": "CA-RES-001",
+          "name": "View Resources",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RES-002",
+          "name": "Add Room",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RES-003",
+          "name": "Add Equipment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RES-004",
+          "name": "Schedule Maintenance",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RES-005",
+          "name": "Resource Availability",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-09-expenses",
+      "title": "CA-09: Expense Tracking",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-09-expenses.md",
+      "testCases": [
+        {
+          "tcId": "CA-EXP-001",
+          "name": "View Expenses",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-EXP-002",
+          "name": "Add Expense",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-EXP-003",
+          "name": "Expense Categories",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-EXP-004",
+          "name": "Expense Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-EXP-005",
+          "name": "Receipt Upload",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-10-cash-reconciliation",
+      "title": "CA-10: Cash Reconciliation",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-10-cash-reconciliation.md",
+      "testCases": [
+        {
+          "tcId": "CA-CSH-001",
+          "name": "Open Cash Register",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-CSH-002",
+          "name": "View Today's Transactions",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-CSH-003",
+          "name": "Close Register",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-CSH-004",
+          "name": "Handle Cash Variance",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-CSH-005",
+          "name": "Cash Reconciliation Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-11-reports",
+      "title": "CA-11: Reports",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-11-reports.md",
+      "testCases": [
+        {
+          "tcId": "CA-RPT-001",
+          "name": "Revenue Report",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RPT-002",
+          "name": "GST Report",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RPT-003",
+          "name": "Inventory COGS Report",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RPT-004",
+          "name": "Doctor Performance Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RPT-005",
+          "name": "Appointment Analytics",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RPT-006",
+          "name": "Export Report to Excel",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-RPT-007",
+          "name": "Schedule Report",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-12-communication",
+      "title": "CA-12: Communication",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-12-communication.md",
+      "testCases": [
+        {
+          "tcId": "CA-COM-001",
+          "name": "View Message Templates",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-COM-002",
+          "name": "Create Message Template",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-COM-003",
+          "name": "Send Broadcast Message",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-COM-004",
+          "name": "Configure Appointment Reminder",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-COM-005",
+          "name": "View Sent Messages",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CA-COM-006",
+          "name": "Message Variables Substitution",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-13-unified-hubs",
+      "title": "CA-13: Unified Hubs",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-13-unified-hubs.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-17-procurement",
+      "title": "CA-17: Procurement",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-17-procurement.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-18-hr-module",
+      "title": "CA-18: HR Module",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-18-hr-module.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-19-ai-insights",
+      "title": "CA-19: AI Insights",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-19-ai-insights.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-20-marketing-growth",
+      "title": "CA-20: Marketing & Growth",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-20-marketing-growth.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-21-enterprise",
+      "title": "CA-21: Enterprise Features",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-21-enterprise.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-22-programs",
+      "title": "CA-22: Programs",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-22-programs.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-23-compliance",
+      "title": "CA-23: Compliance",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-23-compliance.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-24-clinical-trials",
+      "title": "CA-24: Clinical Trials",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-24-clinical-trials.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-25-core-cms",
+      "title": "CA-25: Core CMS",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-25-core-cms.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-26-communications",
+      "title": "CA-26: Communications",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-26-communications.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-27-financial",
+      "title": "CA-27: Financial Module",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-27-financial.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-28-operations-extended",
+      "title": "CA-28: Operations Extended",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-28-operations-extended.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-29-analytics-reports",
+      "title": "CA-29: Analytics & Reports",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-29-analytics-reports.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-30-settings-setup",
+      "title": "CA-30: Settings & Setup",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-30-settings-setup.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CA-31-retail-pos",
+      "title": "CA-31: Retail POS & Dispensing",
+      "portal": "clinic-admin",
+      "filePath": "tests\\2-clinic-admin\\CA-31-retail-pos.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-01-registration",
+      "title": "DOC-01: Doctor Registration",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-01-registration.md",
+      "testCases": [
+        {
+          "tcId": "DOC-REG-001",
+          "name": "Access Registration Page",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-REG-002",
+          "name": "Complete Registration Form",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-REG-003",
+          "name": "Email Verification",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-REG-004",
+          "name": "Duplicate Email Prevention",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-REG-005",
+          "name": "Invalid License Number",
+          "priority": "Medium",
+          "type": "Negative",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-02-authentication",
+      "title": "DOC-02: Doctor Authentication",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-02-authentication.md",
+      "testCases": [
+        {
+          "tcId": "DOC-AUTH-001",
+          "name": "Valid Login",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AUTH-002",
+          "name": "Invalid Credentials",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AUTH-003",
+          "name": "Password Reset Request",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AUTH-004",
+          "name": "Password Reset Completion",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AUTH-005",
+          "name": "Session Timeout",
+          "priority": "Medium",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AUTH-006",
+          "name": "Logout",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-03-dashboard",
+      "title": "DOC-03: Doctor Dashboard",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-03-dashboard.md",
+      "testCases": [
+        {
+          "tcId": "DOC-DASH-001",
+          "name": "Dashboard Load",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DASH-002",
+          "name": "Today's Appointments Count",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DASH-003",
+          "name": "Pending Actions Widget",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DASH-004",
+          "name": "Quick Patient Search",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DASH-005",
+          "name": "Branch Selector",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-04-consultation-queue",
+      "title": "DOC-04: Consultation Queue",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-04-consultation-queue.md",
+      "testCases": [
+        {
+          "tcId": "DOC-QUEUE-001",
+          "name": "View Today's Queue",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-QUEUE-002",
+          "name": "AI Scan Status Groups",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-QUEUE-003",
+          "name": "Payment Status Badge",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-QUEUE-004",
+          "name": "Service Type Filter",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-QUEUE-005",
+          "name": "Quick Actions - DermaSheet",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-QUEUE-006",
+          "name": "Quick Actions - Quick Rx",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-QUEUE-007",
+          "name": "Start AI Scan",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-05-patient-management",
+      "title": "DOC-05: Patient Management",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-05-patient-management.md",
+      "testCases": [
+        {
+          "tcId": "DOC-PAT-001",
+          "name": "Add New Patient",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PAT-002",
+          "name": "Search Patient by Name",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PAT-003",
+          "name": "Search Patient by Phone",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PAT-004",
+          "name": "View Patient Profile",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PAT-005",
+          "name": "Edit Patient Details",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PAT-006",
+          "name": "View Family Relationships",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-06-dermasheet",
+      "title": "DOC-06: DermaSheet",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-06-dermasheet.md",
+      "testCases": [
+        {
+          "tcId": "DOC-DS-001",
+          "name": "Open DermaSheet",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-002",
+          "name": "Enter Subjective Notes",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-003",
+          "name": "Enter Objective Findings",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-004",
+          "name": "AI Summary Integration",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-005",
+          "name": "Assessment Entry",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-006",
+          "name": "Plan Documentation",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-007",
+          "name": "Keyboard Shortcuts",
+          "priority": "Medium",
+          "type": "Usability",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-DS-008",
+          "name": "Save and Close",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-07-ai-scans",
+      "title": "DOC-07: AI Scans",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-07-ai-scans.md",
+      "testCases": [
+        {
+          "tcId": "DOC-AI-001",
+          "name": "Initiate Facial Scan",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-002",
+          "name": "Facial Analysis Processing",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-003",
+          "name": "Facial Analysis Results",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-004",
+          "name": "Initiate Hair Analysis",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-005",
+          "name": "Hair Analysis Results",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-006",
+          "name": "Targeted Skin Analysis",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-007",
+          "name": "Comparison Analysis",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-AI-008",
+          "name": "Apply to DermaSheet",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-08-prescriptions",
+      "title": "DOC-08: Prescriptions",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-08-prescriptions.md",
+      "testCases": [
+        {
+          "tcId": "DOC-RX-001",
+          "name": "Open Quick Rx",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-002",
+          "name": "Add Medication",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-003",
+          "name": "Use Prescription Template",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-004",
+          "name": "AI Generate Template",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-005",
+          "name": "Voice Scribe",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-006",
+          "name": "Set Duration",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-007",
+          "name": "Save Prescription",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RX-008",
+          "name": "Print/Download Prescription",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-09-treatment-plans",
+      "title": "DOC-09: Treatment Plans",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-09-treatment-plans.md",
+      "testCases": [
+        {
+          "tcId": "DOC-TP-001",
+          "name": "Create Treatment Plan",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-TP-002",
+          "name": "Add Procedures to Plan",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-TP-003",
+          "name": "Define Session Schedule",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-TP-004",
+          "name": "Approve Treatment Plan",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-TP-005",
+          "name": "View Plan Sessions",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-TP-006",
+          "name": "Complete Session",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-TP-007",
+          "name": "Modify Plan",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-10-reports",
+      "title": "DOC-10: Reports",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-10-reports.md",
+      "testCases": [
+        {
+          "tcId": "DOC-RPT-001",
+          "name": "View Facial Analysis Report",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RPT-002",
+          "name": "View Hair Analysis Report",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RPT-003",
+          "name": "View Skin Analysis Report",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RPT-004",
+          "name": "Export Report as PDF",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RPT-005",
+          "name": "Share Report with Patient",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RPT-006",
+          "name": "Report History",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-RPT-007",
+          "name": "Progress Comparison Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-11-procedures",
+      "title": "DOC-11: Procedures",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-11-procedures.md",
+      "testCases": [
+        {
+          "tcId": "DOC-PROC-001",
+          "name": "View Available Procedures",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PROC-002",
+          "name": "Book Procedure",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PROC-003",
+          "name": "View Procedure Queue",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PROC-004",
+          "name": "Start Procedure Session",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PROC-005",
+          "name": "Add Consumables",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PROC-006",
+          "name": "Complete Procedure",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-PROC-007",
+          "name": "Procedure Before/After Photos",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-12-appointments",
+      "title": "DOC-12: Appointments",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-12-appointments.md",
+      "testCases": [
+        {
+          "tcId": "DOC-APT-001",
+          "name": "View Calendar",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-APT-002",
+          "name": "Create Appointment",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-APT-003",
+          "name": "View Appointment Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-APT-004",
+          "name": "Reschedule Appointment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-APT-005",
+          "name": "Cancel Appointment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-APT-006",
+          "name": "Block Time Slot",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-APT-007",
+          "name": "Availability Settings",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-13-clinic-settings",
+      "title": "DOC-13: Clinic Settings (Owner)",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-13-clinic-settings.md",
+      "testCases": [
+        {
+          "tcId": "DOC-CS-001",
+          "name": "Access Clinic Settings",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CS-002",
+          "name": "Manage Branches",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CS-003",
+          "name": "Manage Kiosks",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CS-004",
+          "name": "Manage Staff",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CS-005",
+          "name": "Configure Services",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CS-006",
+          "name": "Non-Owner Access Denied",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-14-medikno-ai-assistant",
+      "title": "DOC-14: MediKno AI Assistant",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-14-medikno-ai-assistant.md",
+      "testCases": [
+        {
+          "tcId": "DOC-CDSS-001",
+          "name": "Open AI Assistant",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-002",
+          "name": "Ask Clinical Question",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-003",
+          "name": "Context-Aware Query",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-004",
+          "name": "Voice Query",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-005",
+          "name": "Web Search Integration",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-006",
+          "name": "Citation Verification",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-007",
+          "name": "Chat History",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "DOC-CDSS-008",
+          "name": "Drug Interaction Query",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-15-tele-consultations",
+      "title": "DOC-15: Tele-Consultations",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-15-tele-consultations.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-16-digital-twin",
+      "title": "DOC-16: Digital Twin",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-16-digital-twin.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-17-education-library",
+      "title": "DOC-17: Education Library",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-17-education-library.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-18-enquiries",
+      "title": "DOC-18: Enquiries",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-18-enquiries.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-19-patient-analytics",
+      "title": "DOC-19: Patient Analytics",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-19-patient-analytics.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-20-treatment-outcomes",
+      "title": "DOC-20: Treatment Outcomes",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-20-treatment-outcomes.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-21-analysis-center",
+      "title": "DOC-21: Analysis Center",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-21-analysis-center.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-22-ai-feedback",
+      "title": "DOC-22: AI Feedback",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-22-ai-feedback.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-23-sessions",
+      "title": "DOC-23: Sessions",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-23-sessions.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-24-kiosk-mode",
+      "title": "DOC-24: Kiosk Mode",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-24-kiosk-mode.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-25-documents",
+      "title": "DOC-25: Documents",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-25-documents.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-26-patient-detail-subpages",
+      "title": "DOC-26: Patient Detail Sub-Pages",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-26-patient-detail-subpages.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-27-public-pages",
+      "title": "DOC-27: Public Pages",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-27-public-pages.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DOC-28-user-guide",
+      "title": "DOC-28: User Guide",
+      "portal": "doctor",
+      "filePath": "tests\\3-doctor\\DOC-28-user-guide.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-01-authentication",
+      "title": "STF-01: Staff Authentication",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-01-authentication.md",
+      "testCases": [
+        {
+          "tcId": "STF-AUTH-001",
+          "name": "First Login with Temporary Password",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-AUTH-002",
+          "name": "Change Temporary Password",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-AUTH-003",
+          "name": "Regular Login",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-AUTH-004",
+          "name": "Invalid Credentials",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-AUTH-005",
+          "name": "Logout",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-02-dashboard",
+      "title": "STF-02: Staff Dashboard",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-02-dashboard.md",
+      "testCases": [
+        {
+          "tcId": "STF-DASH-001",
+          "name": "Receptionist Dashboard",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-DASH-002",
+          "name": "Nurse Dashboard",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-DASH-003",
+          "name": "Billing Staff Dashboard",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-DASH-004",
+          "name": "Quick Actions Access",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-DASH-005",
+          "name": "Notifications Panel",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-03-patient-registration",
+      "title": "STF-03: Patient Registration",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-03-patient-registration.md",
+      "testCases": [
+        {
+          "tcId": "STF-REG-001",
+          "name": "Access Registration Form",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-REG-002",
+          "name": "Enter Patient Details",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-REG-003",
+          "name": "Capture Patient Photo",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-REG-004",
+          "name": "Duplicate Check",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-REG-005",
+          "name": "Complete Registration",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-REG-006",
+          "name": "Register and Book Appointment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-04-appointments",
+      "title": "STF-04: Staff Appointments",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-04-appointments.md",
+      "testCases": [
+        {
+          "tcId": "STF-APT-001",
+          "name": "View Today's Appointments",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-APT-002",
+          "name": "Check-in Patient",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-APT-003",
+          "name": "Search Appointments",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-APT-004",
+          "name": "View Appointment Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-APT-005",
+          "name": "Cancel Appointment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-05-billing",
+      "title": "STF-05: Staff Billing",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-05-billing.md",
+      "testCases": [
+        {
+          "tcId": "STF-BILL-001",
+          "name": "Access Billing Module",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-BILL-002",
+          "name": "Create Invoice",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-BILL-003",
+          "name": "Process Payment",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-BILL-004",
+          "name": "Apply Discount",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-BILL-005",
+          "name": "Partial Payment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-BILL-006",
+          "name": "Print Receipt",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-06-wallet-topup",
+      "title": "STF-06: Wallet Top-up",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-06-wallet-topup.md",
+      "testCases": [
+        {
+          "tcId": "STF-WAL-001",
+          "name": "Access Wallet Top-up",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-WAL-002",
+          "name": "Process Top-up",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-WAL-003",
+          "name": "Scan QR for Top-up",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-WAL-004",
+          "name": "View Transaction History",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-07-inventory",
+      "title": "STF-07: Staff Inventory",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-07-inventory.md",
+      "testCases": [
+        {
+          "tcId": "STF-INV-001",
+          "name": "View Inventory",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-INV-002",
+          "name": "Search Items",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-INV-003",
+          "name": "Report Low Stock",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-INV-004",
+          "name": "View Item Details",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-08-tasks",
+      "title": "STF-08: Staff Tasks",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-08-tasks.md",
+      "testCases": [
+        {
+          "tcId": "STF-TASK-001",
+          "name": "View Assigned Tasks",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-TASK-002",
+          "name": "Mark Task Complete",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-TASK-003",
+          "name": "View Task Details",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-TASK-004",
+          "name": "Receive Notifications",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "STF-TASK-005",
+          "name": "Filter Tasks",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-09-front-desk",
+      "title": "STF-09: Front Desk",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-09-front-desk.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-10-nurse-station",
+      "title": "STF-10: Nurse Station",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-10-nurse-station.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-11-lab-technician",
+      "title": "STF-11: Lab Technician",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-11-lab-technician.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-12-pharmacy",
+      "title": "STF-12: Pharmacy",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-12-pharmacy.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-13-paramedic",
+      "title": "STF-13: Paramedic",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-13-paramedic.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-14-branch-admin",
+      "title": "STF-14: Branch Admin",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-14-branch-admin.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-15-marketing-support",
+      "title": "STF-15: Marketing & Support Staff",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-15-marketing-support.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "STF-16-wallet-redeem-settings",
+      "title": "STF-16: Wallet, Redemption, Quick Register & Settings",
+      "portal": "staff",
+      "filePath": "tests\\4-staff\\STF-16-wallet-redeem-settings.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-01-registration",
+      "title": "CON-01: Consumer Registration",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-01-registration.md",
+      "testCases": [
+        {
+          "tcId": "CON-REG-001",
+          "name": "Access Registration Page",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-REG-002",
+          "name": "Complete Registration",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-REG-003",
+          "name": "Email Verification",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-REG-004",
+          "name": "Duplicate Email Check",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-REG-005",
+          "name": "Weak Password Rejection",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-REG-006",
+          "name": "Resend Verification",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-02-authentication",
+      "title": "CON-02: Consumer Authentication",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-02-authentication.md",
+      "testCases": [
+        {
+          "tcId": "CON-AUTH-001",
+          "name": "Valid Login",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-AUTH-002",
+          "name": "Invalid Credentials",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-AUTH-003",
+          "name": "Forgot Password Request",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-AUTH-004",
+          "name": "Reset Password",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-AUTH-005",
+          "name": "Remember Me",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-AUTH-006",
+          "name": "Logout",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-03-dashboard",
+      "title": "CON-03: Consumer Dashboard",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-03-dashboard.md",
+      "testCases": [
+        {
+          "tcId": "CON-DASH-001",
+          "name": "Dashboard Load",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DASH-002",
+          "name": "Health Score Display",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DASH-003",
+          "name": "Quick Actions",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DASH-004",
+          "name": "Recent Activity",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DASH-005",
+          "name": "Upcoming Appointments",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DASH-006",
+          "name": "Empty State Dashboard",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-04-profile",
+      "title": "CON-04: Consumer Profile",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-04-profile.md",
+      "testCases": [
+        {
+          "tcId": "CON-PROF-001",
+          "name": "View Profile",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-PROF-002",
+          "name": "Update Personal Information",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-PROF-003",
+          "name": "Upload Profile Photo",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-PROF-004",
+          "name": "Age-Based Theme",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-PROF-005",
+          "name": "Gender-Based Theme",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-PROF-006",
+          "name": "Update Medical History",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-PROF-007",
+          "name": "Notification Preferences",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-05-scan-medicine",
+      "title": "CON-05: Medicine Product Scanning",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-05-scan-medicine.md",
+      "testCases": [
+        {
+          "tcId": "CON-MED-001",
+          "name": "Start Medicine Scan",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-002",
+          "name": "Capture Medicine Image",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-003",
+          "name": "Analysis Processing",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-004",
+          "name": "View Safety Score",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-005",
+          "name": "View Ingredients",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-006",
+          "name": "Drug Interaction Warnings",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-007",
+          "name": "Save Scan History",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MED-008",
+          "name": "Share Results",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-06-scan-cosmetic",
+      "title": "CON-06: Cosmetic Product Scanning",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-06-scan-cosmetic.md",
+      "testCases": [
+        {
+          "tcId": "CON-COS-001",
+          "name": "Start Cosmetic Scan",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-COS-002",
+          "name": "Capture Product Label",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-COS-003",
+          "name": "Ingredient Analysis",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-COS-004",
+          "name": "Skin Type Compatibility",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-COS-005",
+          "name": "Harmful Ingredient Alerts",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-COS-006",
+          "name": "View Usage Guidelines",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-07-skin-analysis",
+      "title": "CON-07: Skin Analysis",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-07-skin-analysis.md",
+      "testCases": [
+        {
+          "tcId": "CON-SKIN-001",
+          "name": "Start Skin Analysis",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-002",
+          "name": "Capture Face Image",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-003",
+          "name": "Image Quality Check",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-004",
+          "name": "View Skin Health Score",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-005",
+          "name": "View Condition Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-006",
+          "name": "View Recommendations",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-007",
+          "name": "Save Analysis",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SKIN-008",
+          "name": "Download Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-08-hair-analysis",
+      "title": "CON-08: Hair Analysis",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-08-hair-analysis.md",
+      "testCases": [
+        {
+          "tcId": "CON-HAIR-001",
+          "name": "Start Hair Analysis",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-HAIR-002",
+          "name": "Multi-Angle Capture",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-HAIR-003",
+          "name": "Hair Density Score",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-HAIR-004",
+          "name": "Thinning Pattern Detection",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-HAIR-005",
+          "name": "Scalp Health Assessment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-HAIR-006",
+          "name": "Hair Care Recommendations",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-HAIR-007",
+          "name": "Track Progress",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-09-reports",
+      "title": "CON-09: Reports",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-09-reports.md",
+      "testCases": [
+        {
+          "tcId": "CON-RPT-001",
+          "name": "View Reports List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RPT-002",
+          "name": "Filter by Type",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RPT-003",
+          "name": "View Report Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RPT-004",
+          "name": "Download PDF",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RPT-005",
+          "name": "Share Report",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RPT-006",
+          "name": "Compare Reports",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-10-appointments",
+      "title": "CON-10: Appointments",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-10-appointments.md",
+      "testCases": [
+        {
+          "tcId": "CON-APT-001",
+          "name": "View Available Clinics",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-APT-002",
+          "name": "Select Doctor",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-APT-003",
+          "name": "View Available Slots",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-APT-004",
+          "name": "Confirm Booking",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-APT-005",
+          "name": "View My Appointments",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-APT-006",
+          "name": "Reschedule Appointment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-APT-007",
+          "name": "Cancel Appointment",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-11-prescriptions",
+      "title": "CON-11: Prescriptions",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-11-prescriptions.md",
+      "testCases": [
+        {
+          "tcId": "CON-RX-001",
+          "name": "View Prescriptions List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RX-002",
+          "name": "View Prescription Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RX-003",
+          "name": "Download Prescription PDF",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RX-004",
+          "name": "Share Prescription",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-RX-005",
+          "name": "Filter Active/Expired",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-12-doctor-visits",
+      "title": "CON-12: Doctor Visits",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-12-doctor-visits.md",
+      "testCases": [
+        {
+          "tcId": "CON-VIS-001",
+          "name": "View Visit History",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-VIS-002",
+          "name": "View Visit Details",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-VIS-003",
+          "name": "View Attached Reports",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-VIS-004",
+          "name": "Download Visit Summary",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-VIS-005",
+          "name": "Filter by Clinic",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-13-wallet",
+      "title": "CON-13: Wallet",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-13-wallet.md",
+      "testCases": [
+        {
+          "tcId": "CON-WAL-001",
+          "name": "View Wallet Balance",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-WAL-002",
+          "name": "View Wallet QR",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-WAL-003",
+          "name": "View Transactions",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-WAL-004",
+          "name": "Multiple Clinic Wallets",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-14-loyalty",
+      "title": "CON-14: Loyalty Points",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-14-loyalty.md",
+      "testCases": [
+        {
+          "tcId": "CON-LOY-001",
+          "name": "View Points Balance",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-LOY-002",
+          "name": "View Tier Status",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-LOY-003",
+          "name": "View Points History",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-LOY-004",
+          "name": "Redeem Points",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-LOY-005",
+          "name": "Multiple Program Memberships",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-15-messages",
+      "title": "CON-15: Messages",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-15-messages.md",
+      "testCases": [
+        {
+          "tcId": "CON-MSG-001",
+          "name": "View Messages List",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MSG-002",
+          "name": "Read Message",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MSG-003",
+          "name": "Filter All/Unread",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MSG-004",
+          "name": "Mark All Read",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MSG-005",
+          "name": "Message Types",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-16-documents",
+      "title": "CON-16: Documents",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-16-documents.md",
+      "testCases": [
+        {
+          "tcId": "CON-DOC-001",
+          "name": "View Documents",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DOC-002",
+          "name": "Upload Document",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DOC-003",
+          "name": "View Document",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DOC-004",
+          "name": "Delete Document",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-DOC-005",
+          "name": "File Type Restrictions",
+          "priority": "Medium",
+          "type": "Negative",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-17-subscription",
+      "title": "CON-17: Subscription",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-17-subscription.md",
+      "testCases": [
+        {
+          "tcId": "CON-SUB-001",
+          "name": "View Current Plan",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SUB-002",
+          "name": "View Usage Stats",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SUB-003",
+          "name": "View Available Plans",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SUB-004",
+          "name": "Upgrade Plan",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-SUB-005",
+          "name": "Cancel Subscription",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-18-mobile-ux",
+      "title": "CON-18: Mobile UX",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-18-mobile-ux.md",
+      "testCases": [
+        {
+          "tcId": "CON-MOB-001",
+          "name": "Responsive Layout",
+          "priority": "Critical",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-002",
+          "name": "Bottom Navigation",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-003",
+          "name": "Mobile Header",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-004",
+          "name": "Touch Gestures",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-005",
+          "name": "Mobile Cards",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-006",
+          "name": "Camera Integration",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-007",
+          "name": "Profile-Based Theming",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "CON-MOB-008",
+          "name": "Pull to Refresh",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-19-virtual-consultation",
+      "title": "CON-19: Virtual Consultation",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-19-virtual-consultation.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-20-lab-booking",
+      "title": "CON-20: Lab Booking",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-20-lab-booking.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "CON-21-journey-notifications",
+      "title": "CON-21: Journey, Notifications & Profile",
+      "portal": "consumer",
+      "filePath": "tests\\5-consumer\\CON-21-journey-notifications.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "KIO-01-device-login",
+      "title": "KIO-01: Kiosk Device Login",
+      "portal": "kiosk",
+      "filePath": "tests\\6-kiosk\\KIO-01-device-login.md",
+      "testCases": [
+        {
+          "tcId": "KIO-AUTH-001",
+          "name": "Access Kiosk Login",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-AUTH-002",
+          "name": "Valid Login",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-AUTH-003",
+          "name": "Invalid Credentials",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-AUTH-004",
+          "name": "Deactivated Device",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-AUTH-005",
+          "name": "Session Persistence",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "KIO-02-patient-checkin",
+      "title": "KIO-02: Patient Check-in",
+      "portal": "kiosk",
+      "filePath": "tests\\6-kiosk\\KIO-02-patient-checkin.md",
+      "testCases": [
+        {
+          "tcId": "KIO-CHK-001",
+          "name": "Search by Phone",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-CHK-002",
+          "name": "Patient Not Found",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-CHK-003",
+          "name": "Confirm Identity",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-CHK-004",
+          "name": "Select Appointment",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-CHK-005",
+          "name": "Complete Check-in",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-CHK-006",
+          "name": "Already Checked In",
+          "priority": "Medium",
+          "type": "Negative",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "KIO-03-new-patient",
+      "title": "KIO-03: Walk-in Patient Registration",
+      "portal": "kiosk",
+      "filePath": "tests\\6-kiosk\\KIO-03-new-patient.md",
+      "testCases": [
+        {
+          "tcId": "KIO-NEW-001",
+          "name": "Start Registration",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-NEW-002",
+          "name": "Enter Basic Details",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-NEW-003",
+          "name": "Capture Photo",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-NEW-004",
+          "name": "Duplicate Prevention",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-NEW-005",
+          "name": "Complete Registration",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-NEW-006",
+          "name": "Registration + Booking",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "KIO-04-ai-scan",
+      "title": "KIO-04: Kiosk AI Scans",
+      "portal": "kiosk",
+      "filePath": "tests\\6-kiosk\\KIO-04-ai-scan.md",
+      "testCases": [
+        {
+          "tcId": "KIO-SCAN-001",
+          "name": "Initiate Scan",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-SCAN-002",
+          "name": "Guided Capture",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-SCAN-003",
+          "name": "Multi-Angle Hair Scan",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-SCAN-004",
+          "name": "Submit for Analysis",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-SCAN-005",
+          "name": "Completion Message",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "KIO-05-booking",
+      "title": "KIO-05: Kiosk Appointment Booking",
+      "portal": "kiosk",
+      "filePath": "tests\\6-kiosk\\KIO-05-booking.md",
+      "testCases": [
+        {
+          "tcId": "KIO-BOOK-001",
+          "name": "View Available Doctors",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-BOOK-002",
+          "name": "View Time Slots",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-BOOK-003",
+          "name": "Book Appointment",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-BOOK-004",
+          "name": "Same-Day Booking + Check-in",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-BOOK-005",
+          "name": "Future Date Booking",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "KIO-06-photo-verification",
+      "title": "KIO-06: Photo Verification",
+      "portal": "kiosk",
+      "filePath": "tests\\6-kiosk\\KIO-06-photo-verification.md",
+      "testCases": [
+        {
+          "tcId": "KIO-VER-001",
+          "name": "Photo Verification Prompt",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-VER-002",
+          "name": "Capture Verification Photo",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-VER-003",
+          "name": "Successful Match",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-VER-004",
+          "name": "Failed Match",
+          "priority": "Medium",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "KIO-VER-005",
+          "name": "Skip Verification",
+          "priority": "Low",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SEC-01-rls-policies",
+      "title": "SEC-01: RLS Policies",
+      "portal": "security",
+      "filePath": "tests\\7-security\\SEC-01-rls-policies.md",
+      "testCases": [
+        {
+          "tcId": "SEC-RLS-001",
+          "name": "Patient Data Isolation",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-RLS-002",
+          "name": "Clinic Data Isolation",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-RLS-003",
+          "name": "Doctor-Patient Relationship",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-RLS-004",
+          "name": "Staff Role Restrictions",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-RLS-005",
+          "name": "Branch-Level Isolation",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-RLS-006",
+          "name": "Admin Override",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SEC-02-data-isolation",
+      "title": "SEC-02: Data Isolation",
+      "portal": "security",
+      "filePath": "tests\\7-security\\SEC-02-data-isolation.md",
+      "testCases": [
+        {
+          "tcId": "SEC-ISO-001",
+          "name": "Cross-Clinic Patient Access",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-ISO-002",
+          "name": "Cross-Clinic Appointment Access",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-ISO-003",
+          "name": "Cross-Clinic Inventory Access",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-ISO-004",
+          "name": "Cross-Clinic Staff Access",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-ISO-005",
+          "name": "Cross-Clinic Financial Data",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SEC-03-authentication",
+      "title": "SEC-03: Authentication",
+      "portal": "security",
+      "filePath": "tests\\7-security\\SEC-03-authentication.md",
+      "testCases": [
+        {
+          "tcId": "SEC-AUTH-001",
+          "name": "Session Expiry",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTH-002",
+          "name": "Token Validation",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTH-003",
+          "name": "Expired Token Rejection",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTH-004",
+          "name": "Concurrent Session Handling",
+          "priority": "Medium",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTH-005",
+          "name": "Logout Token Invalidation",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SEC-04-authorization",
+      "title": "SEC-04: Authorization",
+      "portal": "security",
+      "filePath": "tests\\7-security\\SEC-04-authorization.md",
+      "testCases": [
+        {
+          "tcId": "SEC-AUTHZ-001",
+          "name": "Consumer Access Limits",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTHZ-002",
+          "name": "Staff Role Enforcement",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTHZ-003",
+          "name": "Doctor Access Limits",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTHZ-004",
+          "name": "Clinic Owner Full Access",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTHZ-005",
+          "name": "Super Admin Access",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-AUTHZ-006",
+          "name": "Permission Escalation Prevention",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "SEC-05-input-validation",
+      "title": "SEC-05: Input Validation",
+      "portal": "security",
+      "filePath": "tests\\7-security\\SEC-05-input-validation.md",
+      "testCases": [
+        {
+          "tcId": "SEC-INP-001",
+          "name": "XSS Prevention - Forms",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-INP-002",
+          "name": "SQL Injection Prevention",
+          "priority": "Critical",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-INP-003",
+          "name": "File Upload Validation",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-INP-004",
+          "name": "API Input Validation",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        },
+        {
+          "tcId": "SEC-INP-005",
+          "name": "URL Parameter Validation",
+          "priority": "High",
+          "type": "Security",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "E2E-01-patient-journey",
+      "title": "E2E-01: Patient Journey",
+      "portal": "integration",
+      "filePath": "tests\\8-integration\\E2E-01-patient-journey.md",
+      "testCases": [
+        {
+          "tcId": "E2E-PAT-001",
+          "name": "Complete Patient Journey",
+          "priority": "Critical",
+          "type": "E2E",
+          "status": "untested"
+        }
+      ],
+      "caseType": "hand-written"
+    },
+    {
+      "caseId": "E2E-02-doctor-consultation",
+      "title": "E2E-02: Doctor Consultation",
+      "portal": "integration",
+      "filePath": "tests\\8-integration\\E2E-02-doctor-consultation.md",
+      "testCases": [
+        {
+          "tcId": "E2E-DOC-001",
+          "name": "Complete Consultation Flow",
+          "priority": "Critical",
+          "type": "E2E",
+          "status": "untested"
+        },
+        {
+          "tcId": "E2E-DOC-002",
+          "name": "Multi-Patient Queue Management",
+          "priority": "High",
+          "type": "E2E",
+          "status": "untested"
+        }
+      ],
+      "caseType": "hand-written"
+    },
+    {
+      "caseId": "E2E-03-billing-flow",
+      "title": "E2E-03: Billing Flow",
+      "portal": "integration",
+      "filePath": "tests\\8-integration\\E2E-03-billing-flow.md",
+      "testCases": [
+        {
+          "tcId": "E2E-BILL-001",
+          "name": "Complete Billing Flow",
+          "priority": "Critical",
+          "type": "E2E",
+          "status": "untested"
+        },
+        {
+          "tcId": "E2E-BILL-002",
+          "name": "Partial Payment Flow",
+          "priority": "High",
+          "type": "E2E",
+          "status": "untested"
+        },
+        {
+          "tcId": "E2E-BILL-003",
+          "name": "Refund Flow",
+          "priority": "Medium",
+          "type": "E2E",
+          "status": "untested"
+        }
+      ],
+      "caseType": "hand-written"
+    },
+    {
+      "caseId": "E2E-04-inventory-cycle",
+      "title": "E2E-04: Inventory Cycle",
+      "portal": "integration",
+      "filePath": "tests\\8-integration\\E2E-04-inventory-cycle.md",
+      "testCases": [
+        {
+          "tcId": "E2E-INV-001",
+          "name": "Complete Inventory Cycle",
+          "priority": "High",
+          "type": "E2E",
+          "status": "untested"
+        },
+        {
+          "tcId": "E2E-INV-002",
+          "name": "Inter-Branch Transfer",
+          "priority": "Medium",
+          "type": "E2E",
+          "status": "untested"
+        }
+      ],
+      "caseType": "hand-written"
+    },
+    {
+      "caseId": "E2E-05-multi-branch",
+      "title": "E2E-05: Multi-Branch Operations",
+      "portal": "integration",
+      "filePath": "tests\\8-integration\\E2E-05-multi-branch.md",
+      "testCases": [
+        {
+          "tcId": "E2E-MB-001",
+          "name": "Doctor Multi-Branch Schedule",
+          "priority": "High",
+          "type": "E2E",
+          "status": "untested"
+        },
+        {
+          "tcId": "E2E-MB-002",
+          "name": "Clinic-Wide Reporting",
+          "priority": "Medium",
+          "type": "E2E",
+          "status": "untested"
+        },
+        {
+          "tcId": "E2E-MB-003",
+          "name": "Inventory Across Branches",
+          "priority": "Medium",
+          "type": "E2E",
+          "status": "untested"
+        }
+      ],
+      "caseType": "hand-written"
+    },
+    {
+      "caseId": "MOB-01-responsive-layout",
+      "title": "MOB-01: Responsive Layout",
+      "portal": "mobile",
+      "filePath": "tests\\9-mobile\\MOB-01-responsive-layout.md",
+      "testCases": [
+        {
+          "tcId": "MOB-RSP-001",
+          "name": "Mobile Breakpoint (< 640px)",
+          "priority": "Critical",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-RSP-002",
+          "name": "Tablet Breakpoint (640px - 1024px)",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-RSP-003",
+          "name": "Large Mobile (414px+)",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-RSP-004",
+          "name": "Landscape Orientation",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-RSP-005",
+          "name": "Form Layout Mobile",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "MOB-02-touch-gestures",
+      "title": "MOB-02: Touch Gestures",
+      "portal": "mobile",
+      "filePath": "tests\\9-mobile\\MOB-02-touch-gestures.md",
+      "testCases": [
+        {
+          "tcId": "MOB-TCH-001",
+          "name": "Tap Response",
+          "priority": "Critical",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-TCH-002",
+          "name": "Touch Target Size",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-TCH-003",
+          "name": "Scroll Behavior",
+          "priority": "High",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-TCH-004",
+          "name": "Swipe Actions",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-TCH-005",
+          "name": "Long Press",
+          "priority": "Low",
+          "type": "UI",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "MOB-03-camera-access",
+      "title": "MOB-03: Camera Access",
+      "portal": "mobile",
+      "filePath": "tests\\9-mobile\\MOB-03-camera-access.md",
+      "testCases": [
+        {
+          "tcId": "MOB-CAM-001",
+          "name": "Camera Permission Request",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-CAM-002",
+          "name": "Camera Preview",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-CAM-003",
+          "name": "Capture Photo",
+          "priority": "Critical",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-CAM-004",
+          "name": "Switch Camera",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-CAM-005",
+          "name": "Permission Denied Handling",
+          "priority": "High",
+          "type": "Negative",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-CAM-006",
+          "name": "Gallery Upload",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "MOB-04-offline-handling",
+      "title": "MOB-04: Offline Handling",
+      "portal": "mobile",
+      "filePath": "tests\\9-mobile\\MOB-04-offline-handling.md",
+      "testCases": [
+        {
+          "tcId": "MOB-OFF-001",
+          "name": "Detect Offline",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-OFF-002",
+          "name": "Offline Error Messages",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-OFF-003",
+          "name": "Reconnection Handling",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-OFF-004",
+          "name": "Partial Data Loading",
+          "priority": "Medium",
+          "type": "Functional",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-OFF-005",
+          "name": "Form Submission Retry",
+          "priority": "High",
+          "type": "Functional",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "MOB-05-profile-theming",
+      "title": "MOB-05: Profile-Based Theming",
+      "portal": "mobile",
+      "filePath": "tests\\9-mobile\\MOB-05-profile-theming.md",
+      "testCases": [
+        {
+          "tcId": "MOB-THM-001",
+          "name": "Young User Theme (< 25)",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-THM-002",
+          "name": "Senior User Theme (60+)",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-THM-003",
+          "name": "Female User Accent",
+          "priority": "Low",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-THM-004",
+          "name": "Male User Accent",
+          "priority": "Low",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-THM-005",
+          "name": "Theme Consistency",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        },
+        {
+          "tcId": "MOB-THM-006",
+          "name": "Theme with No Profile Data",
+          "priority": "Medium",
+          "type": "UI",
+          "status": "untested"
+        }
+      ],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DRM-01-authentication",
+      "title": "DRM-01: Authentication",
+      "portal": "dermatoscope",
+      "filePath": "tests\\10-dermatoscope\\DRM-01-authentication.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DRM-02-dashboard",
+      "title": "DRM-02: Dashboard",
+      "portal": "dermatoscope",
+      "filePath": "tests\\10-dermatoscope\\DRM-02-dashboard.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DRM-03-scan",
+      "title": "DRM-03: Scan Workflow",
+      "portal": "dermatoscope",
+      "filePath": "tests\\10-dermatoscope\\DRM-03-scan.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "DRM-04-report",
+      "title": "DRM-04: Reports",
+      "portal": "dermatoscope",
+      "filePath": "tests\\10-dermatoscope\\DRM-04-report.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "GP-01-authentication",
+      "title": "GP-01: Authentication",
+      "portal": "gp",
+      "filePath": "tests\\11-gp\\GP-01-authentication.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "GP-02-dashboard",
+      "title": "GP-02: Dashboard",
+      "portal": "gp",
+      "filePath": "tests\\11-gp\\GP-02-dashboard.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "GP-03-scan",
+      "title": "GP-03: Scan Workflow",
+      "portal": "gp",
+      "filePath": "tests\\11-gp\\GP-03-scan.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "GP-04-report",
+      "title": "GP-04: Report View",
+      "portal": "gp",
+      "filePath": "tests\\11-gp\\GP-04-report.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "GP-05-referral",
+      "title": "GP-05: Referral",
+      "portal": "gp",
+      "filePath": "tests\\11-gp\\GP-05-referral.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "ACA-01-authentication",
+      "title": "ACA-01: Authentication",
+      "portal": "academy",
+      "filePath": "tests\\12-academy\\ACA-01-authentication.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "ACA-02-instructor-dashboard",
+      "title": "ACA-02: Instructor Dashboard",
+      "portal": "academy",
+      "filePath": "tests\\12-academy\\ACA-02-instructor-dashboard.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "ACA-03-course-management",
+      "title": "ACA-03: Course Management",
+      "portal": "academy",
+      "filePath": "tests\\12-academy\\ACA-03-course-management.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "ACA-04-instructor-tools",
+      "title": "ACA-04: Instructor Tools",
+      "portal": "academy",
+      "filePath": "tests\\12-academy\\ACA-04-instructor-tools.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "ACA-05-student-dashboard",
+      "title": "ACA-05: Student Dashboard",
+      "portal": "academy",
+      "filePath": "tests\\12-academy\\ACA-05-student-dashboard.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "ACA-06-student-learning",
+      "title": "ACA-06: Student Learning",
+      "portal": "academy",
+      "filePath": "tests\\12-academy\\ACA-06-student-learning.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-01-acne",
+      "title": "PHT-01: Acne Vulgaris — AI vs Dermatologist IGA Grading",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-01-acne.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-02-psoriasis",
+      "title": "PHT-02: Psoriasis — PASI Score Concordance",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-02-psoriasis.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-03-eczema",
+      "title": "PHT-03: Eczema / Atopic Dermatitis — SCORAD & EASI Validation",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-03-eczema.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-04-melasma",
+      "title": "PHT-04: Melasma / Hyperpigmentation — MASI Score Validation",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-04-melasma.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-05-fungal",
+      "title": "PHT-05: Fungal Infections (Tinea) — Classification Accuracy",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-05-fungal.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-06-vitiligo",
+      "title": "PHT-06: Vitiligo — VASI/VETF & Digital Twin Zone Mapping",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-06-vitiligo.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-07-premalignant",
+      "title": "PHT-07: Actinic Keratosis / Pre-malignant Lesions — Screening Sensitivity",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-07-premalignant.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-08-uncommon-autoimmune",
+      "title": "PHT-08: Uncommon Autoimmune Skin Conditions",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-08-uncommon-autoimmune.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-09-uncommon-infectious",
+      "title": "PHT-09: Uncommon Infectious Skin Conditions",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-09-uncommon-infectious.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-10-uncommon-genetic",
+      "title": "PHT-10: Uncommon Genetic & Miscellaneous Skin Conditions",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-10-uncommon-genetic.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-11-public-hospital-setup",
+      "title": "PHT-11: Public Hospital OPD Infrastructure & Setup",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-11-public-hospital-setup.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    },
+    {
+      "caseId": "PHT-12-concordance-reporting",
+      "title": "PHT-12: Concordance Reporting & Regulatory Export",
+      "portal": "trials",
+      "filePath": "tests\\13-trials-public-hospital\\PHT-12-concordance-reporting.md",
+      "testCases": [],
+      "caseType": "qa:gen"
+    }
+  ]
+}

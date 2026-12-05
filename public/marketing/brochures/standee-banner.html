@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../page-overrides.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medikno Standee Banner - AI Health Analysis for Doctors</title>
+  <link rel="stylesheet" href="styles/brochure-common.css">
+  <style>
+    /* Standee Banner Specific Styles */
+    /* Standard Standee Size: 33" x 80" (Roll-up Banner) */
+    /* Print at 100% scale - 2376px x 5760px at 72dpi */
+    
+    .standee-container {
+      width: 33in;
+      height: 80in;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 40%, #f1f5f9 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Decorative Background Elements */
+    .bg-decoration {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.05;
+      z-index: 0;
+    }
+    
+    .bg-circle-1 {
+      width: 600px;
+      height: 600px;
+      background: var(--color-medicine);
+      top: -100px;
+      right: -200px;
+    }
+    
+    .bg-circle-2 {
+      width: 400px;
+      height: 400px;
+      background: var(--color-skin);
+      bottom: 20%;
+      left: -150px;
+    }
+    
+    .bg-circle-3 {
+      width: 300px;
+      height: 300px;
+      background: var(--color-cosmetic);
+      top: 50%;
+      right: -100px;
+    }
+    
+    /* Header Section */
+    .standee-header {
+      background: var(--medikno-black);
+      padding: 60px 80px 50px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .logo-icon {
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .logo-icon svg {
+      width: 70px;
+      height: 70px;
+    }
+    
+    .brand-name {
+      font-size: 72px;
+      font-weight: 800;
+      color: white;
+      letter-spacing: -2px;
+    }
+    
+    .tagline {
+      font-size: 32px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+      margin-top: 10px;
+    }
+    
+    /* Hero Section */
+    .hero-section {
+      padding: 80px 80px 60px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .hero-title {
+      font-size: 64px;
+      font-weight: 800;
+      color: var(--medikno-black);
+      line-height: 1.1;
+      margin-bottom: 30px;
+    }
+    
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--color-medicine) 0%, var(--color-cosmetic) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .hero-subtitle {
+      font-size: 28px;
+      color: var(--medikno-grey);
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      padding: 50px 80px;
+      background: white;
+      margin: 0 60px;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--medikno-black);
+      display: block;
+    }
+    
+    .stat-label {
+      font-size: 20px;
+      color: var(--medikno-grey);
+      font-weight: 500;
+    }
+    
+    /* Categories Section */
+    .categories-section {
+      padding: 80px;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .section-title {
+      font-size: 40px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 50px;
+      color: var(--medikno-black);
+    }
+    
+    .categories-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+    
+    .category-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+      border: 2px solid transparent;
+      transition: all 0.3s;
+    }
+    
+    .category-card.medicine {
+      border-color: var(--color-medicine);
+    }
+    
+    .category-card.skin {
+      border-color: var(--color-skin);
+    }
+    
+    .category-card.cosmetic {
+      border-color: var(--color-cosmetic);
+    }
+    
+    .category-card.hair {
+      border-color: var(--color-hair);
+    }
+    
+    .category-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin-bottom: 24px;
+    }
+    
+    .category-icon.medicine {
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--color-medicine);
+    }
+    
+    .category-icon.skin {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--color-skin);
+    }
+    
+    .category-icon.cosmetic {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--color-cosmetic);
+    }
+    
+    .category-icon.hair {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--color-hair);
+    }
+    
+    .category-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--medikno-black);
+    }
+    
+    .category-desc {
+      font-size: 20px;
+      color: var(--medikno-grey);
+      line-height: 1.5;
+      margin: 0;
+    }
+    
+    /* Features Section */
+    .features-section {
+      padding: 60px 80px;
+      background: var(--medikno-black);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .features-title {
+      font-size: 36px;
+      color: white;
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+    }
+    
+    .feature-item {
+      text-align: center;
+      padding: 30px;
+    }
+    
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+    }
+    
+    .feature-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 12px;
+    }
+    
+    .feature-desc {
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.7);
+      margin: 0;
+      line-height: 1.4;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+      padding: 80px;
+      text-align: center;
+      background: white;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .cta-title {
+      font-size: 44px;
+      font-weight: 700;
+      margin-bottom: 30px;
+      color: var(--medikno-black);
+    }
+    
+    .qr-container {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      margin-bottom: 40px;
+    }
+    
+    .qr-item {
+      text-align: center;
+    }
+    
+    .qr-box {
+      width: 180px;
+      height: 180px;
+      background: white;
+      border: 3px solid var(--medikno-border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--medikno-grey);
+    }
+    
+    .qr-label {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--medikno-black);
+    }
+    
+    .contact-info {
+      font-size: 28px;
+      color: var(--medikno-grey);
+      margin-top: 30px;
+    }
+    
+    .contact-info strong {
+      color: var(--medikno-black);
+    }
+    
+    /* Footer */
+    .standee-footer {
+      background: var(--medikno-black);
+      padding: 40px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .footer-logo {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .footer-logo svg {
+      width: 35px;
+      height: 35px;
+    }
+    
+    .footer-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: white;
+    }
+    
+    .footer-badges {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .trust-badge {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Print Styles */
+    @media print {
+      @page {
+        size: 33in 80in;
+        margin: 0;
+      }
+      
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      
+      .standee-container {
+        width: 33in;
+        height: 80in;
+      }
+    }
+    
+    /* Screen Preview Styles */
+    @media screen {
+      body {
+        background: #e5e5e5;
+        padding: 20px;
+      }
+      
+      .standee-container {
+        transform: scale(0.15);
+        transform-origin: top left;
+        margin: 0 auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+      
+      .preview-wrapper {
+        width: calc(33in * 0.15);
+        height: calc(80in * 0.15);
+        margin: 0 auto;
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-wrapper">
+    <div class="standee-container">
+      <!-- Background Decorations -->
+      <div class="bg-decoration bg-circle-1"></div>
+      <div class="bg-decoration bg-circle-2"></div>
+      <div class="bg-decoration bg-circle-3"></div>
+      
+      <!-- Header with Logo -->
+      <header class="standee-header">
+        <div class="logo-section">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#171717"/>
+              <path d="M2 17L12 22L22 17" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">Medikno</div>
+            <div class="tagline">AI-Powered Health Analysis</div>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <h1 class="hero-title">
+          Transform Your<br>
+          <span class="highlight">Clinical Practice</span><br>
+          With AI
+        </h1>
+        <p class="hero-subtitle">
+          Instant AI-powered analysis for medicine verification, skin conditions, 
+          cosmetic assessments & hair health. Trusted by doctors across India.
+        </p>
+      </section>
+      
+      <!-- Stats Section -->
+      <section class="stats-section">
+        <div class="stat-item">
+          <span class="stat-number">97%</span>
+          <span class="stat-label">Accuracy Rate</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">500+</span>
+          <span class="stat-label">Active Doctors</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">2M+</span>
+          <span class="stat-label">Ingredients</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">&lt;30s</span>
+          <span class="stat-label">Analysis Time</span>
+        </div>
+      </section>
+      
+      <!-- Categories Section -->
+      <section class="categories-section">
+        <h2 class="section-title">Comprehensive Analysis Categories</h2>
+        <div class="categories-grid">
+          <div class="category-card medicine">
+            <div class="category-icon medicine">💊</div>
+            <h3 class="category-title">Medicine Analysis</h3>
+            <p class="category-desc">Verify drugs, check interactions, detect counterfeits & ensure patient safety</p>
+          </div>
+          
+          <div class="category-card skin">
+            <div class="category-icon skin">🔬</div>
+            <h3 class="category-title">Skin Analysis</h3>
+            <p class="category-desc">AI-powered dermoscopy, condition detection & treatment recommendations</p>
+          </div>
+          
+          <div class="category-card cosmetic">
+            <div class="category-icon cosmetic">✨</div>
+            <h3 class="category-title">Cosmetic Analysis</h3>
+            <p class="category-desc">Ingredient safety scoring, allergen detection & product recommendations</p>
+          </div>
+          
+          <div class="category-card hair">
+            <div class="category-icon hair">💇</div>
+            <h3 class="category-title">Hair Analysis</h3>
+            <p class="category-desc">Scalp health assessment, hair quality analysis & growth tracking</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Features Section -->
+      <section class="features-section">
+        <h2 class="features-title">Why Choose Medikno?</h2>
+        <div class="features-grid">
+          <div class="feature-item">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-name">Instant Results</div>
+            <p class="feature-desc">Get comprehensive analysis in under 30 seconds</p>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">🔒</div>
+            <div class="feature-name">HIPAA Compliant</div>
+            <p class="feature-desc">Enterprise-grade security for patient data</p>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">📱</div>
+            <div class="feature-name">Easy Integration</div>
+            <p class="feature-desc">Works with your existing clinic workflow</p>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">📊</div>
+            <div class="feature-name">Clinical Reports</div>
+            <p class="feature-desc">Professional PDF reports for patients</p>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">🇮🇳</div>
+            <div class="feature-name">Made for India</div>
+            <p class="feature-desc">Trained on Indian medicine database</p>
+          </div>
+          
+          <div class="feature-item">
+            <div class="feature-icon">🎯</div>
+            <div class="feature-name">97% Accuracy</div>
+            <p class="feature-desc">Clinically validated AI models</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- CTA Section -->
+      <section class="cta-section">
+        <h2 class="cta-title">Start Your Free Trial Today</h2>
+        <div class="qr-container">
+          <div class="qr-item">
+            <div class="qr-box">[QR Code]<br>Demo</div>
+            <div class="qr-label">Try Demo</div>
+          </div>
+          <div class="qr-item">
+            <div class="qr-box">[QR Code]<br>Signup</div>
+            <div class="qr-label">Doctor Signup</div>
+          </div>
+          <div class="qr-item">
+            <div class="qr-box">[QR Code]<br>Contact</div>
+            <div class="qr-label">Contact Sales</div>
+          </div>
+        </div>
+        <div class="contact-info">
+          📧 <strong>sales@example.com</strong> &nbsp;|&nbsp; 🌐 <strong>example.com</strong>
+        
+        <div data-marketing-conditional="marketed-by-name.txt" style="display:none; font-size:20px; color:var(--medikno-grey); border-top:2px dashed var(--medikno-border); padding-top:20px; margin-top:20px; text-align:center; width:100%;">
+          Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+        </div>
+      </div>
+      </section>
+      
+      <!-- Footer -->
+      <footer class="standee-footer">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#171717"/>
+              <path d="M2 17L12 22L22 17" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="footer-name">Medikno</span>
+        </div>
+        <div class="footer-badges">
+          <div class="trust-badge">🔒 HIPAA</div>
+          <div class="trust-badge">✓ FDA Compliant</div>
+          <div class="trust-badge">🇮🇳 Made in India</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+<script src="../asset-overrides.js"></script>
+</body>
+</html>

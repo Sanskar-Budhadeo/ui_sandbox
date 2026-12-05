@@ -1,0 +1,348 @@
+/* ===================================
+   PRINT STYLES - Patient Reports
+   =================================== */
+
+/* ===================================
+   SCREEN STYLES for html2canvas PDF generation
+   Scoped under .print-compact so they only apply to print report containers
+   =================================== */
+.print-compact {
+  font-size: 10pt;
+  line-height: 1.3;
+  color: #000;
+  background: white;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.print-compact img {
+  max-width: 100%;
+  height: auto;
+}
+
+.print-compact .print-letterhead {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid #000;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.print-compact .print-section-header {
+  font-size: 11pt;
+  font-weight: bold;
+  margin-top: 10px;
+  margin-bottom: 5px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #333;
+}
+
+.print-compact .print-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 8pt;
+}
+
+.print-compact .print-footer {
+  margin-top: 16px;
+  padding-top: 8px;
+  border-top: 1px solid #000;
+  font-size: 8pt;
+  color: #666;
+}
+
+.print-compact .print-logo {
+  max-height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.print-compact .print-page-header {
+  display: block;
+}
+
+/* Page Setup */
+@page {
+  size: A4;
+  margin: 1cm;
+}
+
+@media print {
+  /* ============= Hide Clinical Sections for Patient Print ============= */
+  .regional-analysis-section,
+  .procedural-suitability-section,
+  .ai-confidence-section,
+  .follow-up-plan-section,
+  .treatment-plan-section {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+  }
+
+  /* Collapse adjacent spacing when sections are hidden */
+  .regional-analysis-section + *,
+  .procedural-suitability-section + *,
+  .ai-confidence-section + *,
+  .follow-up-plan-section + *,
+  .treatment-plan-section + * {
+    margin-top: 0 !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    color-adjust: exact;
+  }
+
+  /* Letterhead Styles - Compact */
+  .print-letterhead {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid #000 !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 10px !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  
+  /* Repeat header on every page using table layout */
+  .print-compact {
+    display: table !important;
+    width: 100% !important;
+  }
+  
+  .print-page-header {
+    display: table-header-group !important;
+  }
+
+  .print-logo {
+    max-height: 30px !important;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Compact Layout */
+  .print-compact {
+    font-size: 10pt !important;
+    line-height: 1.3 !important;
+    color: #000 !important;
+    background: white !important;
+  }
+
+  /* Section Headers */
+  .print-section-header {
+    font-size: 11pt !important;
+    font-weight: bold !important;
+    margin-top: 10px !important;
+    margin-bottom: 5px !important;
+    padding-bottom: 2px !important;
+    border-bottom: 1px solid #333 !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Metrics Grid - Compact 3-column */
+  .print-metrics-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+    font-size: 8pt !important;
+  }
+
+  /* Content Area */
+  .print-content {
+    page-break-inside: auto;
+  }
+
+  .print-content > section:first-child {
+    page-break-before: avoid !important;
+  }
+
+  /* Page break helper */
+  .page-break-avoid {
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Footer Styles */
+  .print-footer {
+    margin-top: 16px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid #000 !important;
+    font-size: 8pt !important;
+    color: #666 !important;
+    page-break-inside: avoid;
+  }
+
+  /* Typography Overrides */
+  h1, h2, h3, h4, h5, h6 {
+    color: #000 !important;
+    page-break-after: avoid;
+  }
+
+  p, li, span, div {
+    color: #000 !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Remove shadows and text-shadow only - preserve backgrounds selectively */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Default white background for main containers */
+  body, .print-compact, main, [role="main"] {
+    background: white !important;
+  }
+
+  /* Preserve specific backgrounds for context */
+  .bg-red-50, .bg-red-100 { background: #fee !important; }
+  .bg-orange-50, .bg-orange-100 { background: #fed !important; }
+  .bg-yellow-50 { background: #ffc !important; }
+  .bg-green-50 { background: #efe !important; }
+  .bg-blue-50 { background: #eef !important; }
+  .bg-gray-50, .bg-gray-100 { background: #f5f5f5 !important; }
+  .bg-amber-50 { background: #fec !important; }
+  .bg-purple-50 { background: #f5f0ff !important; }
+  .bg-muted { background: #f5f5f5 !important; }
+
+  /* Preserve scoring backgrounds */
+  .bg-scoring-excellent { background: rgba(16, 185, 129, 0.1) !important; }
+  .bg-scoring-good { background: rgba(132, 204, 22, 0.1) !important; }
+  .bg-scoring-average { background: rgba(245, 158, 11, 0.1) !important; }
+  .bg-scoring-poor { background: rgba(239, 68, 68, 0.1) !important; }
+  .bg-scoring-critical { background: rgba(220, 38, 38, 0.1) !important; }
+
+  /* Print table improvements */
+  table {
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+  }
+
+  /* Preserve borders */
+  .border { border: 1px solid #ddd !important; }
+  .border-red-300 { border-color: #f88 !important; }
+  .border-red-400 { border-color: #e66 !important; }
+  .border-orange-300 { border-color: #fa8 !important; }
+  .border-orange-400 { border-color: #f86 !important; }
+  .border-yellow-300 { border-color: #fc8 !important; }
+  .border-green-300 { border-color: #8c8 !important; }
+  .border-blue-300 { border-color: #8cf !important; }
+  .border-gray-300 { border-color: #ccc !important; }
+  .border-amber-300 { border-color: #fb8 !important; }
+
+  /* Hide interactive elements */
+  button, .no-print, [role="button"] {
+    display: none !important;
+  }
+
+  /* Spacing optimizations */
+  .space-y-3 > * + * { margin-top: 12px !important; }
+  .space-y-2 > * + * { margin-top: 8px !important; }
+  .gap-2 { gap: 8px !important; }
+  .gap-3 { gap: 12px !important; }
+  .p-2 { padding: 8px !important; }
+  .p-4 { padding: 16px !important; }
+  .mb-1 { margin-bottom: 4px !important; }
+  .mb-2 { margin-bottom: 8px !important; }
+  .mt-2 { margin-top: 8px !important; }
+
+  /* Grid optimizations */
+  .grid-cols-2 { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid-cols-3 { grid-template-columns: repeat(3, 1fr) !important; }
+
+  /* Text sizes */
+  .text-\[7pt\] { font-size: 7pt !important; }
+  .text-\[8pt\] { font-size: 8pt !important; }
+  .text-\[9pt\] { font-size: 9pt !important; }
+  .text-\[10pt\] { font-size: 10pt !important; }
+
+  /* Page breaks */
+  .page-break-before { 
+    page-break-before: always !important; 
+  }
+  
+  .page-break-after { 
+    page-break-after: always !important; 
+  }
+  
+  .page-break-avoid { 
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Scoring color classes for print */
+  .text-scoring-excellent { color: #10b981 !important; }
+  .text-scoring-good { color: #84cc16 !important; }
+  .text-scoring-average { color: #f59e0b !important; }
+  .text-scoring-poor { color: #ef4444 !important; }
+  .text-scoring-critical { color: #dc2626 !important; }
+
+  /* Ensure single page fit */
+  body {
+    font-size: 10pt !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Legacy styles from old print-styles.css - for full report printing */
+  body.printing {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font-size: 12pt;
+    line-height: 1.4;
+    color: black;
+    background: white;
+  }
+
+  body.printing * {
+    visibility: hidden;
+  }
+
+  body.printing .report-content,
+  body.printing .report-content * {
+    visibility: visible;
+  }
+
+  body.printing .report-content {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 20mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  /* Anything outside the report (dark app shell, overlays, toasts) must not
+     print — visibility:hidden still reserved space and produced a black
+     trailing page. Remove non-report elements and neutralise ancestors. */
+  html:has(body.printing), body.printing {
+    background: white !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  body.printing *:not(:has(.report-content)):not(.report-content):not(.report-content *) {
+    display: none !important;
+  }
+  body.printing *:has(.report-content) {
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+}

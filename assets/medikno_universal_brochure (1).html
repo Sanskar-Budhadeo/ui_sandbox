@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediKno - Global Clinical Brochure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Animation for CDSS Scanner */
+        @keyframes scan {
+            0%, 100% { top: 0; }
+            50% { top: 100%; }
+        }
+        .animate-scan {
+            animation: scan 2.5s ease-in-out infinite;
+        }
+
+        /* Scroll Snap for Pager Effect */
+        html {
+            scroll-snap-type: y mandatory;
+        }
+        .page-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            background: white;
+            border-bottom: 1px dashed #cbd5e1;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+        .bg-medical-pattern {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+        
+        /* Pager Navigation Dots */
+        .pager-nav {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .pager-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #cbd5e1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .pager-dot.active {
+            background-color: #0d9488; /* teal-600 */
+            transform: scale(1.4);
+        }
+
+        /* Print Specific Styles - STRICT A4 & MULTI-PAGE FIX */
+        @media print {
+            @page {
+                margin: 0;
+                size: A4 portrait;
+            }
+            html {
+                scroll-snap-type: none !important;
+                height: auto !important;
+                overflow: visible !important; 
+            }
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                width: 210mm;
+                height: auto !important;
+                overflow: visible !important; 
+                margin: 0;
+                padding: 0;
+                display: block !important; 
+            }
+            nav, .pager-nav, .no-print {
+                display: none !important;
+            }
+            .page-section {
+                width: 210mm;
+                height: 297mm; 
+                page-break-after: always;
+                break-after: page;
+                break-inside: avoid;
+                border-bottom: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                position: relative;
+                overflow: hidden; 
+                display: flex !important;
+                flex-direction: column;
+                justify-content: center;
+                scroll-snap-align: none !important; 
+            }
+            .page-section:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .text-white {
+                color: white !important;
+            }
+            .max-w-6xl, .max-w-5xl, .max-w-4xl {
+                max-width: 100% !important;
+                padding-left: 20px !important;
+                padding-right: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Pager Navigation (Web Only) -->
+    <div class="pager-nav print:hidden">
+        <a href="#page1" class="pager-dot active" title="Cover"></a>
+        <a href="#page2" class="pager-dot" title="Challenge"></a>
+        <a href="#page3" class="pager-dot" title="Technology"></a>
+        <a href="#page4" class="pager-dot" title="Hardware"></a>
+        <a href="#page5" class="pager-dot" title="Workflow"></a>
+        <a href="#page6" class="pager-dot" title="CDSS"></a>
+        <a href="#page7" class="pager-dot" title="Scope"></a>
+        <a href="#page8" class="pager-dot" title="Contact"></a>
+    </div>
+
+    <!-- Navbar (Web Only) -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200 shadow-sm print:hidden fixed w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <img src="/medikno-logo.png" class="h-10 w-auto mr-3" alt="MediKno Logo">
+                    <span class="font-bold text-xl tracking-tight text-teal-900">MediKno</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+                    <span class="text-xs font-bold bg-slate-100 px-2 py-1 rounded text-slate-500">GLOBAL CLINICAL PORTFOLIO</span>
+                    <button onclick="window.print()" class="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-full transition shadow-md">
+                        <i class="ph-bold ph-printer text-lg"></i>
+                        Print to PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE 1: COVER -->
+    <section id="page1" class="page-section bg-teal-900 text-white relative overflow-hidden print:bg-teal-900">
+        <div class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')] bg-cover bg-center mix-blend-overlay"></div>
+        
+        <div class="max-w-6xl mx-auto px-6 w-full relative z-10 flex flex-col h-full justify-center">
+            <!-- Header Logo on Cover -->
+            <div class="absolute top-10 left-6 flex items-center print:top-10 print:left-10">
+                <img src="/medikno-logo.png" class="h-12 w-auto bg-white rounded p-1 mr-3" alt="MediKno Logo">
+                <span class="font-bold text-2xl tracking-tight">MediKno</span>
+            </div>
+
+            <!-- Changed to lg:grid-cols-2 to prevent overlap on tablets -->
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mt-20 lg:mt-24">
+                <div class="relative z-20 text-center lg:text-left">
+                    <div class="inline-flex items-center space-x-2 bg-teal-800/50 rounded-full px-4 py-1.5 mb-6 border border-teal-700 print:border-white">
+                        <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse print:hidden"></span>
+                        <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-teal-100 print:text-white">Universal Diagnostic AI</span>
+                    </div>
+                    <h1 class="text-5xl sm:text-6xl lg:text-7xl font-extrabold leading-tight mb-6">
+                        Precision <br>
+                        <span class="text-teal-400 print:text-teal-200">Dermatology</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl text-teal-100 mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0 print:text-white">
+                        Transforming diagnostics with a globally inclusive AI platform. <br>
+                        Enterprise-Scale Edge AI. <br>
+                        99.2% Accuracy in under 30 seconds.
+                    </p>
+                </div>
+                
+                <div class="relative flex justify-center lg:justify-end z-10">
+                     <!-- Cover Image - Adjusted max sizes for safe scaling -->
+                     <div class="relative w-full max-w-[280px] sm:max-w-[340px] lg:max-w-md aspect-square bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 p-4 shadow-2xl print:border-none print:bg-transparent">
+                        <img src="https://i.ibb.co/pv82tT03/IMG-0050.png" alt="MediKno Cover Visual" class="object-contain w-full h-full drop-shadow-2xl">
+                    </div>
+                </div>
+            </div>
+
+            <div class="absolute bottom-10 left-6 right-6 border-t border-white/20 pt-6 flex flex-col sm:flex-row justify-between items-center sm:items-end gap-4 print:bottom-10 print:left-10 print:right-10">
+                <div class="text-center sm:text-left">
+                    <p class="text-sm text-teal-300 font-semibold uppercase tracking-widest">Global Clinical Briefing</p>
+                    <p class="text-xs text-teal-400/70">Enterprise Evaluation</p>
+                </div>
+                <div class="flex gap-3">
+                    <span class="text-[10px] bg-teal-800 text-teal-100 px-3 py-1.5 rounded border border-teal-700 font-bold uppercase tracking-widest whitespace-nowrap">GDPR Ready</span>
+                    <span class="text-[10px] bg-teal-800 text-teal-100 px-3 py-1.5 rounded border border-teal-700 font-bold uppercase tracking-widest whitespace-nowrap">HIPAA Aligned</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 2: THE CHALLENGE (Global Context) -->
+    <section id="page2" class="page-section bg-medical-pattern relative">
+        <div class="max-w-5xl mx-auto px-6 w-full">
+            <div class="mb-8 lg:mb-12">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-teal-600 font-bold tracking-wider text-sm uppercase">Health Equity</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2">Closing the Global Diagnostic Gap</h2>
+                        <div class="w-20 h-1.5 bg-teal-500 mt-4 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div class="space-y-6 text-base lg:text-lg text-slate-600 leading-relaxed order-2 lg:order-1">
+                    <p>
+                        <strong class="text-slate-900">Skin conditions manifest differently across ethnicities.</strong> 
+                        Historically, standard global AI models have been trained primarily on Caucasian datasets. This systemic bias introduces severe risks of diagnostic delays and misdiagnosis in skin of color (Fitzpatrick types IV-VI).
+                    </p>
+                    <p>
+                        MediKno bridges this structural gap. Our algorithms are explicitly trained on a massive, highly diverse global dataset, ensuring absolute equity, high sensitivity, and precise specificity for all skin phototypes.
+                    </p>
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-l-4 border-teal-500 mt-6">
+                        <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+                            <i class="ph-duotone ph-globe-hemisphere text-teal-600 text-2xl"></i> The Inclusive Dataset
+                        </h4>
+                        <p class="text-sm">Trained on over <strong>100,000 diverse clinical cases</strong> from leading global healthcare institutions, eliminating blind spots in deeply pigmented tissues.</p>
+                    </div>
+                </div>
+                <div class="relative h-64 sm:h-80 lg:h-96 rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white flex items-center justify-center p-6 order-1 lg:order-2">
+                    <img src="/marketing/images/medikno-device.png" class="object-contain w-full h-full drop-shadow-xl" alt="MediKno Device">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900/90 to-transparent p-4 sm:p-6">
+                        <p class="text-white font-medium text-xs sm:text-sm">Engineered for diagnostic equality across Fitzpatrick Types I-VI.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 3: THE TECHNOLOGY (Edge AI & Security) -->
+    <section id="page3" class="page-section bg-white relative">
+        <div class="max-w-5xl mx-auto px-6 w-full">
+            <div class="mb-8 lg:mb-12">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-indigo-600 font-bold tracking-wider text-sm uppercase">The Technology</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2">Enterprise Edge Architecture</h2>
+                        <div class="w-20 h-1.5 bg-indigo-500 mt-4 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div class="w-full">
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800" class="rounded-2xl shadow-xl w-full border border-slate-100 object-cover h-64 sm:h-80" alt="Enterprise Data Infrastructure">
+                </div>
+                <div class="w-full space-y-6 lg:space-y-8">
+                    <div>
+                        <h3 class="text-xl lg:text-2xl font-bold text-slate-900 mb-3">Enterprise-Scale Processing</h3>
+                        <p class="text-sm lg:text-base text-slate-600">
+                            Leveraging advanced deep neural networks and localized edge-computing infrastructure. This architecture allows for real-time processing of complex clinical data directly at the point of care, mitigating reliance on distant cloud servers.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 gap-4 lg:gap-6">
+                        <div class="flex gap-4">
+                            <div class="bg-indigo-100 p-3 rounded-lg h-fit flex items-center justify-center shrink-0 text-indigo-700">
+                                <i class="ph-duotone ph-shield-check text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">Global Data Sovereignty</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Engineered for strict compliance with universal data privacy frameworks including GDPR and HIPAA. Patient data stays secure and localized.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="bg-indigo-100 p-3 rounded-lg h-fit flex items-center justify-center shrink-0 text-indigo-700">
+                                <i class="ph-duotone ph-lightning text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">Zero-Latency Edge AI</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Analysis happens entirely on the device. No internet latency. Clinical-grade diagnostic insights rendered in under 30 seconds.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 4: THE HARDWARE -->
+    <section id="page4" class="page-section bg-slate-900 text-white relative overflow-hidden print:bg-slate-900">
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] opacity-20"></div>
+
+        <div class="max-w-5xl mx-auto px-6 w-full relative z-10">
+            <div class="mb-8 lg:mb-12 text-center relative">
+                <span class="text-teal-400 font-bold tracking-wider text-sm uppercase">Clinical Hardware</span>
+                <h2 class="text-3xl sm:text-4xl font-bold mt-2">The MediKno Scope</h2>
+                <p class="text-sm sm:text-base text-slate-400 mt-3 max-w-2xl mx-auto">A revolutionary imaging station combining precision calibrated optics with on-device neural processing.</p>
+            </div>
+
+            <div class="bg-slate-800/50 backdrop-blur-sm rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-12 relative">
+                <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                    <div class="order-2 lg:order-1 h-64 sm:h-80 flex items-center justify-center bg-white rounded-2xl p-6">
+                        <img src="https://i.ibb.co/mVJ8HFx0/Whats-App-Image-2026-01-14-at-11-44-37-AM.jpg" alt="MediKno Smart Station" class="object-contain w-full h-full drop-shadow-2xl">
+                    </div>
+                    <div class="order-1 lg:order-2 space-y-6 lg:space-y-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <i class="ph-duotone ph-aperture text-teal-400 text-xl sm:text-2xl shrink-0"></i>
+                                <h3 class="text-lg sm:text-xl font-bold">12MP Medical Optics</h3>
+                            </div>
+                            <p class="text-slate-400 text-xs sm:text-sm">Calibrated polarization and macro-lens capability for capturing high-fidelity dermatoscopic structures on dark tissues.</p>
+                        </div>
+                        <div class="w-full h-px bg-white/10"></div>
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <i class="ph-duotone ph-device-tablet-camera text-teal-400 text-xl sm:text-2xl shrink-0"></i>
+                                <h3 class="text-lg sm:text-xl font-bold">10" HD Touch Interface</h3>
+                            </div>
+                            <p class="text-slate-400 text-xs sm:text-sm">Crystal clear visualization for side-by-side lesion monitoring and immediate patient education.</p>
+                        </div>
+                        <div class="w-full h-px bg-white/10"></div>
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <i class="ph-duotone ph-plugs-connected text-teal-400 text-xl sm:text-2xl shrink-0"></i>
+                                <h3 class="text-lg sm:text-xl font-bold">EHR / EMR Interoperability</h3>
+                            </div>
+                            <p class="text-slate-400 text-xs sm:text-sm">Seamless connectivity and HL7 FHIR natively built-in for instant global clinical system syncing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 5: CLINICAL WORKFLOW -->
+    <section id="page5" class="page-section bg-slate-50 relative">
+        <div class="max-w-6xl mx-auto px-6 w-full">
+            <div class="mb-16 text-center">
+                <span class="text-blue-600 font-bold tracking-wider text-sm uppercase">Pathway Optimisation</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2">The Optimized Clinical Workflow</h2>
+                <div class="w-20 h-1.5 bg-blue-500 mt-4 rounded-full mx-auto"></div>
+            </div>
+
+            <div class="relative">
+                <!-- Connecting Line -->
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10 hidden lg:block transform -translate-y-1/2"></div>
+                
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Step 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100 relative group hover:-translate-y-2 transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl mb-4 border-4 border-white shadow-sm mx-auto lg:mx-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">1</div>
+                        <h3 class="font-bold text-lg text-slate-900 text-center lg:text-left">Check-In</h3>
+                        <p class="text-sm text-slate-600 mt-2 text-center lg:text-left">Patient demographics and symptom forms sync seamlessly with clinic software.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100 relative group hover:-translate-y-2 transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl mb-4 border-4 border-white shadow-sm mx-auto lg:mx-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">2</div>
+                        <h3 class="font-bold text-lg text-slate-900 text-center lg:text-left">Rapid Capture</h3>
+                        <p class="text-sm text-slate-600 mt-2 text-center lg:text-left">High-res dermoscopic imaging is captured natively via the MediKno device.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-blue-50 p-6 rounded-2xl shadow-xl border border-blue-200 relative group hover:-translate-y-2 transition duration-300">
+                        <div class="w-14 h-14 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-xl mb-4 border-4 border-white shadow-sm mx-auto lg:mx-0 group-hover:bg-blue-700 transition-colors">3</div>
+                        <h3 class="font-bold text-lg text-blue-900 text-center lg:text-left">AI Triage</h3>
+                        <p class="text-sm text-blue-800 mt-2 text-center lg:text-left">Edge engine maps lesions, generating structured objective diagnostics instantly.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-lg border border-slate-100 relative group hover:-translate-y-2 transition duration-300">
+                        <div class="w-14 h-14 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center font-bold text-xl mb-4 border-4 border-white shadow-sm mx-auto lg:mx-0 group-hover:bg-teal-600 group-hover:text-white transition-colors">4</div>
+                        <h3 class="font-bold text-lg text-slate-900 text-center lg:text-left">Clinical Review</h3>
+                        <p class="text-sm text-slate-600 mt-2 text-center lg:text-left">Physicians validate findings to finalize care plans or route referrals.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                 <p class="text-lg text-slate-500 font-medium">Accelerate Diagnostic & Triage Efficiency by <span class="text-teal-600 font-bold text-2xl">70%</span></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 6: CDSS -->
+    <section id="page6" class="page-section bg-white relative">
+        <div class="max-w-6xl mx-auto px-6 w-full">
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div class="order-2 lg:order-1">
+                    <!-- Custom HTML/CSS Dermatology CDSS Mockup -->
+                    <div class="rounded-[2rem] shadow-2xl w-full h-[350px] sm:h-[400px] border border-slate-200 bg-slate-900 overflow-hidden flex flex-col relative transform hover:scale-[1.02] transition-transform duration-500">
+                        <!-- Top Bar -->
+                        <div class="h-10 bg-slate-800 flex items-center px-5 border-b border-slate-700 shrink-0">
+                            <div class="flex gap-1.5">
+                                <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                            </div>
+                            <div class="mx-auto text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">MediKno OS • Skin CDSS</div>
+                        </div>
+                        <!-- Dashboard Content -->
+                        <div class="flex-1 p-4 sm:p-5 grid grid-cols-12 gap-4 sm:gap-5 h-full">
+                            <!-- Image Analysis View -->
+                            <div class="col-span-5 relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center shadow-inner">
+                                <!-- Skin-like gradient background -->
+                                <div class="absolute inset-0 bg-gradient-to-br from-amber-800 via-orange-900 to-amber-950 opacity-90"></div>
+                                <!-- AI Targeting Box -->
+                                <div class="relative w-24 h-24 sm:w-32 sm:h-32 border-[1.5px] border-cyan-400 rounded-lg shadow-[0_0_20px_rgba(34,211,238,0.3)]">
+                                    <!-- Scanning line -->
+                                    <div class="absolute top-0 left-0 w-full h-0.5 bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)] animate-scan"></div>
+                                    <div class="absolute -top-3 -right-4 bg-cyan-950/90 border border-cyan-500/50 text-cyan-300 text-[9px] font-mono px-2 py-0.5 rounded backdrop-blur hidden sm:block">LESION_01</div>
+                                    
+                                    <!-- Corner markers -->
+                                    <div class="absolute -top-1 -left-1 w-2 h-2 border-t-2 border-l-2 border-cyan-300"></div>
+                                    <div class="absolute -top-1 -right-1 w-2 h-2 border-t-2 border-r-2 border-cyan-300"></div>
+                                    <div class="absolute -bottom-1 -left-1 w-2 h-2 border-b-2 border-l-2 border-cyan-300"></div>
+                                    <div class="absolute -bottom-1 -right-1 w-2 h-2 border-b-2 border-r-2 border-cyan-300"></div>
+                                </div>
+                            </div>
+                            <!-- Analytics Panel -->
+                            <div class="col-span-7 flex flex-col justify-between py-1">
+                                <div class="bg-slate-800/80 p-3 sm:p-4 rounded-2xl border border-slate-700/50">
+                                    <div class="flex justify-between items-end mb-2">
+                                        <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Differential Match</span>
+                                        <span class="text-xs sm:text-sm font-black text-teal-400">98.2%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-900 rounded-full h-1.5 mb-2 overflow-hidden">
+                                        <div class="bg-teal-500 h-1.5 rounded-full" style="width: 98.2%"></div>
+                                    </div>
+                                    <p class="text-[10px] sm:text-xs text-white font-medium truncate">Benign Melanocytic Nevus</p>
+                                </div>
+
+                                <div class="bg-slate-800/80 p-3 sm:p-4 rounded-2xl border border-slate-700/50">
+                                    <div class="flex justify-between items-end mb-2">
+                                        <span class="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wider">Malignancy Risk</span>
+                                        <span class="text-xs sm:text-sm font-black text-rose-400">1.4%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-900 rounded-full h-1.5 mb-2 overflow-hidden">
+                                        <div class="bg-rose-500 h-1.5 rounded-full" style="width: 1.4%"></div>
+                                    </div>
+                                    <p class="text-[10px] sm:text-xs text-white font-medium truncate">Low Risk Identified</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 sm:gap-3">
+                                    <div class="bg-slate-800/80 p-2 sm:p-3 rounded-2xl border border-slate-700/50 flex flex-col justify-center">
+                                        <span class="text-[8px] sm:text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wider">Morphology</span>
+                                        <span class="text-[10px] sm:text-xs font-bold text-indigo-300 flex items-center gap-1.5 truncate"><i class="ph-fill ph-check-circle"></i> Typical Net</span>
+                                    </div>
+                                    <div class="bg-slate-800/80 p-2 sm:p-3 rounded-2xl border border-slate-700/50 flex flex-col justify-center">
+                                        <span class="text-[8px] sm:text-[9px] font-bold text-slate-500 uppercase mb-1 tracking-wider">Phototype</span>
+                                        <span class="text-[10px] sm:text-xs font-bold text-amber-300 flex items-center gap-1.5 truncate"><i class="ph-fill ph-user"></i> Type V</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Decorative Glow -->
+                        <div class="absolute -top-20 -right-20 w-64 h-64 bg-teal-500/10 rounded-full blur-[60px] pointer-events-none"></div>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <div class="flex justify-between items-start mb-4 lg:mb-6">
+                        <span class="text-indigo-600 font-bold tracking-wider text-sm uppercase">Decision Support</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-4 lg:mb-6">Clinical Decision Support System (CDSS)</h2>
+                    <p class="text-sm sm:text-base lg:text-lg text-slate-600 mb-8 leading-relaxed">
+                        MediKno serves as a transparent digital diagnostic companion. Devoid of "black-box" outputs, it integrates vast medical knowledge to provide structured, objective secondary validation.
+                    </p>
+                    
+                    <div class="space-y-4 lg:space-y-6">
+                        <div class="flex gap-4">
+                            <div class="bg-red-50 w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-red-600 shrink-0">
+                                <i class="ph-duotone ph-warning-circle text-xl sm:text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">Safety & Concordance Guardrails</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Cross-references structural clinical indices to highlight safety patterns and prevent adverse pharmacological oversights.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="bg-blue-50 w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-blue-600 shrink-0">
+                                <i class="ph-duotone ph-file-text text-xl sm:text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">Standardized Automated Audit</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Generates structured clinical summaries and reports instantly, ready for seamless multi-disciplinary handovers.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4">
+                            <div class="bg-indigo-50 w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center text-indigo-600 shrink-0">
+                                <i class="ph-duotone ph-tree-structure text-xl sm:text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm sm:text-base">Comprehensive Differential Mapping</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">Provides a probabilistic ranked distribution of potential alternative matches for atypical presentations.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 7: COMPREHENSIVE CARE -->
+    <section id="page7" class="page-section bg-medical-pattern relative">
+        <div class="max-w-6xl mx-auto px-6 w-full">
+            <div class="text-center mb-16">
+                <span class="text-pink-600 font-bold tracking-wider text-sm uppercase">Scope of Analytics</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 mt-2">Complete Diagnostic Spectrum</h2>
+                <div class="w-20 h-1.5 bg-pink-500 mt-4 rounded-full mx-auto"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-slate-700 hover:-translate-y-2 transition duration-300">
+                    <div class="mb-6 bg-slate-100 w-16 h-16 rounded-full flex items-center justify-center text-slate-700">
+                        <i class="ph-duotone ph-scissors text-[32px]"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-3">Trichology</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Granular structural mapping of scalp health, localized density variances, and alopecia markers calibrated for global hair textures.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-pink-500 hover:-translate-y-2 transition duration-300">
+                    <div class="mb-6 bg-pink-50 w-16 h-16 rounded-full flex items-center justify-center text-pink-600">
+                        <i class="ph-duotone ph-sparkle text-[32px]"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-3">Aesthetics & Safety</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Early detection of steroid-induced skin atrophy, pigmentation variances, and adverse localized reactions to cosmetics.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-teal-500 hover:-translate-y-2 transition duration-300">
+                    <div class="mb-6 bg-teal-50 w-16 h-16 rounded-full flex items-center justify-center text-teal-600">
+                        <i class="ph-duotone ph-pill text-[32px]"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900 mb-3">Pharmacology</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Clinical-grade therapeutic tracking. Automatically checks for cross-contraindications to ensure safe prescriptions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bottom Banner -->
+            <div class="mt-12 bg-white border border-slate-200 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between shadow-sm gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="bg-green-100 w-12 h-12 rounded-full text-green-600 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-check-circle text-2xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-900">Holistic Patient Journey Support</h4>
+                        <p class="text-slate-500 text-sm">Covering neoplastic risk, trichology parameters, and therapeutic tracking.</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 flex-wrap justify-start sm:justify-end">
+                    <span class="px-3 py-1.5 bg-slate-50 rounded-full text-xs font-bold text-slate-600 border border-slate-200 shadow-sm whitespace-nowrap">Melanoma Triage</span>
+                    <span class="px-3 py-1.5 bg-slate-50 rounded-full text-xs font-bold text-slate-600 border border-slate-200 shadow-sm whitespace-nowrap">Eczema Pathway</span>
+                    <span class="px-3 py-1.5 bg-slate-50 rounded-full text-xs font-bold text-slate-600 border border-slate-200 shadow-sm whitespace-nowrap">Psoriasis Index</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PAGE 8: BACK COVER (Summary & Contact) -->
+    <section id="page8" class="page-section bg-teal-900 text-white relative print:bg-teal-900 overflow-hidden">
+        <!-- Prevent massive background icon from overlapping text by putting it behind with low opacity -->
+        <div class="absolute top-1/4 right-0 transform translate-x-1/4 opacity-[0.05] pointer-events-none z-0">
+            <i class="ph-duotone ph-globe-hemisphere text-[400px] lg:text-[600px]"></i>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-6 w-full text-center relative z-10">
+            <h2 class="text-3xl sm:text-4xl font-bold mb-8 lg:mb-12">Elevate Global Diagnostic Standards</h2>
+            
+            <div class="grid sm:grid-cols-2 gap-6 mb-12 lg:mb-16 text-left">
+                <div class="bg-white/10 backdrop-blur p-6 rounded-xl border border-white/10">
+                    <h4 class="text-teal-400 font-bold mb-3 text-base sm:text-lg">For the Clinician</h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                        <li class="flex gap-2 items-start"><i class="ph-bold ph-check text-teal-400 mt-0.5 shrink-0"></i> <span>Enhanced primary triage confidence</span></li>
+                        <li class="flex gap-2 items-start"><i class="ph-bold ph-check text-teal-400 mt-0.5 shrink-0"></i> <span>Accelerated, structured documentation</span></li>
+                        <li class="flex gap-2 items-start"><i class="ph-bold ph-check text-teal-400 mt-0.5 shrink-0"></i> <span>Validated cross-demographic insights</span></li>
+                    </ul>
+                </div>
+                <div class="bg-white/10 backdrop-blur p-6 rounded-xl border border-white/10">
+                    <h4 class="text-teal-400 font-bold mb-3 text-base sm:text-lg">For the Enterprise Network</h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-200">
+                        <li class="flex gap-2 items-start"><i class="ph-bold ph-check text-teal-400 mt-0.5 shrink-0"></i> <span>Optimize patient routing & throughput</span></li>
+                        <li class="flex gap-2 items-start"><i class="ph-bold ph-check text-teal-400 mt-0.5 shrink-0"></i> <span>Seamless multi-site data coordination</span></li>
+                        <li class="flex gap-2 items-start"><i class="ph-bold ph-check text-teal-400 mt-0.5 shrink-0"></i> <span>Modern, equitable patient experiences</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bg-white text-slate-900 p-6 sm:p-8 rounded-2xl shadow-2xl max-w-sm sm:max-w-md mx-auto">
+                <h3 class="text-lg sm:text-xl font-bold mb-2">Initiate Global Partnerships</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mb-6">Contact our integration team to schedule demonstration trials and regulatory briefings.</p>
+                <div class="space-y-4 text-left">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-teal-100 w-10 h-10 rounded-full text-teal-700 flex items-center justify-center shrink-0"><i class="ph-fill ph-envelope text-lg"></i></div>
+                        <span class="font-medium text-sm">info@example.com</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="bg-teal-100 w-10 h-10 rounded-full text-teal-700 flex items-center justify-center shrink-0"><i class="ph-fill ph-globe text-lg"></i></div>
+                        <span class="font-medium text-sm">example.com</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 lg:mt-16 text-slate-400 text-xs sm:text-sm">
+                <img src="/medikno-logo.png" class="h-8 mx-auto mb-4 bg-white rounded p-1" alt="MediKno Logo">
+                <p>&copy; 2026 MediKno Medlabs Pvt Ltd. All rights reserved.</p>
+                
+                <!-- Trust Badges -->
+                <div class="flex flex-wrap justify-center gap-4 sm:gap-6 mt-6 opacity-60">
+                     <div class="flex items-center gap-2">
+                         <i class="ph-bold ph-globe-hemisphere text-sm sm:text-base"></i>
+                         <span class="text-[10px] sm:text-xs font-bold uppercase tracking-widest whitespace-nowrap">Global Health Tech</span>
+                     </div>
+                     <div class="hidden sm:block w-px h-4 bg-white/20"></div>
+                     <div class="flex items-center gap-2">
+                         <i class="ph-bold ph-shield-check text-sm sm:text-base"></i>
+                         <span class="text-[10px] sm:text-xs font-bold uppercase tracking-widest whitespace-nowrap">Clinical Safety</span>
+                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Simple script to update active dot on scroll
+        const sections = document.querySelectorAll('.page-section');
+        const dots = document.querySelectorAll('.pager-dot');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= (sectionTop - 300)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            dots.forEach(dot => {
+                dot.classList.remove('active');
+                if (dot.getAttribute('href').includes(current)) {
+                    dot.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

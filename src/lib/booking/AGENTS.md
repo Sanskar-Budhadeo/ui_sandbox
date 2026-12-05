@@ -1,0 +1,1 @@
+- Quick Book automatically chooses only a unique fitting provider or room; failed availability reads must never be treated as free time.

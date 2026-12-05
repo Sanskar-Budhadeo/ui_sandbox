@@ -1,0 +1,1113 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+@import "./styles/mobile.css";
+@import "./styles/typography.css";
+@import "./styles/auth-improvements.css";
+@import "./styles/landing-theme.css";
+
+@layer base {
+  :root {
+    /* Medikno Consumer — Light + Emerald (aligned with landing) */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 4%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 4%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 4%;
+
+    /* Emerald Primary (emerald-700) */
+    --primary: 160 84% 24%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Neutral Secondary */
+    --secondary: 0 0% 98%;
+    --secondary-foreground: 0 0% 4%;
+
+    /* Neutral Muted */
+    --muted: 0 0% 98%;
+    --muted-foreground: 0 0% 32%;
+
+    /* Emerald Accent (emerald-500) */
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 160 84% 30%;
+    --chart-1: 152 82% 39%;
+    --chart-2: 189 94% 43%;
+    --chart-3: 262 83% 66%;
+    --chart-4: 38 92% 50%;
+    --chart-5: 330 81% 60%;
+    --chart-6: 217 91% 60%;
+
+    /* Dark surface token (nav, CTAs) — matches landing #0a0a0a */
+    --surface-dark: 0 0% 4%;
+    --surface-dark-alt: 0 0% 9%;
+
+    /* Globally exposed landing tokens */
+    --ld-accent: 160 84% 30%;
+    --ld-accent-soft: 160 84% 39%;
+    --ld-accent-tint: 152 81% 96%;
+    --ld-accent-border: 156 72% 80%;
+
+    --radius: 8px;
+
+    /* Medical Scoring Colors */
+    --scoring-excellent: 159 64% 42%;
+    --scoring-good: 84 81% 44%;
+    --scoring-average: 32 95% 44%;
+    --scoring-poor: 0 84% 60%;
+    --scoring-critical: 0 72% 51%;
+    --scoring-neutral: 215 15% 45%;
+
+    /* Medical Category Colors */
+    /* Medicine: rose (replaces previous purple for warmer wellness feel) */
+    --category-medicine: 350 89% 60%;
+    --category-medicine-light: 350 100% 96%;
+    /* Cosmetic: sky */
+    --category-cosmetic: 199 89% 48%;
+    --category-cosmetic-light: 199 100% 96%;
+    /* Skin: emerald */
+    --category-skin: 159 64% 42%;
+    --category-skin-light: 159 64% 95%;
+    /* Hair: amber */
+    --category-hair: 32 95% 44%;
+    --category-hair-light: 32 95% 95%;
+
+    /* Wellness accent (streak / coral) */
+    --wellness-streak: 340 82% 76%;
+    --wellness-streak-fg: 340 75% 18%;
+    --wellness-hero-from: 160 84% 30%;
+    --wellness-hero-via: 168 76% 28%;
+    --wellness-hero-to: 175 70% 22%;
+
+    /* Medical Semantic Colors */
+    --success: 159 64% 42%;
+    --warning: 25 95% 53%;
+    --error: 0 84% 60%;
+    --info: 217 91% 60%;
+
+    /* Sidebar */
+    --sidebar: 0 0% 98%;
+    --sidebar-foreground: 0 0% 4%;
+    --sidebar-accent: 160 84% 30%;
+    --sidebar-accent-foreground: 0 0% 100%;
+
+    /* Sidebar Group Accent Colors */
+    --sidebar-group-clinical: 172 66% 50%;
+    --sidebar-group-patients: 217 91% 60%;
+    --sidebar-group-analytics: 262 83% 58%;
+    --sidebar-group-operations: 32 95% 50%;
+    --sidebar-group-billing: 159 64% 42%;
+    --sidebar-group-inventory: 25 95% 53%;
+    --sidebar-group-marketing: 330 81% 60%;
+    --sidebar-group-staff: 217 91% 60%;
+    --sidebar-group-masters: 262 83% 58%;
+    --sidebar-group-reports: 234 89% 60%;
+    --sidebar-group-enterprise: 45 93% 47%;
+    --sidebar-group-ai: 280 68% 60%;
+    --sidebar-group-settings: 215 15% 45%;
+    --sidebar-group-docs: 215 15% 45%;
+    --sidebar-group-kiosk: 172 66% 50%;
+    --sidebar-group-home: 220 91% 58%;
+    --sidebar-group-quick: 220 91% 58%;
+    --sidebar-group-stations: 172 66% 50%;
+    --sidebar-group-utilities: 32 95% 50%;
+
+    /* Glass Surface Properties */
+    --glass-bg: 0 0% 100% / 0.7;
+    --glass-border: 215 15% 90% / 0.5;
+    --glass-blur: 16px;
+  }
+
+  .dark {
+    --background: 215 25% 4%;
+    --foreground: 0 0% 95%;
+
+    --card: 215 25% 6%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 215 25% 4%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 25% 10%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 215 25% 10%;
+    --muted-foreground: 215 15% 65%;
+
+    --accent: 160 84% 30%;
+    --accent-foreground: 0 0% 100%;
+
+    --border: 215 25% 15%;
+    --input: 215 25% 15%;
+    --ring: 160 84% 39%;
+    --chart-1: 152 82% 39%;
+    --chart-2: 189 94% 43%;
+    --chart-3: 262 83% 66%;
+    --chart-4: 38 92% 50%;
+    --chart-5: 330 81% 60%;
+    --chart-6: 217 91% 60%;
+
+    /* Dark Medical Scoring Colors */
+    --scoring-excellent: 159 64% 42%;
+    --scoring-good: 84 81% 44%;
+    --scoring-average: 32 95% 44%;
+    --scoring-poor: 0 84% 60%;
+    --scoring-critical: 0 72% 51%;
+    --scoring-neutral: 215 15% 65%;
+
+    /* Dark Medical Sidebar */
+    --sidebar: 215 25% 8%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-accent: 220 91% 58%;
+    --sidebar-accent-foreground: 0 0% 100%;
+
+    /* Dark Sidebar Group Accent Colors */
+    --sidebar-group-clinical: 172 66% 50%;
+    --sidebar-group-patients: 217 91% 60%;
+    --sidebar-group-analytics: 262 83% 58%;
+    --sidebar-group-operations: 32 95% 50%;
+    --sidebar-group-billing: 159 64% 42%;
+    --sidebar-group-inventory: 25 95% 53%;
+    --sidebar-group-marketing: 330 81% 60%;
+    --sidebar-group-staff: 217 91% 60%;
+    --sidebar-group-masters: 262 83% 58%;
+    --sidebar-group-reports: 234 89% 60%;
+    --sidebar-group-enterprise: 45 93% 47%;
+    --sidebar-group-ai: 280 68% 60%;
+    --sidebar-group-settings: 215 15% 65%;
+    --sidebar-group-docs: 215 15% 65%;
+    --sidebar-group-kiosk: 172 66% 50%;
+    --sidebar-group-home: 220 91% 58%;
+    --sidebar-group-quick: 220 91% 58%;
+    --sidebar-group-stations: 172 66% 50%;
+    --sidebar-group-utilities: 32 95% 50%;
+
+    /* Glass Surface Properties — Dark */
+    --glass-bg: 215 25% 6% / 0.7;
+    --glass-border: 215 25% 15% / 0.5;
+    --glass-blur: 16px;
+  }
+
+  /* Profile-based theming */
+  .profile-large-text {
+    font-size: 18px;
+  }
+  
+  .profile-large-text h1, 
+  .profile-large-text h2, 
+  .profile-large-text h3 {
+    font-size: 1.15em;
+  }
+  
+  .profile-accessibility button {
+    min-height: 48px;
+    min-width: 48px;
+  }
+
+  /* Button style variations based on profile */
+  [data-button-style="pill"] button:not([data-no-profile-style]) {
+    border-radius: 9999px;
+  }
+  
+  [data-button-style="square"] button:not([data-no-profile-style]) {
+    border-radius: 4px;
+  }
+  
+  [data-button-style="rounded"] button:not([data-no-profile-style]) {
+    border-radius: 8px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-image: radial-gradient(ellipse at 20% 0%, hsl(var(--primary) / 0.02) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 100%, hsl(var(--accent) / 0.02) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  /* Modern scrollbar — bumped contrast so tablet users can actually see it */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--muted) / 0.4);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.45);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.7);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+  * {
+    scrollbar-color: hsl(var(--muted-foreground) / 0.5) hsl(var(--muted) / 0.4);
+  }
+
+  h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
+  }
+}
+
+/* Professional Medical Component System */
+@layer components {
+  /* Medical Card System */
+  .card-medical {
+    @apply bg-card border border-border rounded-xl shadow-sm;
+    @apply transition-all duration-200 hover:shadow-md;
+  }
+  
+  .card-medical-elevated {
+    @apply bg-card border border-border rounded-xl shadow-md;
+    @apply transition-all duration-200 hover:shadow-lg;
+  }
+
+  .glass-card-medical {
+    @apply bg-card/95 border border-border shadow-sm backdrop-blur-sm rounded-xl;
+  }
+
+  /* Modern Sidebar Components */
+  .sidebar-modern {
+    @apply bg-sidebar text-sidebar-foreground border-r border-border/50;
+    background: linear-gradient(180deg, hsl(var(--sidebar)) 0%, hsl(var(--sidebar) / 0.97) 100%);
+  }
+
+  .sidebar-item-modern {
+    @apply flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-medium;
+    @apply transition-all duration-150 ease-out;
+    color: hsl(var(--sidebar-foreground) / 0.6);
+  }
+
+  .sidebar-item-modern:hover {
+    @apply bg-muted/80;
+    color: hsl(var(--sidebar-foreground) / 0.9);
+    transform: translateX(1px);
+  }
+
+  .sidebar-item-active-modern {
+    @apply bg-primary/10 font-semibold;
+    color: hsl(var(--primary)) !important;
+    border-left: 2px solid hsl(var(--primary));
+    padding-left: 8px;
+  }
+
+  /* Color-coded active states per group */
+  .sidebar-item-active-clinical { @apply bg-accent/10; color: hsl(var(--sidebar-group-clinical)) !important; border-left: 2px solid hsl(var(--sidebar-group-clinical)); padding-left: 8px; }
+  .sidebar-item-active-patients { @apply bg-blue-50 dark:bg-blue-950/30; color: hsl(var(--sidebar-group-patients)) !important; border-left: 2px solid hsl(var(--sidebar-group-patients)); padding-left: 8px; }
+  .sidebar-item-active-analytics { @apply bg-purple-50 dark:bg-purple-950/30; color: hsl(var(--sidebar-group-analytics)) !important; border-left: 2px solid hsl(var(--sidebar-group-analytics)); padding-left: 8px; }
+  .sidebar-item-active-operations { @apply bg-amber-50 dark:bg-amber-950/30; color: hsl(var(--sidebar-group-operations)) !important; border-left: 2px solid hsl(var(--sidebar-group-operations)); padding-left: 8px; }
+  .sidebar-item-active-billing { @apply bg-emerald-50 dark:bg-emerald-950/30; color: hsl(var(--sidebar-group-billing)) !important; border-left: 2px solid hsl(var(--sidebar-group-billing)); padding-left: 8px; }
+  .sidebar-item-active-inventory { @apply bg-orange-50 dark:bg-orange-950/30; color: hsl(var(--sidebar-group-inventory)) !important; border-left: 2px solid hsl(var(--sidebar-group-inventory)); padding-left: 8px; }
+  .sidebar-item-active-marketing { @apply bg-pink-50 dark:bg-pink-950/30; color: hsl(var(--sidebar-group-marketing)) !important; border-left: 2px solid hsl(var(--sidebar-group-marketing)); padding-left: 8px; }
+  .sidebar-item-active-staff { @apply bg-blue-50 dark:bg-blue-950/30; color: hsl(var(--sidebar-group-staff)) !important; border-left: 2px solid hsl(var(--sidebar-group-staff)); padding-left: 8px; }
+  .sidebar-item-active-masters { @apply bg-purple-50 dark:bg-purple-950/30; color: hsl(var(--sidebar-group-masters)) !important; border-left: 2px solid hsl(var(--sidebar-group-masters)); padding-left: 8px; }
+  .sidebar-item-active-reports { @apply bg-indigo-50 dark:bg-indigo-950/30; color: hsl(var(--sidebar-group-reports)) !important; border-left: 2px solid hsl(var(--sidebar-group-reports)); padding-left: 8px; }
+  .sidebar-item-active-enterprise { @apply bg-yellow-50 dark:bg-yellow-950/30; color: hsl(var(--sidebar-group-enterprise)) !important; border-left: 2px solid hsl(var(--sidebar-group-enterprise)); padding-left: 8px; }
+  .sidebar-item-active-ai { @apply bg-violet-50 dark:bg-violet-950/30; color: hsl(var(--sidebar-group-ai)) !important; border-left: 2px solid hsl(var(--sidebar-group-ai)); padding-left: 8px; }
+  .sidebar-item-active-settings { color: hsl(var(--sidebar-group-settings)) !important; border-left: 2px solid hsl(var(--sidebar-group-settings)); padding-left: 8px; @apply bg-muted/60; }
+  .sidebar-item-active-docs { color: hsl(var(--sidebar-group-docs)) !important; border-left: 2px solid hsl(var(--sidebar-group-docs)); padding-left: 8px; @apply bg-muted/60; }
+  .sidebar-item-active-kiosk { @apply bg-accent/10; color: hsl(var(--sidebar-group-kiosk)) !important; border-left: 2px solid hsl(var(--sidebar-group-kiosk)); padding-left: 8px; }
+  .sidebar-item-active-home { @apply bg-primary/10; color: hsl(var(--sidebar-group-home)) !important; border-left: 2px solid hsl(var(--sidebar-group-home)); padding-left: 8px; }
+  .sidebar-item-active-quick { @apply bg-primary/10; color: hsl(var(--sidebar-group-quick)) !important; border-left: 2px solid hsl(var(--sidebar-group-quick)); padding-left: 8px; }
+  .sidebar-item-active-stations { @apply bg-accent/10; color: hsl(var(--sidebar-group-stations)) !important; border-left: 2px solid hsl(var(--sidebar-group-stations)); padding-left: 8px; }
+  .sidebar-item-active-utilities { @apply bg-amber-50 dark:bg-amber-950/30; color: hsl(var(--sidebar-group-utilities)) !important; border-left: 2px solid hsl(var(--sidebar-group-utilities)); padding-left: 8px; }
+
+  /* Group dot indicator */
+  .sidebar-group-dot {
+    @apply w-1.5 h-1.5 rounded-full flex-shrink-0;
+  }
+
+  /* Frosted glass header */
+  .header-frosted {
+    @apply bg-background/80 backdrop-blur-xl border-b border-border/40;
+    box-shadow: 0 1px 3px hsl(var(--primary) / 0.04), 0 4px 20px hsl(var(--primary) / 0.02);
+  }
+
+  /* Glass surface utility */
+  .glass-surface {
+    background: hsl(var(--glass-bg));
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid hsl(var(--glass-border));
+  }
+
+  /* Interactive hover lift */
+  .hover-lift {
+    @apply transition-all duration-200;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -8px hsl(var(--foreground) / 0.1);
+  }
+
+  /* Card interactive variant */
+  .card-interactive {
+    @apply bg-card border border-border rounded-xl shadow-sm transition-all duration-200 cursor-pointer;
+  }
+  .card-interactive:hover {
+    @apply shadow-md;
+    transform: translateY(-1px);
+    border-color: hsl(var(--primary) / 0.2);
+    box-shadow: 0 4px 20px -4px hsl(var(--primary) / 0.1);
+  }
+
+  /* Glow utility */
+  .glow-sm {
+    box-shadow: 0 0 15px -3px hsl(var(--primary) / 0.15);
+  }
+
+  /* Legacy aliases — just reference the same styles */
+  .sidebar-medical {
+    @apply bg-sidebar text-sidebar-foreground border-r border-border/50;
+    background: linear-gradient(180deg, hsl(var(--sidebar)) 0%, hsl(var(--sidebar) / 0.97) 100%);
+  }
+  .sidebar-item-medical {
+    @apply flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-xs font-medium;
+    @apply transition-all duration-150 ease-out;
+    color: hsl(var(--sidebar-foreground) / 0.6);
+  }
+  .sidebar-item-active-medical {
+    @apply bg-primary/10 font-semibold;
+    color: hsl(var(--primary)) !important;
+    border-left: 2px solid hsl(var(--primary));
+    padding-left: 8px;
+  }
+  
+  /* Medical Button System */
+  .btn-medical-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-primary text-primary-foreground font-medium;
+    @apply transition-all duration-200 hover:bg-primary/90 hover:shadow-sm;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+    @apply disabled:opacity-50 disabled:pointer-events-none;
+    @apply px-4 py-2 text-sm min-h-[40px];
+  }
+  
+  .btn-medical-secondary {
+    @apply inline-flex items-center justify-center rounded-lg bg-secondary text-secondary-foreground font-medium;
+    @apply transition-all duration-200 hover:bg-secondary/80 hover:shadow-sm;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+    @apply disabled:opacity-50 disabled:pointer-events-none;
+    @apply px-4 py-2 text-sm min-h-[40px];
+  }
+  
+  .btn-medical-outline {
+    @apply inline-flex items-center justify-center rounded-lg border border-border bg-background font-medium;
+    @apply transition-all duration-200 hover:bg-accent hover:text-accent-foreground;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+    @apply disabled:opacity-50 disabled:pointer-events-none;
+    @apply px-4 py-2 text-sm min-h-[40px];
+  }
+  
+  /* Medical Input System */
+  .input-medical {
+    @apply flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2;
+    @apply ring-offset-background file:border-0 file:bg-transparent file:font-medium;
+    @apply placeholder:text-muted-foreground;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+    @apply transition-all duration-200;
+  }
+
+  /* Modern Layout Components */
+  .layout-container-monolithic {
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .layout-grid-monolithic {
+    @apply grid gap-4;
+  }
+
+  .layout-section-monolithic {
+    @apply space-y-4;
+  }
+
+  /* Modern Typography */
+  .typography-display-monolithic {
+    @apply font-bold tracking-tight text-foreground;
+  }
+
+  .typography-heading-monolithic {
+    @apply font-semibold tracking-tight text-foreground;
+  }
+
+  .typography-body-monolithic {
+    @apply font-normal leading-relaxed text-muted-foreground;
+  }
+
+  .typography-label-monolithic {
+    @apply font-medium tracking-wide text-foreground;
+  }
+
+  /* Modern Interactive States */
+  .interactive-hover-monolithic {
+    @apply transition-all duration-200 hover:scale-[1.02] hover:shadow-md;
+  }
+
+  .interactive-press-monolithic {
+    @apply transition-all duration-150 active:scale-95;
+  }
+
+  .interactive-focus-monolithic {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+
+  /* Metric Components */
+  .metric-card-monolithic {
+    @apply bg-card border border-border rounded-xl p-4 transition-all duration-200 hover:shadow-md;
+  }
+
+  .metric-value-monolithic {
+    @apply font-bold text-foreground text-2xl;
+  }
+
+  .metric-label-monolithic {
+    @apply text-sm font-medium text-muted-foreground;
+  }
+  }
+
+  /* Enhanced Card Components for Medikno */
+  .card-minimal {
+    @apply bg-card border border-border rounded-lg p-4 shadow-sm transition-all duration-200;
+  }
+
+  .card-elevated {
+    @apply bg-card border border-border rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300;
+  }
+
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-sm border border-border/50 rounded-xl p-6 shadow-lg;
+  }
+
+  /* Enhanced Button Variants for Medikno */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/95 transition-all duration-200;
+  }
+
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border transition-all duration-200;
+  }
+
+  .btn-outline {
+    @apply border border-border bg-background hover:bg-muted text-foreground transition-all duration-200;
+  }
+
+  /* Enhanced Input Components for Medikno */
+  .input-field {
+    @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200;
+  }
+
+/* Professional Medical Scoring System
+ * Tailwind generates `.text-scoring-*`, `.bg-scoring-*`, `.border-scoring-*`
+ * with full opacity-modifier support (e.g. `bg-scoring-excellent/10`) directly
+ * from the `<alpha-value>` color tokens in tailwind.config.ts.
+ * No manual overrides needed here. */
+@layer utilities {
+
+  /* Category Colors - All Neutral */
+  .text-category-medicine { color: hsl(var(--category-medicine)); }
+  .text-category-cosmetic { color: hsl(var(--category-cosmetic)); }
+  .text-category-skin { color: hsl(var(--category-skin)); }
+  .text-category-hair { color: hsl(var(--category-hair)); }
+
+  /* Background Category Colors - All Neutral */
+  .bg-category-medicine-light { background-color: hsl(var(--category-medicine) / 0.1); }
+  .bg-category-cosmetic-light { background-color: hsl(var(--category-cosmetic) / 0.1); }
+  .bg-category-skin-light { background-color: hsl(var(--category-skin) / 0.1); }
+  .bg-category-hair-light { background-color: hsl(var(--category-hair) / 0.1); }
+
+  /* Category Background Colors - All Neutral */
+  .bg-category-medicine { background-color: hsl(var(--category-medicine)); }
+  .bg-category-cosmetic { background-color: hsl(var(--category-cosmetic)); }
+  .bg-category-skin { background-color: hsl(var(--category-skin)); }
+  .bg-category-hair { background-color: hsl(var(--category-hair)); }
+}
+
+/* Modern Animation System */
+@layer utilities {
+  .transition-monolithic { @apply transition-all duration-300 ease-in-out; }
+  .transition-fast-monolithic { @apply transition-all duration-150 ease-out; }
+  .transition-slow-monolithic { @apply transition-all duration-500 ease-in-out; }
+
+  .hover-lift-monolithic { @apply transition-transform duration-200 hover:-translate-y-1; }
+  .hover-scale-monolithic { @apply transition-transform duration-200 hover:scale-105; }
+  .hover-glow-monolithic { @apply transition-shadow duration-200 hover:shadow-lg; }
+
+  .focus-ring-monolithic { @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2; }
+
+  /* Hide scrollbar utility */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Visible, modern, sleek scrollbar for navbar and action bars */
+  .navbar-scrollbar {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.45) hsl(var(--muted) / 0.25);
+  }
+  .navbar-scrollbar::-webkit-scrollbar {
+    height: 6px;
+  }
+  .navbar-scrollbar::-webkit-scrollbar-track {
+    background: hsl(var(--muted) / 0.25);
+    border-radius: 9999px;
+    margin: 0 4px;
+  }
+  .navbar-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.4);
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+  }
+  .navbar-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.7);
+  }
+  .navbar-scrollbar::-webkit-scrollbar-thumb:active {
+    background: hsl(var(--primary) / 0.85);
+  }
+
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+
+  .grid-auto-fit-monolithic { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid-auto-fill-monolithic { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+  /* Animated gradient background */
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient 8s ease infinite;
+  }
+
+  /* Shimmer animation for loading states */
+  .animate-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted) / 0.5) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes gradient {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* DermaSheet Case Sheet Print View — hidden on screen */
+.derm-print-root { display: none; }
+
+/* Print Optimization for PDF Reports */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  /* When the case sheet is explicitly being printed, hide all other body
+     children so only the case sheet prints (no sidebar, toolbar, dialogs). */
+  body.printing-case-sheet > *:not(.derm-print-root) { display: none !important; }
+  body.printing-case-sheet .derm-print-root { display: block !important; color: #000; background: #fff; font-family: Inter, system-ui, sans-serif; font-size: 11pt; line-height: 1.45; }
+  .derm-print-root .cs-header { text-align: center; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 12px; }
+  .derm-print-root .cs-clinic { font-size: 14pt; font-weight: 700; }
+  .derm-print-root .cs-title { font-size: 18pt; font-weight: 800; letter-spacing: 2px; margin-top: 4px; }
+  .derm-print-root .cs-meta { font-size: 9.5pt; color: #333; margin-top: 4px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .derm-print-root .cs-patient { border: 1px solid #ccc; padding: 8px 10px; border-radius: 4px; margin-bottom: 10px; }
+  .derm-print-root .cs-patient-row { display: flex; gap: 18px; flex-wrap: wrap; }
+  .derm-print-root .cs-vitals { margin-bottom: 12px; }
+  .derm-print-root .cs-vitals-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px 16px; padding: 6px 10px; border: 1px solid #e5e5e5; border-radius: 4px; background: #fafafa; }
+  .derm-print-root .cs-section { margin-bottom: 14px; page-break-inside: avoid; break-inside: avoid; }
+  .derm-print-root .cs-h2 { font-size: 12pt; font-weight: 700; border-bottom: 1px solid #111; padding-bottom: 3px; margin: 8px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .derm-print-root .cs-h3 { font-size: 10.5pt; font-weight: 600; margin: 8px 0 3px; color: #222; }
+  .derm-print-root .cs-section-body { padding-left: 2px; }
+  .derm-print-root .cs-p { margin: 2px 0 6px; white-space: pre-wrap; }
+  .derm-print-root .cs-kv { display: inline-flex; gap: 6px; margin-right: 14px; align-items: baseline; }
+  .derm-print-root .cs-k { font-weight: 600; color: #444; font-size: 9.5pt; }
+  .derm-print-root .cs-v { color: #000; }
+  .derm-print-root .cs-kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3px 18px; }
+  .derm-print-root .cs-table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 10pt; }
+  .derm-print-root .cs-table th, .derm-print-root .cs-table td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+  .derm-print-root .cs-table th { background: #f3f3f3; font-weight: 600; }
+  .derm-print-root .cs-ul { margin: 4px 0 6px 18px; padding: 0; }
+  .derm-print-root .cs-ul li { margin: 2px 0; }
+  .derm-print-root .cs-dx-primary { display: inline-flex; align-items: center; gap: 8px; padding: 4px 8px; border: 1px solid #111; border-radius: 4px; font-weight: 600; margin-bottom: 6px; }
+  .derm-print-root .cs-tag { font-size: 8pt; background: #111; color: #fff; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.5px; }
+  .derm-print-root .cs-allergy { color: #b00020; font-weight: 600; }
+  .derm-print-root .cs-footer { margin-top: 18px; border-top: 1px solid #ccc; padding-top: 10px; }
+  .derm-print-root .cs-sign-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .derm-print-root .cs-sign-block { min-width: 220px; }
+  .derm-print-root .cs-sign-line { border-top: 1px solid #111; margin-top: 32px; }
+  .derm-print-root .cs-sign-label { font-size: 9pt; color: #444; margin-top: 2px; }
+  .derm-print-root .cs-sign-name { font-size: 10pt; font-weight: 600; }
+  .derm-print-root .cs-generated { font-size: 8.5pt; color: #666; }
+  .derm-print-root .cs-qna { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+  .derm-print-root .cs-qna-item { padding: 4px 8px; border-left: 2px solid #ccc; }
+  .derm-print-root .cs-q { font-weight: 600; font-size: 10pt; color: #111; }
+  .derm-print-root .cs-a { font-size: 10pt; color: #222; margin-top: 1px; }
+  .derm-print-root .cs-rx-head { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 4px; padding: 4px 8px; background: #fafafa; border: 1px solid #e5e5e5; border-radius: 4px; }
+
+
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    font-size: 12pt;
+    line-height: 1.4;
+    color: #000 !important;
+    background: white !important;
+  }
+
+  .print\\:p-4 {
+    padding: 1rem !important;
+  }
+
+  .print\\:mb-6 {
+    margin-bottom: 1.5rem !important;
+  }
+
+  .print\\:space-y-6 > * + * {
+    margin-top: 1.5rem !important;
+  }
+
+  .print\\:pt-0 {
+    padding-top: 0 !important;
+  }
+
+  .print\\:pb-0 {
+    padding-bottom: 0 !important;
+  }
+
+  .print\\:mt-6 {
+    margin-top: 1.5rem !important;
+  }
+
+  .print\\:min-h-0 {
+    min-height: 0 !important;
+  }
+
+  .print\\:bg-white {
+    background-color: white !important;
+  }
+
+  .print\\:hidden {
+    display: none !important;
+  }
+
+  /* Remove shadows and effects for clean print */
+  .shadow-lg,
+  .shadow-md,
+  .shadow-sm,
+  .shadow {
+    box-shadow: none !important;
+  }
+
+  /* Ensure full width usage */
+  .max-w-none {
+    max-width: none !important;
+  }
+
+  /* Fix grid layouts for print */
+  .print-block {
+    display: block !important;
+  }
+
+  .grid {
+    page-break-inside: avoid;
+  }
+
+  /* Prevent awkward page breaks */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .break-inside-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Typography optimization for print */
+  .text-2xl {
+    font-size: 20pt !important;
+  }
+
+  .text-xl {
+    font-size: 16pt !important;
+  }
+
+  .text-lg {
+    font-size: 14pt !important;
+  }
+
+  .text-base {
+    font-size: 12pt !important;
+  }
+
+  .text-sm {
+    font-size: 10pt !important;
+  }
+
+  .text-xs {
+    font-size: 9pt !important;
+  }
+
+  /* Margin and padding optimization */
+  .space-y-8 > * + * {
+    margin-top: 1.5rem !important;
+  }
+
+  .space-y-12 > * + * {
+    margin-top: 2rem !important;
+  }
+
+  /* Remove hover effects */
+  *:hover {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Premium Design Utilities */
+.premium-card {
+  @apply relative overflow-hidden rounded-2xl border border-border/50 bg-card/95 backdrop-blur-md;
+  box-shadow: 0 0 0 1px hsl(var(--border) / 0.1), 0 8px 40px -12px hsl(var(--primary) / 0.08);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.premium-card:hover {
+  border-color: hsl(var(--primary) / 0.2);
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.15), 0 12px 48px -12px hsl(var(--primary) / 0.15);
+}
+
+.gradient-mesh-bg {
+  background:
+    radial-gradient(ellipse at 20% 50%, hsl(var(--primary) / 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, hsl(var(--category-medicine) / 0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, hsl(var(--scoring-excellent) / 0.05) 0%, transparent 50%),
+    hsl(var(--background));
+}
+
+.premium-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--primary) / 0.3) 30%,
+    hsl(var(--primary) / 0.5) 50%,
+    hsl(var(--primary) / 0.3) 70%,
+    transparent 100%
+  );
+}
+
+@keyframes gauge-fill {
+  from { stroke-dashoffset: var(--gauge-circumference); }
+  to { stroke-dashoffset: var(--gauge-offset); }
+}
+
+.premium-gauge-ring {
+  animation: gauge-fill 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 6px var(--gauge-glow));
+}
+
+@keyframes shimmer-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.premium-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.premium-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.15) 50%, transparent 100%);
+  animation: shimmer-sweep 2s ease-in-out infinite;
+}
+
+/* Accessibility & Performance */
+@media (prefers-reduced-motion: reduce) {
+  .transition-monolithic,
+  .transition-fast-monolithic,
+  .transition-slow-monolithic,
+  .hover-lift-monolithic,
+  .hover-scale-monolithic,
+  .hover-glow-monolithic {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --border: 220 13% 20%;
+    --muted-foreground: 220 13% 30%;
+  }
+}
+
+/* Mobile FAB Page Actions — normalize header action layouts for vertical stacking */
+.fab-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+/* Top-level HeaderActionsContainer / wrappers */
+.fab-actions > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.fab-actions > div {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.5rem !important;
+}
+/* Nested groups (e.g., right-aligned cluster in CalendarHeaderActions) */
+.fab-actions div {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  flex-wrap: wrap;
+}
+.fab-actions .ml-auto { margin-left: 0 !important; }
+/* Inputs / search fill width */
+.fab-actions input,
+.fab-actions [role="combobox"],
+.fab-actions [data-radix-popper-anchor] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+/* Reveal labels that are hidden at small breakpoints */
+.fab-actions .hidden.sm\:inline { display: inline !important; }
+.fab-actions .hidden.md\:flex { display: flex !important; }
+.fab-actions .hidden.md\:inline { display: inline !important; }
+/* Hide vertical dividers that don't make sense in vertical layout */
+.fab-actions .h-5.w-px { display: none !important; }
+/* Buttons: comfortable tap targets, full width when alone */
+.fab-actions button,
+.fab-actions a[role="button"] {
+  min-height: 40px;
+}
+/* For pill toggle groups (Providers/Rooms, date nav), keep them as inline pills */
+.fab-actions .rounded-full.flex,
+.fab-actions .rounded-full.inline-flex {
+  flex-wrap: nowrap;
+}
+
+/* ============================================================
+   Tablet layer — compositor guard + shared layout primitives.
+   Applies only in the tablet viewport range (768–1279px), covering
+   iPad portrait and landscape without touching phone or desktop.
+   ============================================================ */
+@media (min-width: 768px) and (max-width: 1279px) {
+  /* --- Compositor guard: prevents Chromium's tablet renderer from
+     shredding SVG/canvas/blur layers into horizontal stripes at
+     fractional DPR. Opt-in via .tablet-safe-surface. --- */
+  .tablet-safe-surface,
+  .tablet-safe-surface * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  /* NOTE: no `contain: paint` / `transform` here — either creates a new
+     containing block and breaks sticky headers and fixed dialogs inside.
+     The compositor guard is applied to the SVG/canvas leaves below. */
+  .tablet-safe-surface .animate-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .tablet-safe-surface .recharts-wrapper,
+  .tablet-safe-surface .recharts-surface,
+  .tablet-safe-surface svg,
+  .tablet-safe-surface canvas {
+    transform: translateZ(0);
+  }
+
+  /* --- Layout primitives (opt-in) --- */
+
+  /* Full-width container without the desktop max-width choke */
+  .tab-container {
+    max-width: 100% !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* Collapse KPI/stat 4-up rows down to 2 columns on tablets */
+  .tab-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Horizontal scroll container for wide tables */
+  .tab-scroll-x {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-scroll-x > table,
+  .tab-scroll-x > * {
+    min-width: 720px;
+  }
+
+  /* Dialog / drawer sizing cap so booking, vitals, comparison,
+     scribe overlays never exceed the viewport. Applied by adding
+     the class to the content wrapper. */
+  .tab-dialog {
+    width: min(92vw, 720px) !important;
+    max-width: min(92vw, 720px) !important;
+    max-height: 85dvh !important;
+    overflow-y: auto !important;
+  }
+
+  /* Report media cap — opt-in via `.tab-report-media` on the wrapper.
+     Avoid blanket `.tab-report img` so lightbox zoom, logos, signatures,
+     and aspect-ratio tiles keep their intended sizing on tablets. */
+  .tab-report .tab-report-media > img,
+  .tab-report .tab-report-media > video {
+    max-height: 420px !important;
+    object-fit: contain !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+  .tab-report .tab-report-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* --- Global auto-adaptations (safe, presentation-only) ---
+     These target common shadcn/Radix + Tailwind patterns so pages
+     that haven't been individually tuned still behave on tablets. */
+
+  /* Radix dialog & sheet content: cap oversized max-widths */
+  [data-radix-dialog-content][class*="max-w-"],
+  [role="dialog"][class*="max-w-"] {
+    max-width: min(92vw, 760px) !important;
+  }
+  [role="dialog"] {
+    max-height: 90dvh;
+  }
+
+  /* Sheet side="right"/"left" often uses w-3/4 sm:max-w-lg —
+     make sure it never eats the whole tablet screen */
+  [data-radix-sheet-content][data-side="right"],
+  [data-radix-sheet-content][data-side="left"] {
+    width: min(88vw, 560px) !important;
+    max-width: min(88vw, 560px) !important;
+  }
+
+  /* Compact card padding for dense dashboards on tablets */
+  .tab-dense .p-6 { padding: 1rem !important; }
+  .tab-dense .text-2xl { font-size: 1.25rem !important; line-height: 1.75rem !important; }
+  .tab-dense .text-3xl { font-size: 1.5rem !important; line-height: 2rem !important; }
+}
+
+
+/* Issue 83: placeholders read as hints, not entered values */
+@layer base {
+  input::placeholder,
+  textarea::placeholder {
+    color: hsl(var(--muted-foreground) / 0.55);
+    opacity: 1;
+  }
+}
+
+/* Brand splash progress sweep (shared with the boot splash in index.html) */
+@keyframes mk-splash-track {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+
+@keyframes mk-splash-orb {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.5; }
+  50% { transform: scale(1.25) translate3d(0, -12px, 0); opacity: 0.9; }
+}
+
+@keyframes mk-splash-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.28); }
+  50% { transform: scale(1.05); box-shadow: 0 0 42px 6px rgba(16, 185, 129, 0.22); }
+}
+
+@keyframes mk-splash-ring {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  70%, 100% { transform: scale(1.45); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-brand-splash="true"] * { animation: none !important; }
+}
+
+
+/* Lock bottom navigation while a blocking AI analysis overlay is open */
+body[data-analysis-lock="1"] nav { pointer-events: none; }
+
+/* UX-20: readable body text in the consumer mobile app */
+.consumer-mobile-main p,
+.consumer-mobile-main li {
+  font-size: max(0.875rem, 1em);
+  line-height: 1.6;
+}
+
+/* KAN-34: the invisible reCAPTCHA badge floats over OTP Verify buttons and
+   adds a stray scrollbar. Hide it (Google allows this when the reCAPTCHA
+   notice is shown as text) and keep its challenge frame from widening the page. */
+.grecaptcha-badge { visibility: hidden !important; }
+body > div[style*="z-index: 2000000000"] { max-width: 100vw; overflow: hidden; }
+
+/* KAN-74: lock background scroll containers while a pop-up is open */
+html[data-modal-open] :is(.overflow-y-auto, .overflow-auto, .overflow-y-scroll, main):not([role="dialog"], [role="alertdialog"], [role="dialog"] *, [role="alertdialog"] *, [data-radix-popper-content-wrapper] *) {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}

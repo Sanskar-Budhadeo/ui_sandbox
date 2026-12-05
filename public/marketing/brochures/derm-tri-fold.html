@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="../page-overrides.js"></script>
+  <meta charset="UTF-8" />
+  <title>Medikno for Dermatologists — Tri-Fold</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="./styles/derm-brochure.css" />
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toolbar">
+    <div class="brand">
+      <img data-marketing-asset="medikno-logo.png" alt="" /><span>Medi<i>kno</i></span>
+    </div>
+    <div class="title">Dermatologist Tri-Fold · A4 landscape × 2 sides</div>
+    <div class="spacer"></div>
+    <a class="btn ghost" href="../index.html">← Marketing Kit</a>
+    <button data-print-btn>Download as PDF</button>
+  </div>
+
+  <!-- OUTSIDE: Back · Cover-flap · Cover -->
+  <section class="sheet trifold">
+    <!-- Back panel (Contact) -->
+    <div class="panel cover-dark">
+      <div class="brand-row">
+        <img data-marketing-asset="medikno-logo.png" alt="" />
+        <div class="wm">Medi<i>kno</i></div>
+      </div>
+
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+        <div class="eyebrow">Get in touch</div>
+        <h2 class="section" style="font-size:34px;color:#fff;line-height:1.05">
+          Let's set up your clinic
+          <em style="font-family:'Instrument Serif',serif;font-weight:400;color:#7dd3fc">in a week.</em>
+        </h2>
+        <p class="lede" style="max-width:320px">
+          Branches configured, patients imported, doctors trained — most clinics go live in 5 working days.
+        </p>
+
+        <div class="cta"
+          style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)">
+          <h4 style="color:#7dd3fc">Book a demo</h4>
+          <div class="links">
+            <span><i>›</i>example.com/demo</span>
+            <span><i>›</i>sales@example.com</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="tags" style="margin-bottom:10px">
+          <span class="tag g">ISO 27001</span>
+          <span class="tag b">ABDM ready</span>
+          <span class="tag">DPDP</span>
+          <span class="tag">Made in India</span>
+        </div>
+        <div class="small" style="color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.1);padding-top:8px">
+          © Medikno 2026 · Built in India
+        </div>
+        <div data-marketing-conditional="marketed-by-name.txt"
+          style="display:none; font-size:10px; color:rgba(255,255,255,.5); border-top:1px dashed rgba(255,255,255,.1); padding-top:4px; margin-top:4px;">
+          Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span
+            data-marketing-text="marketed-by-address.txt"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inside flap teaser -->
+    <div class="panel" style="background:var(--soft)">
+      <div class="eyebrow derm">Inside</div>
+      <h2 class="section">One platform.<br />Three superpowers.</h2>
+
+      <div class="feature-list" style="margin-top:8px">
+        <div class="f">
+          <div class="dot">›</div>
+          <div class="t"><b>Capture</b>Clinical-grade dermoscopy, filed automatically.</div>
+        </div>
+        <div class="f">
+          <div class="dot b">›</div>
+          <div class="t"><b>Decide</b>DermaSheet EMR with AI-assisted scoring & protocols.</div>
+        </div>
+        <div class="f">
+          <div class="dot">›</div>
+          <div class="t"><b>Engage</b>Branded patient app with loyalty, e-Rx & teledermatology.</div>
+        </div>
+      </div>
+
+      <img class="hero-img wide" data-marketing-asset="doctor-dashboard.jpg" alt="" style="margin-top:6px" />
+
+      <div class="callout b">
+        <div class="q">"It's the first time my EMR, my scope and my patient app actually talk to each other."</div>
+        <div class="a">— Dr. K. Rao, Senior Dermatologist</div>
+      </div>
+    </div>
+
+    <!-- Cover -->
+    <div class="panel cover-blue" style="border-right:none;justify-content:flex-start;gap:14px">
+      <div class="brand-row">
+        <img data-marketing-asset="medikno-logo.png" alt="" />
+        <div class="wm">Medi<i>kno</i></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="eyebrow">For Dermatologists · 2026</div>
+        <h1 class="display" style="font-size:40px;line-height:1.05">
+          The dermatology<br />operating system,<br /><em>under your fingers.</em>
+        </h1>
+        <p class="lede" style="max-width:300px">
+          Dermatoscope. EMR. AI. Patient app. One platform, designed for the way you actually practise.
+        </p>
+      </div>
+
+      <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center">
+        <img data-marketing-asset="medikno-device-angle.png" alt="Medikno dermatoscope"
+          style="max-width:92%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))" />
+      </div>
+
+      <div class="small"
+        style="color:#bae6fd;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.15);padding-top:10px">
+        <span>example.com</span>
+        <span style="letter-spacing:.2em;text-transform:uppercase;font-weight:700">Open →</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIDE: Three open panels — dense feature spreads -->
+  <section class="sheet trifold">
+    <style>
+      .tf-chip {
+        display: inline-block;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        padding: 3px 7px;
+        border-radius: 99px;
+        background: #f1f5f9;
+        color: #0f172a;
+        margin: 2px 3px 0 0
+      }
+
+      .tf-chip.g {
+        background: #ecfdf5;
+        color: #047857
+      }
+
+      .tf-chip.b {
+        background: #eff6ff;
+        color: #1d4ed8
+      }
+
+      .tf-chip.p {
+        background: #f5f3ff;
+        color: #6d28d9
+      }
+
+      .tf-feat {
+        display: grid;
+        gap: 6px;
+        margin-top: 6px
+      }
+
+      .tf-feat .r {
+        display: grid;
+        grid-template-columns: 14px 1fr;
+        gap: 6px;
+        font-size: 10.5px;
+        line-height: 1.45;
+        color: #27272a
+      }
+
+      .tf-feat .r::before {
+        content: "✓";
+        color: var(--accent);
+        font-weight: 800;
+        font-size: 11px;
+        line-height: 1.3
+      }
+
+      .tf-feat .r b {
+        color: #0a0a0a;
+        font-weight: 800
+      }
+
+      .tf-mini {
+        font-size: 11px;
+        line-height: 1.5;
+        color: #3f3f46
+      }
+
+      .tf-block {
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 8px
+      }
+
+      .tf-block .h {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--derm-2);
+        margin-bottom: 4px
+      }
+
+      .tf-thumb {
+        width: 100%;
+        aspect-ratio: 16/7;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #f4f4f5
+      }
+    </style>
+
+    <!-- Panel 01 · CAPTURE -->
+    <div class="panel">
+      <div class="eyebrow derm">01 · Capture</div>
+      <h3 class="kicker">Dermatoscope &amp; clinical imaging.</h3>
+      <img class="tf-thumb" data-marketing-asset="medikno-device-front.png" alt="" />
+      <p class="tf-mini" style="margin-top:6px">
+        Polarized + non-polarized 20× optical capture, USB-C tethered, landing directly inside the patient's
+        DermaSheet — site, side, date and lesion ID auto-tagged.
+      </p>
+
+      <div class="tf-feat">
+        <div class="r">
+          <div><b>20× optical, P/NP LED</b> — clinical-grade optics, one-tap switch.</div>
+        </div>
+        <div class="r">
+          <div><b>Smart Photography</b> — guided viewfinder for face, scalp, nails, trunk.</div>
+        </div>
+        <div class="r">
+          <div><b>Annotation canvas</b> — measure, mark, draw, pin findings.</div>
+        </div>
+        <div class="r">
+          <div><b>Lesion timeline</b> — visit-over-visit diff of the same lesion.</div>
+        </div>
+
+        <div class="r">
+          <div><b>Trichoscopy</b> — scalp grid &amp; hair-density mapping.</div>
+        </div>
+
+      </div>
+
+      <div class="tf-block">
+        <div class="h">Validated scoring built-in</div>
+        <div>
+          <span class="tf-chip g">PASI</span><span class="tf-chip g">EASI</span><span
+            class="tf-chip g">SCORAD</span><span class="tf-chip g">MASI</span><span class="tf-chip g">SALT</span><span
+            class="tf-chip g">DLQI</span><span class="tf-chip g">GAGS</span><span class="tf-chip g">VASI</span><span
+            class="tf-chip g">UAS-7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 02 · DECIDE (EMR + AI) -->
+    <div class="panel">
+      <div class="eyebrow derm">02 · Decide</div>
+      <h3 class="kicker">DermaSheet EMR &amp; AI co-pilot.</h3>
+      <img class="tf-thumb" data-marketing-asset="feature-emr-dermasheet.jpg" alt="DermaSheet EMR"
+        style="margin-top:4px" />
+      <p class="tf-mini" style="margin-top:4px">
+        A 7-tab dermatology-native EMR — history, exam, scoring, photos, Dx, Rx and journey — with AI suggestions on
+        every screen.
+      </p>
+
+      <div class="tf-feat" style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; margin-top:6px">
+        <div class="r">
+          <div>
+            <b>Templates</b> — skin, hair, aesthetics.
+          </div>
+        </div>
+        <div class="r">
+          <div><b>Voice scribe</b> — wake-word SOAP.</div>
+        </div>
+        <div class="r">
+          <div><b>Medikno LLM</b> — visual skin analysis.</div>
+        </div>
+        <div class="r">
+          <div><b>Protocols</b> — diagnosis-mapped Rx.</div>
+        </div>
+        <div class="r">
+          <div><b>Quick Rx</b> — dose calculators.</div>
+        </div>
+        <div class="r">
+          <div><b>Consent</b> — digital signatures.</div>
+        </div>
+        <div class="r">
+          <div><b>Lab lifecycle</b> — PDF orders &amp; reports.</div>
+        </div>
+        <div class="r">
+          <div><b>Semantic search</b> — case vector matching.</div>
+        </div>
+        <div class="r">
+          <div><b>WhatsApp</b> — condition guides.</div>
+        </div>
+      </div>
+
+      <div class="tf-block" style="margin-top:6px">
+        <div class="h">CDSS &amp; safety</div>
+        <div class="tf-mini" style="font-size:10px">
+          Lesion triage · Fitzpatrick mapping · drug-interaction warnings · contraindication checks for
+          lasers/injectables.
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 03 · ENGAGE + GROW -->
+    <div class="panel" style="border-right:none">
+      <div class="eyebrow derm">03 · Engage &amp; Grow</div>
+      <h3 class="kicker">Patient app, marketing &amp; ops.</h3>
+      <img class="tf-thumb" data-marketing-asset="feature-patient-app.jpg" alt="Patient App" style="margin-top:4px" />
+      <p class="tf-mini" style="margin-top:4px">
+        A branded patient app + a built-in marketing engine + clinic operations — all in one tenant.
+      </p>
+
+      <div class="tf-block" style="margin-top:6px; padding:6px 8px">
+        <div class="h">Branded patient app</div>
+        <div class="tf-feat" style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; margin-top:4px">
+          <div class="r">
+            <div><b>Appts</b> — telederm booking.</div>
+          </div>
+          <div class="r">
+            <div><b>Reports</b> — e-Rx &amp; before/after.</div>
+          </div>
+          <div class="r">
+            <div><b>Wallet</b> — loyalty &amp; referrals.</div>
+          </div>
+          <div class="r">
+            <div><b>Assistant</b> — GPT-4o-mini queries.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tf-block" style="margin-top:6px; padding:6px 8px">
+        <div class="h">Marketing &amp; CRM</div>
+        <div class="tf-feat" style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; margin-top:4px">
+          <div class="r">
+            <div>
+              <b>Social Gen</b> — AI reels &amp; captions.
+            </div>
+          </div>
+          <div class="r">
+            <div><b>Collages</b> — auto before/after.</div>
+          </div>
+          <div class="r">
+            <div><b>UTM CRM</b> — WhatsApp &amp; Meta.</div>
+          </div>
+          <div class="r">
+            <div><b>Reviews</b> — NPS review prompt.</div>
+          </div>
+          <div class="r">
+            <div><b>Quotes</b> — WhatsApp PDF quotes.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tf-block" style="margin-top:6px; padding:6px 8px">
+        <div class="h">Run the clinic</div>
+        <div class="tf-mini" style="font-size:10px; line-height:1.3">
+          GST billing · packages · inventory with batch + cold-chain · HR roster · branch MIS · ABDM ready.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/marketing/asset-overrides.js"></script>
+  <script src="/marketing/print-helper.js"></script>
+</body>
+
+</html>

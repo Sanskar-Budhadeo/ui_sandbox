@@ -1,0 +1,82 @@
+/* ============================================================
+ * Landing Page Theme — Monolithic Emerald + Neutral Palette
+ * ------------------------------------------------------------
+ * Single source of truth for all landing page colors.
+ * Apply by wrapping the landing root with `.landing-theme`.
+ * Use the utility classes below instead of hardcoded hex/Tailwind
+ * color shades so the entire landing stays visually consistent.
+ * ============================================================ */
+
+.landing-theme {
+  /* Surfaces */
+  --ld-bg:           #ffffff;
+  --ld-bg-alt:       #fafafa;
+  --ld-bg-dark:      #0a0a0a;
+  --ld-bg-dark-alt:  #171717;
+
+  /* Text */
+  --ld-fg:           #0a0a0a;   /* headings on light bg */
+  --ld-fg-muted:     #525252;   /* body on light bg */
+  --ld-fg-subtle:    #737373;
+  --ld-fg-on-dark:   #ffffff;
+  --ld-fg-on-dark-muted: rgba(255, 255, 255, 0.72);
+
+  /* Borders */
+  --ld-border:       #e5e5e5;
+  --ld-border-dark:  rgba(255, 255, 255, 0.10);
+
+  /* Accent — single emerald, used for everything */
+  --ld-accent:         #059669; /* emerald-600 */
+  --ld-accent-hover:   #047857; /* emerald-700 */
+  --ld-accent-soft:    #10b981; /* emerald-500, brighter on dark */
+  --ld-accent-tint:    #ecfdf5; /* emerald-50 */
+  --ld-accent-tint-2:  #d1fae5; /* emerald-100 */
+  --ld-accent-border:  #a7f3d0; /* emerald-200 */
+  --ld-accent-text:    #047857; /* emerald-700 — readable on tint */
+}
+
+/* ----- Color utilities ----- */
+.landing-accent           { color: var(--ld-accent); }
+.landing-accent-soft      { color: var(--ld-accent-soft); }
+.landing-accent-text      { color: var(--ld-accent-text); }
+.landing-accent-bg        { background-color: var(--ld-accent); color: #ffffff; }
+.landing-accent-bg:hover  { background-color: var(--ld-accent-hover); }
+.landing-accent-tint-bg   { background-color: var(--ld-accent-tint); color: var(--ld-accent-text); }
+.landing-accent-border    { border-color: var(--ld-accent-border); }
+
+/* ----- Surface utilities ----- */
+.landing-surface          { background-color: var(--ld-bg); color: var(--ld-fg); }
+.landing-surface-alt      { background-color: var(--ld-bg-alt); color: var(--ld-fg); }
+.landing-surface-dark     { background-color: var(--ld-bg-dark); color: var(--ld-fg-on-dark); }
+
+/* ----- Card pattern ----- */
+.landing-card {
+  background-color: var(--ld-bg);
+  border: 1px solid var(--ld-border);
+  border-radius: 1rem;
+}
+
+/* ----- Pill / badge pattern ----- */
+.landing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: var(--ld-accent-tint);
+  color: var(--ld-accent-text);
+  border: 1px solid var(--ld-accent-border);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Pill variant for dark backgrounds */
+.landing-theme .landing-pill-on-dark {
+  background-color: rgba(16, 185, 129, 0.10);
+  color: var(--ld-accent-soft);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+/* ----- Text helpers ----- */
+.landing-text-muted       { color: var(--ld-fg-muted); }
+.landing-text-subtle      { color: var(--ld-fg-subtle); }

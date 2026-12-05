@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<script src="../page-overrides.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medikno Standee Banner - 2ft x 5ft - Dermatology Edition</title>
+    <link rel="stylesheet" href="styles/brochure-common.css" />
+    <style>
+      /* 2ft x 5ft Standee Banner - Dermatology Clinic Edition */
+      /* Dimensions: 24 inches x 60 inches - PRINT READY */
+
+      @page {
+        size: 24in 60in;
+        margin: 0;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      .standee-container {
+        width: 24in;
+        height: 60in;
+        background: linear-gradient(180deg, #0a0a0a 0%, #111827 50%, #0a0a0a 100%);
+        margin: 0 auto;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 0.8in 0.6in;
+      }
+
+      /* Background glow */
+      .standee-container::before {
+        content: '';
+        position: absolute;
+        top: 15%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20in;
+        height: 20in;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, transparent 60%);
+        pointer-events: none;
+      }
+
+      /* Screen preview scaling for browser viewing */
+      .screen-preview {
+        transform: scale(0.15);
+        transform-origin: top left;
+        margin-bottom: calc(-60in * 0.85);
+      }
+
+      /* ============ HEADER ============ */
+      .header {
+        text-align: center;
+        margin-bottom: 0.6in;
+        position: relative;
+        z-index: 1;
+      }
+
+      .brand-name {
+        font-size: 2.2in;
+        font-weight: 900;
+        color: white;
+        letter-spacing: -0.08in;
+        line-height: 1;
+        margin-bottom: 0.15in;
+      }
+
+      .brand-tagline {
+        font-size: 0.42in;
+        font-weight: 600;
+        color: #10b981;
+        text-transform: uppercase;
+        letter-spacing: 0.15in;
+      }
+
+      /* ============ DEVICE HERO ============ */
+      .device-hero {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 0.6in;
+        position: relative;
+        z-index: 1;
+      }
+
+      .device-photo {
+        width: 9in;
+        height: auto;
+        filter: drop-shadow(0 0.5in 1in rgba(0, 0, 0, 0.5));
+      }
+
+      /* ============ MAIN HEADLINE ============ */
+      .main-headline {
+        text-align: center;
+        margin-bottom: 0.7in;
+        position: relative;
+        z-index: 1;
+      }
+
+      .headline-text {
+        font-size: 1.1in;
+        font-weight: 800;
+        color: white;
+        line-height: 1.2;
+        margin-bottom: 0.25in;
+      }
+
+      .headline-highlight {
+        color: #10b981;
+      }
+
+      .headline-sub {
+        font-size: 0.5in;
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 500;
+      }
+
+      /* ============ LOOP DIAGRAM ============ */
+      .loop-section {
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.4in;
+        padding: 0.5in 0.4in;
+        margin-bottom: 0.6in;
+        position: relative;
+        z-index: 1;
+      }
+
+      .loop-title {
+        font-size: 0.55in;
+        font-weight: 700;
+        color: white;
+        text-align: center;
+        margin-bottom: 0.4in;
+      }
+
+      .loop-steps {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .loop-step {
+        text-align: center;
+        flex: 1;
+      }
+
+      .loop-step-number {
+        width: 1.2in;
+        height: 1.2in;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.2in;
+        font-size: 0.6in;
+        font-weight: 800;
+        color: white;
+      }
+
+      .loop-step-text {
+        font-size: 0.38in;
+        font-weight: 700;
+        color: white;
+      }
+
+      .loop-arrow {
+        font-size: 0.8in;
+        color: #10b981;
+        font-weight: 300;
+      }
+
+      /* ============ FEATURES ============ */
+      .features-section {
+        margin-bottom: 0.6in;
+        position: relative;
+        z-index: 1;
+      }
+
+      .features-title {
+        font-size: 0.6in;
+        font-weight: 700;
+        color: white;
+        text-align: center;
+        margin-bottom: 0.35in;
+      }
+
+      .features-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25in;
+      }
+
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.35in;
+        background: rgba(16, 185, 129, 0.08);
+        border: 2px solid rgba(16, 185, 129, 0.25);
+        border-radius: 0.25in;
+        padding: 0.35in 0.4in;
+      }
+
+      .feature-icon {
+        width: 1in;
+        height: 1in;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 0.2in;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .feature-icon svg {
+        width: 0.55in;
+        height: 0.55in;
+        fill: white;
+      }
+
+      .feature-text {
+        font-size: 0.45in;
+        font-weight: 700;
+        color: white;
+      }
+
+      /* ============ STATS ============ */
+      .stats-section {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 0.6in;
+        position: relative;
+        z-index: 1;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 1in;
+        font-weight: 900;
+        color: #10b981;
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.32in;
+        color: rgba(255, 255, 255, 0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.03in;
+        margin-top: 0.1in;
+      }
+
+      /* ============ CTA ============ */
+      .cta-section {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+        border: 3px solid #10b981;
+        border-radius: 0.4in;
+        padding: 0.5in;
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .cta-title {
+        font-size: 0.55in;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 0.35in;
+      }
+
+      .qr-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.6in;
+      }
+
+      .qr-code {
+        width: 3.5in;
+        height: 3.5in;
+        background: white;
+        border-radius: 0.25in;
+        padding: 0.2in;
+      }
+
+      .qr-code img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .qr-info {
+        text-align: left;
+      }
+
+      .qr-url {
+        font-size: 0.8in;
+        font-weight: 900;
+        color: #10b981;
+        margin-bottom: 0.15in;
+      }
+
+      .qr-desc {
+        font-size: 0.38in;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* ============ FOOTER ============ */
+      .footer {
+        margin-top: 0.4in;
+        padding-top: 0.3in;
+        border-top: 2px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .footer-brand {
+        font-size: 0.5in;
+        font-weight: 800;
+        color: white;
+      }
+
+      .footer-badges {
+        display: flex;
+        gap: 0.4in;
+      }
+
+      .footer-badge {
+        font-size: 0.28in;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.02in;
+        padding: 0.12in 0.25in;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 0.1in;
+      }
+
+      /* Print styles */
+      @media print {
+        body {
+          background: none;
+        }
+        .screen-preview {
+          transform: none;
+          margin-bottom: 0;
+        }
+        .standee-container {
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="screen-preview">
+      <div class="standee-container">
+        
+        <!-- Header -->
+        <div class="header">
+          <div class="brand-name">MEDIKNO</div>
+          <div class="brand-tagline">For Dermatology Clinics</div>
+        </div>
+
+        <!-- Device Photo -->
+        <div class="device-hero">
+          <img 
+            data-marketing-asset="medikno-device-portrait.png" 
+            alt="Medikno Device" 
+            class="device-photo"
+          />
+        </div>
+
+        <!-- Main Headline -->
+        <div class="main-headline">
+          <div class="headline-text">
+            Close the Loop in<br/>
+            <span class="headline-highlight">Healthcare</span>
+          </div>
+          <div class="headline-sub">AI-Powered Skin & Hair Diagnostics</div>
+        </div>
+
+        <!-- Loop Diagram -->
+        <div class="loop-section">
+          <div class="loop-title">Complete Patient Journey</div>
+          <div class="loop-steps">
+            <div class="loop-step">
+              <div class="loop-step-number">1</div>
+              <div class="loop-step-text">SCAN</div>
+            </div>
+            <div class="loop-arrow">→</div>
+            <div class="loop-step">
+              <div class="loop-step-number">2</div>
+              <div class="loop-step-text">DIAGNOSE</div>
+            </div>
+            <div class="loop-arrow">→</div>
+            <div class="loop-step">
+              <div class="loop-step-number">3</div>
+              <div class="loop-step-text">TREAT</div>
+            </div>
+            <div class="loop-arrow">→</div>
+            <div class="loop-step">
+              <div class="loop-step-number">4</div>
+              <div class="loop-step-text">TRACK</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features-section">
+          <div class="features-title">What You Get</div>
+          <div class="features-grid">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              </div>
+              <div class="feature-text">AI Skin Analysis in 5 Seconds</div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/></svg>
+              </div>
+              <div class="feature-text">Hair & Scalp Diagnostics</div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24"><path d="M9 11H7v6h2v-6zm4 0h-2v6h2v-6zm4 0h-2v6h2v-6zm2.5-9H19V1h-2v1H7V1H5v1H4.5C3.12 2 2 3.12 2 4.5v15C2 20.88 3.12 22 4.5 22h15c1.38 0 2.5-1.12 2.5-2.5v-15C22 3.12 20.88 2 19.5 2z"/></svg>
+              </div>
+              <div class="feature-text">Before / After Comparison</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-section">
+          <div class="stat-item">
+            <div class="stat-value">97%</div>
+            <div class="stat-label">Accuracy</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">50+</div>
+            <div class="stat-label">Conditions</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">5sec</div>
+            <div class="stat-label">Analysis</div>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-section">
+          <div class="cta-title">Scan to Learn More</div>
+          <div class="qr-container">
+            <div class="qr-code">
+              <img src="/placeholder.svg" alt="QR Code" />
+            </div>
+            <div class="qr-info">
+              <div class="qr-url">example.com</div>
+              <div class="qr-desc">Transform Your Clinic<br/>With AI Diagnostics</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer" style="flex-direction:column; align-items:center; gap:10px; height:auto; padding-top:20px;">
+          <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+          <div class="footer-brand">MEDIKNO</div>
+          <div data-marketing-conditional="marketed-by-name.txt" style="display:none; font-size:12px; color:rgba(255,255,255,0.5); border-top:1px dashed rgba(255,255,255,0.2); padding-top:10px; margin-top:5px; text-align:center; width:100%;">
+            Marketed by: <span data-marketing-text="marketed-by-name.txt"></span> · <span data-marketing-text="marketed-by-address.txt"></span>
+          </div>
+        </div>
+          <div class="footer-badges">
+            <div class="footer-badge">HIPAA Compliant</div>
+            <div class="footer-badge">Made in India</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  <script src="../asset-overrides.js"></script>
+</body>
+</html>
