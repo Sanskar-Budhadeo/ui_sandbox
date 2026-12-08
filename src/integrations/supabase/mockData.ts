@@ -1,6 +1,8 @@
 // Realistic synthetic mock data for the offline UI sandbox.
 // All names, emails, phones, clinics, and IDs are fictional placeholders.
 
+import { createExtendedMockTables } from './mockDataExtended';
+
 export const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001';
 export const DEMO_CLINIC_ID = '10000000-0000-4000-8000-000000000001';
 export const DEMO_BRANCH_ID = '20000000-0000-4000-8000-000000000001';
@@ -727,6 +729,7 @@ export function createInitialMockTables(): Record<string, any[]> {
   ];
 
   return {
+    ...createExtendedMockTables(),
     profiles,
     clinics: [demoClinic],
     clinic_branches: branches,
@@ -984,12 +987,28 @@ export function createInitialMockTables(): Record<string, any[]> {
       { id: 'st-5', key: 'completed', label: 'Completed', color: '#059669', sort_order: 5, is_active: true },
       { id: 'st-6', key: 'cancelled', label: 'Cancelled', color: '#ef4444', sort_order: 6, is_active: true },
     ],
-    clinic_role_access: [],
-    platform_role_access_defaults: [],
-    marketing_assets: [],
-    notifications: [],
-    patient_documents: [],
-    patient_packages: [],
+    notifications: [
+      {
+        id: 'notif-1',
+        user_id: DEMO_USER_ID,
+        clinic_id: DEMO_CLINIC_ID,
+        title: 'Appointment Confirmed',
+        message: 'Aarav Verma confirmed 10:00 AM Dermatology Consultation.',
+        type: 'appointment',
+        is_read: false,
+        created_at: daysAgo(1),
+      },
+      {
+        id: 'notif-2',
+        user_id: DEMO_USER_ID,
+        clinic_id: DEMO_CLINIC_ID,
+        title: 'Low Stock Alert',
+        message: 'Broad Spectrum SPF 50+ Gel is below minimum stock level (8 remaining).',
+        type: 'inventory',
+        is_read: false,
+        created_at: daysAgo(2),
+      },
+    ],
     patient_wallets: DEMO_PATIENTS.map((p, idx) => ({
       id: `wallet-${idx + 1}`,
       clinic_id: DEMO_CLINIC_ID,

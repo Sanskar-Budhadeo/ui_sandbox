@@ -260,6 +260,51 @@ export function createMockSupabaseClient() {
         };
       }
     }
+    if (out.procedure_id && !out.clinic_procedures) {
+      out.clinic_procedures = getTable('clinic_procedures').find((p) => p.id === out.procedure_id) || null;
+    }
+    if (out.vendor_id && !out.vendors) {
+      out.vendors = getTable('vendors').find((v) => v.id === out.vendor_id) || null;
+    }
+    if (out.invoice_id && !out.invoices) {
+      out.invoices = getTable('invoices').find((inv) => inv.id === out.invoice_id) || null;
+    }
+    if (out.appointment_id && !out.appointments) {
+      out.appointments = getTable('appointments').find((a) => a.id === out.appointment_id) || null;
+    }
+    if (out.course_id && !out.academy_courses) {
+      out.academy_courses = getTable('academy_courses').find((c) => c.id === out.course_id) || null;
+    }
+    if (out.student_id && !out.academy_students) {
+      out.academy_students = getTable('academy_students').find((s) => s.id === out.student_id) || null;
+    }
+    if (out.subject_id && !out.clinical_trial_subjects) {
+      out.clinical_trial_subjects = getTable('clinical_trial_subjects').find((s) => s.id === out.subject_id) || null;
+    }
+    if (out.package_id && !out.treatment_packages) {
+      out.treatment_packages = getTable('treatment_packages').find((p) => p.id === out.package_id) || null;
+    }
+    if (out.template_id && table === 'patient_consents' && !out.consent_templates) {
+      out.consent_templates = getTable('consent_templates').find((t) => t.id === out.template_id) || null;
+    }
+    if (out.staff_id && !out.staff_members) {
+      out.staff_members = getTable('staff_members').find((s) => s.id === out.staff_id) || null;
+    }
+    if (out.inventory_item_id && !out.inventory_items) {
+      out.inventory_items = getTable('inventory_items').find((i) => i.id === out.inventory_item_id) || null;
+    }
+    if (out.expense_category_id && !out.expense_categories) {
+      out.expense_categories = getTable('expense_categories').find((c) => c.id === out.expense_category_id) || null;
+    }
+    if (out.campaign_id && !out.marketing_campaigns) {
+      out.marketing_campaigns = getTable('marketing_campaigns').find((c) => c.id === out.campaign_id) || null;
+    }
+    if (out.purchase_order_id && !out.purchase_orders) {
+      out.purchase_orders = getTable('purchase_orders').find((po) => po.id === out.purchase_order_id) || null;
+    }
+    if (out.case_id && !out.clinical_trial_cases) {
+      out.clinical_trial_cases = getTable('clinical_trial_cases').find((c) => c.id === out.case_id) || null;
+    }
     return out;
   };
 
@@ -965,18 +1010,139 @@ export function createMockSupabaseClient() {
         return { data: { total: DEMO_PATIENTS.length, vip: 2, new: 1, inactive: 0 }, error: null };
 
       case 'get_clinic_invoice_print_settings':
-      case 'get_pharmacy_billing_config':
-      case 'get_clinic_report_auto_send':
-      case 'get_clinic_storage_overview':
-        return { data: {}, error: null };
+        return {
+          data: {
+            show_logo: true,
+            show_gst: true,
+            footer_text: 'Thank you for visiting Aurora Skin & Wellness Clinic.',
+            paper_size: 'A4',
+          },
+          error: null,
+        };
 
+      case 'get_pharmacy_billing_config':
+        return {
+          data: { separate_gstin: false, default_gst_rate: 12, auto_deduct_stock: true },
+          error: null,
+        };
+
+      case 'get_clinic_report_auto_send':
+        return {
+          data: { enabled: true, channel: 'whatsapp', delay_minutes: 15 },
+          error: null,
+        };
+
+      case 'get_clinic_storage_overview':
+        return {
+          data: { used_mb: 128, quota_mb: 5120, file_count: 42 },
+          error: null,
+        };
+
+      case 'get_clinic_onboarding_counts':
+        return {
+          data: [
+            { item_id: 'branches', row_count: branches.length, global_count: 1 },
+            { item_id: 'doctors', row_count: doctors.length, global_count: 1 },
+            { item_id: 'staff', row_count: staff.length, global_count: 1 },
+            { item_id: 'procedures', row_count: getTable('clinic_procedures').length, global_count: 4 },
+            { item_id: 'inventory', row_count: getTable('inventory_items').length, global_count: 3 },
+            { item_id: 'patients', row_count: DEMO_PATIENTS.length, global_count: 5 },
+          ],
+          error: null,
+        };
+
+      case 'get_embedding_coverage':
+        return {
+          data: [
+            { table_name: 'clinic_procedures', total_rows: 4, indexed_rows: 4, missing_rows: 0, last_indexed_at: new Date().toISOString() },
+            { table_name: 'medications', total_rows: 2, indexed_rows: 2, missing_rows: 0, last_indexed_at: new Date().toISOString() },
+            { table_name: 'education_content', total_rows: 2, indexed_rows: 2, missing_rows: 0, last_indexed_at: new Date().toISOString() },
+          ],
+          error: null,
+        };
+
+      case 'get_today_attendance_qr':
+        return {
+          data: {
+            token: 'SANDBOX-QR-TODAY',
+            qr_data: 'SANDBOX-QR-TODAY',
+            branch_id: DEMO_BRANCH_ID,
+            expires_at: new Date(Date.now() + 86400_000).toISOString(),
+          },
+          error: null,
+        };
+
+      case 'patient_documents_ocr_page':
+        return {
+          data: { rows: getTable('patient_documents'), total: getTable('patient_documents').length },
+          error: null,
+        };
+
+      case 'patient_ocr_overview':
+        return { data: { total_documents: 4, completed: 3, pending: 1, failed: 0 }, error: null };
+
+      case 'list_clinic_care':
+        return {
+          data: { items: getTable('procedure_care_messages'), total: getTable('procedure_care_messages').length },
+          error: null,
+        };
+
+      case 'search_prescribable_medications':
+        return {
+          data: getTable('drug_master').map((d, i) => ({
+            id: d.id,
+            brand_name: d.brand_name || d.name || `Medication #${i + 1}`,
+            generic_name: d.generic_name || 'Niacinamide / Adapalene',
+            current_stock: 25 + i * 10,
+            default_dosage: '1 application',
+            default_frequency: 'Once daily',
+            default_duration: '4 weeks',
+            default_instructions: 'Apply as directed',
+            default_timing: 'After meals / Night',
+            dosage_form: 'Gel / Tablet',
+          })),
+          error: null,
+        };
+
+      case 'get_pharmacy_entity_status':
+        return { data: { enabled: true, entity_name: 'Aurora Pharmacy', gstin: '27AAAAA0000A1Z5' }, error: null };
+
+      case 'patient_cleanup_status':
+        return { data: { status: 'idle', processed: 0, total: 0 }, error: null };
+
+      case 'package_visit_extra_due':
+        return { data: 0, error: null };
+
+      case 'get_historical_reconcile_summary':
+        return {
+          data: {
+            undated_notes: 0,
+            historical_notes: 0,
+            archived_total: 0,
+            archived_restorable: 0,
+            deleted_appointments_restorable: 0,
+          },
+          error: null,
+        };
+
+      case 'list_historical_undated_notes':
+        return { data: [], error: null };
+
+      case 'set_historical_note_dates':
+        return { data: Array.isArray(args?.p_items) ? args.p_items.length : 0, error: null };
+
+      case 'queue_historical_reconcile':
+        return { data: { ok: true, success: true }, error: null };
+
+      case 'find_duplicate_patients':
+      case 'check_practice_patient_duplicate':
       case 'get_analytics_refresh_status':
       case 'refresh_analytics_views':
       case 'admin_slow_queries':
         return { data: [], error: null };
 
       default:
-        return { data: null, error: null };
+        return { data: { ok: true, success: true }, error: null };
     }
   };
 
