@@ -44,7 +44,9 @@ export default function HistoricalReconcileTab() {
       (supabase.from('historical_reconcile_jobs' as any) as any).select('*').eq('clinic_id', clinicId).order('created_at', { ascending: false }).limit(10),
     ]);
     if (s.error || n.error || j.error) { setError((s.error || n.error || j.error).message); return; }
-    setSummary(s.data); setNotes(n.data || []); setJobs(j.data || []);
+    setSummary(s.data ?? null);
+    setNotes(Array.isArray(n.data) ? n.data : []);
+    setJobs(Array.isArray(j.data) ? j.data : []);
   }, [clinicId]);
 
   useEffect(() => { void load(); }, [load]);
