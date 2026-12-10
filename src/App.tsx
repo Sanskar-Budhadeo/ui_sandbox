@@ -192,6 +192,10 @@ function FloatingQATrigger() {
   );
 }
 
+const isLocalDevHost = () =>
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
 function App() {
   const Router = isNativeApp() ? HashRouter : BrowserRouter;
 
@@ -402,6 +406,9 @@ function App() {
                         ) : (
                           <Routes>
                             {publicPatientRoutes()}
+                            {isLocalDevHost() && (
+                              <Route path="/" element={<Navigate to="/portal-login" replace />} />
+                            )}
                             {/* Unified Auth Routes */}
                             <Route path="/portal-login" element={<UnifiedLogin />} />
                             <Route path="/dermatoscope-login" element={<DermatoscopeLogin />} />

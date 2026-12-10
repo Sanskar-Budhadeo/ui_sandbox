@@ -53,6 +53,23 @@ export default function UnifiedLogin() {
       return;
     }
 
+    const isLocalDev =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+    if (isLocalDev && location.pathname === '/portal-login') {
+      hasNavigated.current = true;
+      const from = (location.state as any)?.from?.pathname;
+      const returnTo = (location.state as any)?.returnTo;
+      if (returnTo) { navigate(returnTo, { replace: true }); return; }
+      if (from && from !== '/login' && from !== '/portal-login' && from !== '/') {
+        navigate(from, { replace: true });
+        return;
+      }
+      navigate('/doctor/calendar', { replace: true });
+      return;
+    }
+
     navigate(getRoleHomeRoute(roles.primaryRole, userType), { replace: true });
   }, [user?.id, roles.loading, roles.primaryRole, location.pathname]);
 
@@ -118,7 +135,17 @@ export default function UnifiedLogin() {
           <p className="text-muted-foreground">Redirecting...</p>
           <button
             className="text-sm text-primary hover:underline"
-            onClick={() => navigate(getRoleHomeRoute(roles.primaryRole, user.user_metadata?.user_type as string | undefined), { replace: true })}
+            onClick={() => {
+              const isLocalDev =
+                typeof window !== 'undefined' &&
+                (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+              navigate(
+                isLocalDev && location.pathname === '/portal-login'
+                  ? '/doctor/calendar'
+                  : getRoleHomeRoute(roles.primaryRole, user.user_metadata?.user_type as string | undefined),
+                { replace: true },
+              );
+            }}
           >
             Continue
           </button>
