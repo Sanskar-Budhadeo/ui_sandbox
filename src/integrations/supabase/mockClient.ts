@@ -194,7 +194,12 @@ export function createMockSupabaseClient() {
 
   const tables = createInitialMockTables();
   const storageFiles = new Map<string, Blob | string>();
-  let currentSession: Session | null = createDemoSession();
+  const shouldStartAtWebLogin =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+    (window.location.pathname === '/' || window.location.pathname === '/portal-login');
+
+  let currentSession: Session | null = shouldStartAtWebLogin ? null : createDemoSession();
   const authListeners = new Set<(event: string, session: Session | null) => void>();
 
   const notifyAuth = (event: string, session: Session | null) => {
