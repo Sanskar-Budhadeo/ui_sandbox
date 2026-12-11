@@ -62,7 +62,7 @@ function normalize(analysisData: any) {
   const lesionChars = inner?.lesion_characteristics || {};
   const dermoscopic = inner?.dermoscopic_features || {};
   const measurements = inner?.measurements || {};
-  const abcde = inner?.abcde || {};
+  const abcde = inner?.abcde || inner?.special_assessments?.abcde_melanoma_criteria || {};
   const clinicalRec = inner?.clinical_recommendation;
 
   const clinical = inner?.clinical_assessment || {};
@@ -547,10 +547,10 @@ const DoctorA4: React.FC<{ n: ReturnType<typeof normalize>; patientName?: string
                 </tr>
               )}
               {abcdeRows.map(([k, label, v]) => (
-                <tr key={k} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ width: 12, fontWeight: 700, color: '#3b82f6', padding: '1.2mm 0' }}>{k}</td>
+                <tr key={k} style={{ borderBottom: '1px solid #e7e5e4' }}>
+                  <td style={{ width: 14, fontWeight: 700, color: '#18181b', padding: '1.2mm 0' }}>{k}</td>
                   <td style={{ color: '#64748b', padding: '1.2mm 0', width: '30%' }}>{label}</td>
-                  <td style={{ color: '#0f172a', padding: '1.2mm 0', wordBreak: 'break-word' }}>
+                  <td style={{ color: '#18181b', padding: '1.2mm 0', wordBreak: 'break-word' }}>
                     {typeof v === 'object' ? JSON.stringify(v) : String(v)}
                   </td>
                 </tr>

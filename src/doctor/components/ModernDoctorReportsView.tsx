@@ -96,6 +96,18 @@ function getScoreValue(report: ModernReportItem): number | null {
   return null;
 }
 
+function getScoreBarClass(score: number): string {
+  if (score >= 75) return 'bg-emerald-600';
+  if (score >= 50) return 'bg-amber-500';
+  return 'bg-rose-600';
+}
+
+function getScoreTextClass(score: number): string {
+  if (score >= 75) return 'text-emerald-700';
+  if (score >= 50) return 'text-amber-700';
+  return 'text-rose-700';
+}
+
 function splitSummary(summary: string): { title: string; subtitle: string } {
   const dashIdx = summary.indexOf(' — ');
   if (dashIdx !== -1) {
@@ -324,7 +336,7 @@ export const ModernDoctorReportsView: React.FC<ModernDoctorReportsViewProps> = (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-stone-200 bg-[#FEFEFD] text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                  <tr className="border-b border-stone-300/80 bg-[#FEFEFD] text-[11px] font-semibold uppercase tracking-wider text-stone-600">
                     <th className="py-2.5 px-4">Patient</th>
                     <th className="py-2.5 px-4">Diagnosis &amp; Analysis</th>
                     <th className="py-2.5 px-4">Category</th>
@@ -345,7 +357,7 @@ export const ModernDoctorReportsView: React.FC<ModernDoctorReportsViewProps> = (
                       <tr
                         key={`${report.report_type}-${report.id}`}
                         onClick={() => onViewReport(report)}
-                        className="hover:bg-[#FEFEFD] cursor-pointer transition-colors group"
+                        className="hover:bg-stone-100/80 cursor-pointer transition-colors group"
                       >
                         <td className="py-2.5 px-4">
                           <div className="flex items-center gap-2.5">
@@ -375,13 +387,13 @@ export const ModernDoctorReportsView: React.FC<ModernDoctorReportsViewProps> = (
                         <td className="py-2.5 px-4">
                           {score !== null ? (
                             <div className="flex items-center gap-2 min-w-[110px]">
-                              <div className="w-16 h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                              <div className="w-16 h-1.5 bg-stone-200 rounded-full overflow-hidden">
                                 <div
-                                  className={`h-full rounded-full ${meta.bar}`}
+                                  className={`h-full rounded-full ${getScoreBarClass(score)}`}
                                   style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
                                 />
                               </div>
-                              <span className="text-xs font-semibold text-stone-700 tabular-nums">
+                              <span className={`text-xs font-semibold tabular-nums ${getScoreTextClass(score)}`}>
                                 {score}
                                 {report.report_type === 'skin' ? '%' : '/100'}
                               </span>
@@ -497,8 +509,8 @@ export const ModernDoctorReportsView: React.FC<ModernDoctorReportsViewProps> = (
                         onClick={(e) => e.stopPropagation()}
                       >
                         {score !== null && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
-                            <Activity className="w-3 h-3 text-slate-700" />
+                          <span className={`inline-flex items-center gap-1 text-xs font-semibold bg-slate-100 px-2 py-0.5 rounded-md ${getScoreTextClass(score)}`}>
+                            <Activity className="w-3 h-3" />
                             {score}
                             {report.report_type === 'skin' ? '%' : ''}
                           </span>

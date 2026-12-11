@@ -66,16 +66,26 @@ const MetricCard: React.FC<{ label: string; scoreItem?: any; severity?: boolean 
   
   const numScore = Number(rawScore);
   const score10 = numScore > 10 ? Math.round((numScore / 10) * 10) / 10 : Math.round(numScore * 10) / 10;
+  const effective10 = severity ? 10 - score10 : score10;
   const level = severity ? scarSeverity(score10).label : getScoreLevel(score10);
-  const colorClass = getScoreLevelColor(severity ? 10 - score10 : score10);
+  const colorClass = getScoreLevelColor(effective10);
+  const barColor = effective10 >= 7.5 ? 'bg-emerald-600' : effective10 >= 5 ? 'bg-amber-500' : 'bg-rose-600';
+  const pct = Math.min(100, Math.max(0, score10 * 10));
   
   return (
-    <div className="text-center p-1.5 bg-gray-50 border border-gray-300 rounded">
-      <p className="font-bold text-[7pt] text-gray-600">{label}</p>
-      <p className="text-[10pt] font-bold">{score10}/10</p>
-      <p className={cn("text-[8pt] font-semibold", colorClass)}>{level}</p>
+    <div className="p-2 bg-[#F8F7F4] border border-stone-300 rounded-md space-y-1">
+      <div className="flex items-center justify-between gap-1">
+        <p className="font-semibold text-[7pt] text-slate-700 truncate">{label}</p>
+        <span className={cn("text-[6.5pt] font-bold uppercase", colorClass)}>{level}</span>
+      </div>
+      <div className="flex items-baseline justify-between gap-1">
+        <p className="text-[10pt] font-bold text-slate-900 tabular-nums">{score10}/10</p>
+      </div>
+      <div className="h-1.5 w-full bg-stone-200 rounded-full overflow-hidden">
+        <div className={cn("h-full rounded-full", barColor)} style={{ width: `${pct}%` }} />
+      </div>
       {scoreItem.assessment && (
-        <p className="text-[6pt] text-gray-700 mt-0.5">{scoreItem.assessment}</p>
+        <p className="text-[6pt] text-slate-600 leading-snug">{scoreItem.assessment}</p>
       )}
     </div>
   );
@@ -227,9 +237,9 @@ export const FacialReportPrint: React.FC<FacialReportPrintProps> = ({
               </div>
             )}
             {biological_age_assessment.clinical_implications && (
-              <div className="p-2 bg-blue-50 border border-blue-200 rounded">
-                <p className="font-semibold text-[8pt] text-blue-800 mb-1">Clinical Implications:</p>
-                <p className="text-[8pt] text-gray-700">{biological_age_assessment.clinical_implications}</p>
+              <div className="p-2 bg-[#F3F2EE] border border-stone-300 rounded-md">
+                <p className="font-semibold text-[8pt] text-slate-900 mb-1">Clinical Implications:</p>
+                <p className="text-[8pt] text-slate-700">{biological_age_assessment.clinical_implications}</p>
               </div>
             )}
           </div>
