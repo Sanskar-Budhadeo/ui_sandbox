@@ -28,6 +28,7 @@ export const ReportsHeaderActions: React.FC<ReportsHeaderActionsProps> = ({
         <DateRangePicker
           date={dateRange}
           setDate={onDateChange}
+          buttonClassName="bg-slate-900 text-white border-slate-900 hover:bg-slate-800 hover:text-white hover:shadow-md hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 [&_svg]:text-slate-300"
         />
       </div>
     </HeaderActionsContainer>

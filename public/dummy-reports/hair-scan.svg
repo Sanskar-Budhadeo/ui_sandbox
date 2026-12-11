@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect x="24" y="24" width="552" height="402" rx="16" fill="#ffffff" stroke="#a7f3d0" stroke-width="2"/>
+  <text x="48" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#065f46">TRICHOSCOPY — SCALP &amp; HAIR DENSITY</text>
+  <text x="48" y="82" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748b">20x Polarized Dermoscopic Field · Follicular Unit Mapping</text>
+  <!-- Dermoscopic circular field -->
+  <circle cx="240" cy="240" r="115" fill="#fef3c7" stroke="#10b981" stroke-width="3"/>
+  <circle cx="240" cy="240" r="95" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
+  <!-- Hair shafts -->
+  <g stroke="#334155" stroke-width="2.5" stroke-linecap="round">
+    <line x1="185" y1="210" x2="215" y2="165"/>
+    <line x1="190" y1="212" x2="225" y2="170"/>
+    <line x1="230" y1="230" x2="265" y2="180"/>
+    <line x1="236" y1="234" x2="275" y2="186"/>
+    <line x1="210" y1="285" x2="245" y2="238"/>
+    <line x1="265" y1="275" x2="298" y2="225"/>
+    <line x1="272" y1="278" x2="308" y2="232"/>
+    <line x1="175" y1="260" x2="205" y2="218"/>
+  </g>
+  <!-- Follicular markers -->
+  <circle cx="233" cy="232" r="10" fill="none" stroke="#059669" stroke-width="2"/>
+  <circle cx="268" cy="276" r="10" fill="none" stroke="#059669" stroke-width="2"/>
+  <circle cx="187" cy="211" r="10" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <!-- Legend -->
+  <rect x="386" y="152" width="160" height="168" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="402" y="178" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Field Metrics</text>
+  <text x="402" y="206" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Density: 142 FU/cm²</text>
+  <text x="402" y="230" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Terminal: 78%</text>
+  <text x="402" y="254" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Vellus: 22%</text>
+  <text x="402" y="278" font-family="system-ui, sans-serif" font-size="11" fill="#059669" font-weight="600">Anagen Ratio: 84%</text>
+  <text x="48" y="404" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Dummy trichoscopy preview image · Replace with patient capture</text>
+</svg>
