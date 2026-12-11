@@ -187,15 +187,15 @@ export const HairReportPrint: React.FC<HairReportPrintProps> = ({
               )}
             </div>
             {!isPatient && primaryDiagnosis.clinical_rationale && (
-              <div className="p-2 bg-gray-50 border border-gray-300 rounded">
-                <p className="font-semibold text-black mb-1 text-[8pt]">Clinical Rationale:</p>
-                <p className="text-black text-[8pt]">{primaryDiagnosis.clinical_rationale}</p>
+              <div className="p-2 bg-[#F8F7F4] border border-stone-300 rounded-md">
+                <p className="font-semibold text-slate-900 mb-1 text-[8pt]">Clinical Rationale:</p>
+                <p className="text-slate-700 text-[8pt]">{primaryDiagnosis.clinical_rationale}</p>
               </div>
             )}
             {!isPatient && supportingEvidence.length > 0 && (
-              <div className="p-2 bg-blue-50 border border-blue-300 rounded">
-                <p className="font-semibold text-black mb-1 text-[8pt]">Supporting Evidence:</p>
-                <ul className="text-[8pt] text-black list-disc list-inside space-y-0.5">
+              <div className="p-2 bg-[#F3F2EE] border border-stone-300 rounded-md">
+                <p className="font-semibold text-slate-900 mb-1 text-[8pt]">Supporting Evidence:</p>
+                <ul className="text-[8pt] text-slate-700 list-disc list-inside space-y-0.5">
                   {supportingEvidence.slice(0, 6).map((e: string, i: number) => (
                     <li key={i}>{e}</li>
                   ))}
@@ -218,23 +218,23 @@ export const HairReportPrint: React.FC<HairReportPrintProps> = ({
         </p>
         <table className="w-full text-[8pt] border-collapse">
           <thead>
-            <tr className="bg-gray-100">
-              <th className="p-1 text-left text-black border border-gray-300">Parameter</th>
-              <th className="p-1 text-center text-black border border-gray-300">Score</th>
-              <th className="p-1 text-center text-black border border-gray-300">Status</th>
+            <tr className="bg-[#F3F2EE]">
+              <th className="p-1.5 text-left text-slate-900 font-semibold border border-stone-300">Parameter</th>
+              <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">Score</th>
+              <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">Status</th>
               {!isPatient && REGION_KEYS.map(r => (
-                <th key={r.key} className="p-1 text-center text-black border border-gray-300">{r.label}</th>
+                <th key={r.key} className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">{r.label}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {board.params.map(p => (
               <tr key={p.key}>
-                <td className="p-1 text-black border border-gray-300">{p.label}{p.value ? ` (${p.value})` : ''}</td>
-                <td className={`p-1 text-center font-bold border border-gray-300 ${p.status === 'healthy' ? 'text-green-700 bg-green-50' : p.status === 'attention' ? 'text-amber-700 bg-amber-50' : p.status === 'priority' ? 'text-red-700 bg-red-50' : 'text-gray-500'}`}>{f1(p.score)}</td>
-                <td className="p-1 text-center text-black border border-gray-300">{STATUS_LABEL[p.status]}</td>
+                <td className="p-1.5 text-slate-800 border border-stone-300">{p.label}{p.value ? ` (${p.value})` : ''}</td>
+                <td className={`p-1.5 text-center font-bold border border-stone-300 ${p.status === 'healthy' ? 'text-emerald-700 bg-emerald-50' : p.status === 'attention' ? 'text-amber-700 bg-amber-50' : p.status === 'priority' ? 'text-rose-700 bg-rose-50' : 'text-slate-500'}`}>{f1(p.score)}</td>
+                <td className="p-1.5 text-center text-slate-800 border border-stone-300">{STATUS_LABEL[p.status]}</td>
                 {!isPatient && REGION_KEYS.map(r => (
-                  <td key={r.key} className="p-1 text-center text-black border border-gray-300">{p.regions[r.key] == null ? '—' : p.regions[r.key]!.toFixed(1)}</td>
+                  <td key={r.key} className="p-1.5 text-center text-slate-700 border border-stone-300">{p.regions[r.key] == null ? '—' : p.regions[r.key]!.toFixed(1)}</td>
                 ))}
               </tr>
             ))}
@@ -248,14 +248,14 @@ export const HairReportPrint: React.FC<HairReportPrintProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-[8pt] border-collapse">
             <thead>
-              <tr className="bg-gray-100 border border-gray-300">
-                <th className="p-1 text-left text-black font-bold border border-gray-300">Region</th>
-                <th className="p-1 text-center text-black font-bold border border-gray-300">Score</th>
-                <th className="p-1 text-center text-black font-bold border border-gray-300">Miniaturization</th>
-                <th className="p-1 text-center text-black font-bold border border-gray-300">T:V Ratio</th>
-                <th className="p-1 text-center text-black font-bold border border-gray-300">FU/cm²</th>
-                <th className="p-1 text-center text-black font-bold border border-gray-300">Yellow Dots</th>
-                <th className="p-1 text-center text-black font-bold border border-gray-300">Erythema</th>
+              <tr className="bg-[#F3F2EE] border border-stone-300">
+                <th className="p-1.5 text-left text-slate-900 font-semibold border border-stone-300">Region</th>
+                <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">Score</th>
+                <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">Miniaturization</th>
+                <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">T:V Ratio</th>
+                <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">FU/cm²</th>
+                <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">Yellow Dots</th>
+                <th className="p-1.5 text-center text-slate-900 font-semibold border border-stone-300">Erythema</th>
               </tr>
             </thead>
             <tbody>

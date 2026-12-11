@@ -10,6 +10,7 @@ import { HairReportPrint } from '@/components/reports/hair/HairReportPrint';
 import { TargetedSkinReportPrint } from '@/components/reports/skin/TargetedSkinReportPrint';
 import { Loader2 } from 'lucide-react';
 import '@/components/reports/print-styles.css';
+import { getDummyDoctorReportDetail, isDummyDoctorReportId } from '@/doctor/data/dummyDoctorReports';
 
 export default function DoctorReportPrint() {
   const { type, id } = useParams<{ type: string; id: string }>();
@@ -155,6 +156,26 @@ export default function DoctorReportPrint() {
     console.log('[PrintWindow] Loading report:', { type, id });
     console.log('[PrintWindow] Full URL:', window.location.href);
     console.log('[PrintWindow] Search params:', window.location.search);
+
+    if (type && id && isDummyDoctorReportId(id)) {
+      const dummy = getDummyDoctorReportDetail(type, id);
+      if (dummy) {
+        let normalized: any = dummy.record;
+        if (type === 'facial' && normalized?.unified_analysis_data) {
+          normalized = {
+            ...normalized.unified_analysis_data,
+            ...normalized,
+            created_at: normalized.created_at,
+            patient_id: normalized.patient_id,
+            id: normalized.id,
+          };
+        }
+        setReportData(normalized);
+        setPatientName(dummy.patientName);
+        setIsLoading(false);
+        return;
+      }
+    }
 
     try {
       // First, try to get data from sessionStorage

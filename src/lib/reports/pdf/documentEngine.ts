@@ -44,34 +44,33 @@ const MARGIN = 14;
 const FOOTER_RESERVE = 16;
 
 export const COLORS = {
-  ink: [15, 23, 42] as [number, number, number],
-  body: [30, 41, 59] as [number, number, number],
+  ink: [24, 24, 27] as [number, number, number],
+  body: [51, 65, 85] as [number, number, number],
   muted: [100, 116, 139] as [number, number, number],
   faint: [148, 163, 184] as [number, number, number],
-  rule: [226, 232, 240] as [number, number, number],
-  surface: [248, 250, 252] as [number, number, number],
-  emerald: [16, 185, 129] as [number, number, number],
+  rule: [214, 211, 209] as [number, number, number],
+  surface: [243, 242, 238] as [number, number, number],
+  emerald: [5, 150, 105] as [number, number, number],
   amber: [245, 158, 11] as [number, number, number],
-  red: [220, 38, 38] as [number, number, number],
-  blue: [59, 130, 246] as [number, number, number],
+  red: [225, 29, 72] as [number, number, number],
+  blue: [51, 65, 85] as [number, number, number],
 };
 
 export const toneForUrgency = (value?: string) => {
   const k = String(value || '').toLowerCase();
   if (k.includes('immediate') || k.includes('emergen')) {
-    return { label: 'Immediate', fill: [254, 242, 242], border: COLORS.red, text: [153, 27, 27] as [number, number, number] };
+    return { label: 'Immediate', fill: [255, 241, 242], border: COLORS.red, text: [159, 18, 57] as [number, number, number] };
   }
   if (k.includes('urgent') || k.includes('high')) {
-    return { label: 'Urgent', fill: [255, 247, 237], border: COLORS.amber, text: [154, 52, 18] as [number, number, number] };
+    return { label: 'Urgent', fill: [255, 251, 235], border: COLORS.amber, text: [146, 64, 14] as [number, number, number] };
   }
-  return { label: 'Routine', fill: [240, 253, 244], border: COLORS.emerald, text: [22, 101, 52] as [number, number, number] };
+  return { label: 'Routine', fill: [236, 253, 245], border: COLORS.emerald, text: [6, 95, 70] as [number, number, number] };
 };
 
 export const scoreColor = (value: number, max = 100): [number, number, number] => {
   const pct = max ? (value / max) * 100 : 0;
   if (pct >= 75) return COLORS.emerald;
-  if (pct >= 50) return [132, 204, 22];
-  if (pct >= 30) return COLORS.amber;
+  if (pct >= 50) return COLORS.amber;
   return COLORS.red;
 };
 

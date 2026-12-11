@@ -77,11 +77,41 @@ const TYPE_CONFIG = {
   },
 } as const;
 
-function ScoreRing({ score, label, ringClass }: { score: number; label: string; ringClass: string }) {
+function getSemanticColors(pct: number, invert = false) {
+  const effective = invert ? 100 - pct : pct;
+  if (effective >= 75) {
+    return {
+      bar: 'bg-emerald-600',
+      stroke: 'stroke-emerald-600',
+      text: 'text-emerald-700',
+      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      label: invert ? 'Low' : 'Good',
+    };
+  }
+  if (effective >= 50) {
+    return {
+      bar: 'bg-amber-500',
+      stroke: 'stroke-amber-500',
+      text: 'text-amber-700',
+      badge: 'bg-amber-50 text-amber-800 border-amber-200',
+      label: invert ? 'Moderate' : 'Fair',
+    };
+  }
+  return {
+    bar: 'bg-rose-600',
+    stroke: 'stroke-rose-600',
+    text: 'text-rose-700',
+    badge: 'bg-rose-50 text-rose-800 border-rose-200',
+    label: invert ? 'High' : 'Needs Care',
+  };
+}
+
+function ScoreRing({ score, label, ringClass }: { score: number; label: string; ringClass?: string }) {
   const clamped = Math.min(100, Math.max(0, Math.round(score)));
   const radius = 38;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
+  const semantic = getSemanticColors(clamped);
 
   return (
     <div className="flex flex-col items-center justify-center">
@@ -94,7 +124,7 @@ function ScoreRing({ score, label, ringClass }: { score: number; label: string; 
             fill="none"
             stroke="currentColor"
             strokeWidth="8"
-            className="text-slate-100"
+            className="text-slate-200"
           />
           <circle
             cx="48"
@@ -105,7 +135,7 @@ function ScoreRing({ score, label, ringClass }: { score: number; label: string; 
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
-            className={ringClass}
+            className={ringClass || semantic.stroke}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -124,24 +154,27 @@ function MetricBar({
   max = 10,
   barClass,
   subtitle,
+  invertSemantic = false,
 }: {
   label: string;
   value: number;
   max?: number;
-  barClass: string;
+  barClass?: string;
   subtitle?: string;
+  invertSemantic?: boolean;
 }) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
+  const semantic = getSemanticColors(pct, invertSemantic);
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-xs gap-2">
         <span className="font-medium text-slate-700 truncate">{label}</span>
-        <span className="font-semibold text-slate-900 tabular-nums flex-shrink-0">
+        <span className={`font-semibold tabular-nums flex-shrink-0 ${semantic.text}`}>
           {max === 100 ? Math.round(value) : value.toFixed(1)}/{max}
         </span>
       </div>
-      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
+      <div className="h-2 bg-slate-200/80 rounded-full overflow-hidden">
+        <div className={`h-full rounded-full transition-all ${barClass || semantic.bar}`} style={{ width: `${pct}%` }} />
       </div>
       {subtitle && <p className="text-[11px] text-slate-500 leading-snug">{subtitle}</p>}
     </div>
@@ -369,7 +402,7 @@ export const ModernUnifiedReportView: React.FC<ModernUnifiedReportViewProps> = (
                   {activeImage.label}
                 </span>
               </div>
-              <div className="relative rounded-xl overflow-hidden bg-slate-50 border border-slate-200 aspect-[4/3] flex items-center justify-center">
+              <div className="relative rounded-xl overflow-hidden bg-slate-100 border border-slate-300/80 aspect-[4/3] flex items-center justify-center">
                 <img
                   src={activeImage.url}
                   alt={activeImage.label}
@@ -427,7 +460,7 @@ export const ModernUnifiedReportView: React.FC<ModernUnifiedReportViewProps> = (
                   </div>
                 </div>
                 <div className="flex-shrink-0">
-                  <ScoreRing score={summary.score} label={summary.scoreLabel} ringClass={cfg.ring} />
+                  <ScoreRing score={summary.score} label={summary.scoreLabel} />
                 </div>
               </div>
 
@@ -551,25 +584,28 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
       {/* 6 Core Domain Scores */}
       {summaryMetrics.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {summaryMetrics.map((m) => (
-            <Card key={m.label} className="border-slate-200 shadow-sm bg-white">
-              <CardContent className="p-3.5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">{m.label}</span>
-                  <span className="text-xs font-semibold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
-                    {m.value >= 75 ? 'Good' : m.value >= 60 ? 'Fair' : 'Focus'}
-                  </span>
-                </div>
-                <p className="text-2xl font-bold text-slate-900 tabular-nums">
-                  {Math.round(m.value)}
-                  <span className="text-xs font-normal text-slate-400"> /100</span>
-                </p>
-                <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full ${barClass}`} style={{ width: `${Math.min(100, m.value)}%` }} />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          {summaryMetrics.map((m) => {
+            const sem = getSemanticColors(m.value);
+            return (
+              <Card key={m.label} className="border-slate-200 shadow-sm bg-white">
+                <CardContent className="p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-medium text-slate-500 truncate">{m.label}</span>
+                    <Badge variant="outline" className={`text-[10px] px-1.5 py-0 font-semibold ${sem.badge}`}>
+                      {sem.label}
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-bold text-slate-900 tabular-nums">
+                    {Math.round(m.value)}
+                    <span className="text-xs font-normal text-slate-400"> /100</span>
+                  </p>
+                  <div className="h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div className={`h-full rounded-full ${sem.bar}`} style={{ width: `${Math.min(100, m.value)}%` }} />
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
 
@@ -584,25 +620,25 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
+              <div className="rounded-lg bg-slate-100/80 border border-slate-200 p-3">
                 <p className="text-[11px] text-slate-500">GAGS Score</p>
                 <p className="text-lg font-bold text-slate-900 tabular-nums">
                   {exec.gags_score ?? '—'}/44
                 </p>
               </div>
-              <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
+              <div className="rounded-lg bg-slate-100/80 border border-slate-200 p-3">
                 <p className="text-[11px] text-slate-500">IGA Score</p>
                 <p className="text-lg font-bold text-slate-900 tabular-nums">
                   Grade {exec.iga_score ?? '—'}
                 </p>
               </div>
-              <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
+              <div className="rounded-lg bg-slate-100/80 border border-slate-200 p-3">
                 <p className="text-[11px] text-slate-500">Malignancy Risk</p>
                 <p className="text-lg font-bold text-slate-900 tabular-nums">
                   {redFlags?.malignancy_risk?.score ?? 8}%
                 </p>
               </div>
-              <div className="rounded-lg bg-slate-50 border border-slate-100 p-3">
+              <div className="rounded-lg bg-slate-100/80 border border-slate-200 p-3">
                 <p className="text-[11px] text-slate-500">Infection Risk</p>
                 <p className="text-lg font-bold text-slate-900 tabular-nums">
                   {redFlags?.infection_risk?.score ?? 12}%
@@ -648,7 +684,7 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
           <CardContent className="space-y-3.5">
             {bioAge && (
               <div className="space-y-3">
-                <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <div className="grid grid-cols-3 gap-2 text-center bg-slate-100/80 rounded-xl p-3 border border-slate-200">
                   <div>
                     <p className="text-[11px] text-slate-500">Chronological</p>
                     <p className="text-lg font-bold text-slate-900">{bioAge.chronological_age} yrs</p>
@@ -665,15 +701,15 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-lg border border-slate-200 p-2">
+                  <div className="rounded-lg bg-slate-100/60 border border-slate-200 p-2">
                     <p className="text-[11px] text-slate-500">Photoaging</p>
                     <p className="font-bold text-slate-900">{bioAge.photoaging_score ?? '—'}</p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 p-2">
+                  <div className="rounded-lg bg-slate-100/60 border border-slate-200 p-2">
                     <p className="text-[11px] text-slate-500">Elasticity Loss</p>
                     <p className="font-bold text-slate-900">{bioAge.elasticity_decline_score ?? '—'}</p>
                   </div>
-                  <div className="rounded-lg border border-slate-200 p-2">
+                  <div className="rounded-lg bg-slate-100/60 border border-slate-200 p-2">
                     <p className="text-[11px] text-slate-500">Volume Loss</p>
                     <p className="font-bold text-slate-900">{bioAge.volume_loss_score ?? '—'}</p>
                   </div>
@@ -683,13 +719,13 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
             {skinType && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {skinType.fitzpatrick_type && (
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="p-2.5 rounded-lg bg-slate-100/80 border border-slate-200">
                     <span className="font-semibold text-slate-900">{skinType.fitzpatrick_type.type}: </span>
                     <span className="text-slate-600">{skinType.fitzpatrick_type.assessment}</span>
                   </div>
                 )}
                 {skinType.skin_character && (
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                  <div className="p-2.5 rounded-lg bg-slate-100/80 border border-slate-200">
                     <span className="font-semibold text-slate-900">{skinType.skin_character.type} Skin: </span>
                     <span className="text-slate-600">{skinType.skin_character.assessment}</span>
                   </div>
@@ -710,7 +746,7 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/50 space-y-3">
+            <div className="rounded-xl border border-slate-200 p-4 bg-slate-100/75 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Primary Diagnosis</p>
@@ -783,11 +819,13 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
             </CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {regionList.map((r) => (
-              <div key={r.key} className="rounded-xl border border-slate-200 p-3.5 bg-slate-50/50 space-y-2">
+            {regionList.map((r) => {
+              const sem = getSemanticColors(r.item.overall_score);
+              return (
+              <div key={r.key} className="rounded-xl border border-slate-200 p-3.5 bg-slate-100/75 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-slate-900">{r.label}</span>
-                  <Badge variant="outline" className="bg-white text-slate-700 text-xs tabular-nums">
+                  <Badge variant="outline" className={`text-xs tabular-nums ${sem.badge}`}>
                     {r.item.overall_score}/100
                   </Badge>
                 </div>
@@ -800,12 +838,13 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
                   ))}
                 </ul>
                 {r.item.treatment_focus && (
-                  <p className="text-[11px] font-medium text-slate-800 bg-slate-100 rounded-md px-2 py-1 border border-slate-200">
+                  <p className="text-[11px] font-medium text-slate-800 bg-slate-200/75 rounded-md px-2 py-1 border border-slate-300/70">
                     Focus: {r.item.treatment_focus}
                   </p>
                 )}
               </div>
-            ))}
+              );
+            })}
           </CardContent>
         </Card>
       )}
@@ -849,7 +888,7 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {detailedCategories.map((cat) => (
-              <div key={cat.title} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/30">
+              <div key={cat.title} className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-100/70">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">{cat.title}</h4>
                 <div className="space-y-2.5">
                   {Object.entries(cat.items).map(([key, val]: [string, any]) => {
@@ -861,7 +900,6 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
                         label={label}
                         value={val.score}
                         max={10}
-                        barClass={barClass}
                         subtitle={val.assessment}
                       />
                     );
@@ -885,7 +923,7 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-xs">
-                <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-100/80 border border-slate-200">
                   <span className="font-medium text-slate-700">Overall Confidence</span>
                   <Badge className="bg-slate-900 text-white">{aiConf.overall_confidence}</Badge>
                 </div>
@@ -918,7 +956,7 @@ function FacialDetailsSection({ data, barClass }: { data: any; barClass: string 
                 {[followUp.short_term_followup, followUp.medium_term_followup]
                   .filter(Boolean)
                   .map((fu: any, i: number) => (
-                    <div key={i} className="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/40">
+                    <div key={i} className="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-100/70">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-slate-900">
                           {i === 0 ? 'Short-Term Review' : 'Medium-Term Review'}
@@ -1064,15 +1102,16 @@ function HairDetailsSection({ data, barClass }: { data: any; barClass: string })
             const density = r.item?.hair_density?.follicles_per_cm2;
             const thickness = r.item?.hair_thickness?.average_thickness_microns;
             const ratio = r.item?.growth_cycle?.anagen_to_telogen_ratio;
+            const sem = getSemanticColors(r.item.region_health_score);
             return (
-              <div key={r.label} className="rounded-xl border border-slate-200 p-4 bg-slate-50/40 space-y-3">
+              <div key={r.label} className="rounded-xl border border-slate-200 p-4 bg-slate-100/70 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-slate-900">{r.label}</span>
-                  <Badge variant="outline" className="bg-slate-100 text-slate-800 border-slate-300 text-xs">
+                  <Badge variant="outline" className={`text-xs ${sem.badge}`}>
                     {r.item.region_health_score}/100
                   </Badge>
                 </div>
-                <MetricBar label="Region Health" value={r.item.region_health_score} max={100} barClass={barClass} />
+                <MetricBar label="Region Health" value={r.item.region_health_score} max={100} />
                 <div className="grid grid-cols-3 gap-2 text-center bg-white rounded-lg p-2 border border-slate-100 text-xs">
                   <div>
                     <p className="text-[10px] text-slate-400">Density</p>
@@ -1106,10 +1145,10 @@ function SkinDetailsSection({ data, barClass }: { data: any; barClass: string })
   const recs = data?.clinical_recommendations;
 
   const metrics = [
-    { label: 'Diagnostic Confidence', val: cs.diagnostic_confidence_score ?? data?.confidence_score ?? 90 },
-    { label: 'Lesion Severity', val: cs.severity_score ?? 38 },
-    { label: 'Composite Risk', val: cs.risk_composite_score ?? 22 },
-    { label: 'Treatment Urgency', val: cs.treatment_urgency_score ?? 35 },
+    { label: 'Diagnostic Confidence', val: cs.diagnostic_confidence_score ?? data?.confidence_score ?? 90, invert: false },
+    { label: 'Lesion Severity', val: cs.severity_score ?? 38, invert: true },
+    { label: 'Composite Risk', val: cs.risk_composite_score ?? 22, invert: true },
+    { label: 'Treatment Urgency', val: cs.treatment_urgency_score ?? 35, invert: true },
   ];
 
   return (
@@ -1124,7 +1163,7 @@ function SkinDetailsSection({ data, barClass }: { data: any; barClass: string })
           </CardHeader>
           <CardContent className="space-y-4">
             {metrics.map((m) => (
-              <MetricBar key={m.label} label={m.label} value={m.val} max={100} barClass={barClass} />
+              <MetricBar key={m.label} label={m.label} value={m.val} max={100} invertSemantic={m.invert} />
             ))}
             {(risk.malignancy_risk || risk.infection_risk || risk.progression_risk) && (
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">

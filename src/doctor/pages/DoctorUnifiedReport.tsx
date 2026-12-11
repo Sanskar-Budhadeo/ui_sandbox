@@ -881,6 +881,170 @@ export default function DoctorUnifiedReport() {
 
   const ReportIcon = getReportIcon(type || '');
 
+  const resolvePrintClinicBranding = async () => {
+    let resolvedClinicName: string | undefined = clinicName || undefined;
+    let resolvedClinicLogoUrl: string | null = clinicLogoUrl || null;
+
+    if (isDummyDoctorReportId(id)) {
+      return {
+        resolvedClinicName: resolvedClinicName || 'Aurora Skin & Wellness Clinic',
+        resolvedClinicLogoUrl,
+      };
+    }
+
+    if (!resolvedClinicLogoUrl && reportData?.session_id) {
+      const { data: sessionRow } = await supabase
+        .from('patient_scan_sessions')
+        .select('doctor_id')
+        .eq('id', reportData.session_id)
+        .maybeSingle();
+
+      if (sessionRow?.doctor_id) {
+        const { data: doctorProfile } = await supabase
+          .from('doctor_profiles')
+          .select('clinic_name, clinic_logo_url')
+          .eq('user_id', sessionRow.doctor_id)
+          .maybeSingle();
+
+        if (doctorProfile) {
+          resolvedClinicName = resolvedClinicName || doctorProfile.clinic_name || undefined;
+          resolvedClinicLogoUrl = resolvedClinicLogoUrl || doctorProfile.clinic_logo_url || null;
+        }
+      }
+    }
+
+    if (!resolvedClinicLogoUrl) {
+      const { data: { user: authUser } } = await supabase.auth.getUser();
+      if (authUser) {
+        const { data: profile } = await supabase
+          .from('doctor_profiles')
+          .select('clinic_name, clinic_logo_url')
+          .eq('user_id', authUser.id)
+          .maybeSingle();
+
+        if (profile) {
+          resolvedClinicName = resolvedClinicName || profile.clinic_name || undefined;
+          resolvedClinicLogoUrl = resolvedClinicLogoUrl || profile.clinic_logo_url || null;
+        }
+      }
+    }
+
+    return { resolvedClinicName, resolvedClinicLogoUrl };
+  };
+
+  const handleDownloadPdfReport = async () => {
+    if (!type || !reportData) return;
+    const safePatientName = patientName || 'Patient';
+
+    try {
+      const { printWindowPdf } = await import('@/utils/printWindowPdf');
+      const { FacialReportPrint } = await import('@/components/reports/facial/FacialReportPrint');
+      const { HairReportPrint } = await import('@/components/reports/hair/HairReportPrint');
+      const { TargetedSkinReportPrint } = await import('@/components/reports/skin/TargetedSkinReportPrint');
+
+      const { resolvedClinicName, resolvedClinicLogoUrl } = await resolvePrintClinicBranding();
+
+      let facialDataForPrint: any = reportData;
+      if (type === 'facial' && (reportData as any)?.unified_analysis_data) {
+        facialDataForPrint = {
+          ...reportData,
+          ...(reportData as any).unified_analysis_data,
+          created_at: reportData.created_at,
+          patient_id: reportData.patient_id,
+          id: reportData.id,
+        };
+      }
+
+      const reportTypeLabel = type === 'facial' ? 'Facial' : type === 'hair' ? 'Hair' : 'Targeted_Skin';
+      const filename = `${safePatientName}_${reportTypeLabel}_Report`;
+
+      let element: React.ReactElement;
+      if (type === 'facial') {
+        element = (
+          <FacialReportPrint
+            data={facialDataForPrint}
+            patientName={safePatientName}
+            clinicName={resolvedClinicName}
+            clinicLogoUrl={resolvedClinicLogoUrl}
+            created_at={facialDataForPrint.created_at}
+          />
+        );
+      } else if (type === 'hair') {
+        element = (
+          <HairReportPrint
+            analysis={reportData}
+            patientName={safePatientName}
+            clinicName={resolvedClinicName}
+            clinicLogoUrl={resolvedClinicLogoUrl}
+          />
+        );
+      } else {
+        element = (
+          <TargetedSkinReportPrint
+            analysisData={reportData}
+            patientName={safePatientName}
+            clinicName={resolvedClinicName}
+            clinicLogoUrl={resolvedClinicLogoUrl}
+          />
+        );
+      }
+
+      const success = await printWindowPdf(element, filename, {
+        settings: watermarkSettings,
+        scope: type === 'hair' ? 'hair_trichoscopy_reports' : 'diagnostic_reports',
+        logoUrl: resolvedClinicLogoUrl,
+        clinicName: resolvedClinicName,
+      });
+      if (!success) {
+        toast({
+          title: 'Pop-up Blocked',
+          description: 'Please allow pop-ups and try again.',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to generate PDF. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handlePrintReport = async () => {
+    if (!type || !reportData) return;
+    if (type === 'hair') {
+      await handleDownloadPdfReport();
+      return;
+    }
+
+    try {
+      const { resolvedClinicName, resolvedClinicLogoUrl } = await resolvePrintClinicBranding();
+      const printDataKey = `print-report-${resolvedReportId}-${Date.now()}`;
+      const payload = {
+        reportData,
+        patientName: patientName || 'Patient',
+        clinicName: resolvedClinicName || '',
+        clinicLogoUrl: resolvedClinicLogoUrl || null,
+        type,
+      };
+
+      localStorage.setItem(printDataKey, JSON.stringify(payload));
+      localStorage.setItem(`${printDataKey}:ttl`, String(Date.now() + 2 * 60 * 1000));
+
+      const url = `/doctor/report/print/${type}/${resolvedReportId}?key=${encodeURIComponent(printDataKey)}`;
+      window.open(url, '_blank', 'noopener');
+    } catch (error) {
+      console.error('[Print] Error preparing print data:', error);
+      toast({
+        title: 'Print Failed',
+        description: 'Could not prepare report for printing',
+        variant: 'destructive',
+      });
+    }
+  };
+
   if (isModern && !isProcedureSession && (type === 'facial' || type === 'hair' || type === 'skin')) {
     return (
       <>
@@ -897,7 +1061,8 @@ export default function DoctorUnifiedReport() {
           onBack={handleClose}
           onSwitchToClassic={() => setViewMode('classic')}
           onOpenVoiceRx={() => setVoiceRxOpen(true)}
-          onPrint={() => window.print()}
+          onPrint={handlePrintReport}
+          onDownloadPdf={handleDownloadPdfReport}
         />
         {voiceRxOpen && (
           <QuickPrescriptionDialog
