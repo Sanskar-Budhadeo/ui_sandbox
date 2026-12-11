@@ -26,6 +26,9 @@ import { useDoctorHeaderActions } from '@/doctor/components/layout/DoctorLayout'
 import { ReportsHeaderActions } from '@/doctor/components/ReportsHeaderActions';
 import { DateRange } from 'react-day-picker';
 import { deriveReportList } from '@/lib/reportListFilters';
+import { DUMMY_DOCTOR_REPORTS } from '@/doctor/data/dummyDoctorReports';
+import { useReportsViewMode } from '@/doctor/hooks/useReportsViewMode';
+import { ModernDoctorReportsView } from '@/doctor/components/ModernDoctorReportsView';
 
 interface ReportData {
   id: string;
@@ -51,6 +54,7 @@ export default function DoctorReports() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const { setActions, clearActions } = useDoctorHeaderActions();
+  const { isModern, setViewMode } = useReportsViewMode();
   
   const [reports, setReports] = useState<ReportData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -124,7 +128,7 @@ export default function DoctorReports() {
       }
 
       if (!relationships || relationships.length === 0) {
-        setReports([]);
+        if (activeScope.current === scope) setReports(DUMMY_DOCTOR_REPORTS);
         setIsLoading(false);
         return;
       }
@@ -144,7 +148,10 @@ export default function DoctorReports() {
         .select('id').eq('clinic_id', clinicId).in('patient_id', patientIds);
       if (sessionsError) throw sessionsError;
       const ownedSessionIds = (ownedSessions || []).map(s => s.id);
-      if (!ownedSessionIds.length) return;
+      if (!ownedSessionIds.length) {
+        if (activeScope.current === scope) setReports(DUMMY_DOCTOR_REPORTS);
+        return;
+      }
       // Load facial analyses
       const { data: facialAnalyses } = await supabase
         .from('comprehensive_facial_analysis')
@@ -299,7 +306,9 @@ export default function DoctorReports() {
       // Sort all reports by date (newest first)
       allReports.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
       
-      if (activeScope.current === scope) setReports(allReports);
+      if (activeScope.current === scope) {
+        setReports(allReports.length > 0 ? allReports : DUMMY_DOCTOR_REPORTS);
+      }
     } catch (error) {
       console.error('Error loading reports:', error);
       toast({
@@ -367,8 +376,37 @@ export default function DoctorReports() {
     );
   }
 
+  if (isModern) {
+    return (
+      <ModernDoctorReportsView
+        filteredReports={filteredReports}
+        reportCounts={reportCounts}
+        selectedReportType={selectedReportType}
+        onSelectReportType={setSelectedReportType}
+        searchTerm={searchTerm}
+        onViewReport={handleViewReport}
+        onViewPatient={handleViewPatient}
+        onManagePatients={() => navigate('/doctor/patients')}
+        onSwitchToClassic={() => setViewMode('classic')}
+        userId={user?.id}
+        onReload={loadAllReports}
+      />
+    );
+  }
+
   return (
     <div className="h-full flex flex-col space-y-4 overflow-hidden">
+      <div className="flex justify-end flex-shrink-0">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setViewMode('modern')}
+          className="h-7 px-2.5 text-xs"
+        >
+          Switch to Optimized View
+        </Button>
+      </div>
 
       {/* Report Type Tabs */}
       <div className="flex-1 min-h-0">

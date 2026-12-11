@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#faf5ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect x="24" y="24" width="552" height="402" rx="16" fill="#ffffff" stroke="#ddd6fe" stroke-width="2"/>
+  <text x="48" y="60" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#5b21b6">TARGETED SKIN — DERMOSCOPIC VIEW</text>
+  <text x="48" y="82" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#64748b">High-resolution macro capture · Lesion boundary &amp; pigmentation</text>
+  <!-- Skin patch -->
+  <rect x="76" y="118" width="280" height="236" rx="14" fill="#f3d5c0" stroke="#c4b5fd" stroke-width="2"/>
+  <!-- Lesion / target region -->
+  <path d="M195 215 C208 188, 250 186, 265 210 C278 232, 262 268, 232 272 C202 275, 182 242, 195 215 Z" fill="#b47b5c" opacity="0.75" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3"/>
+  <circle cx="228" cy="228" r="56" fill="none" stroke="#8b5cf6" stroke-width="1.5"/>
+  <!-- Scale bar -->
+  <line x1="96" y1="330" x2="156" y2="330" stroke="#334155" stroke-width="2"/>
+  <text x="96" y="322" font-family="system-ui, sans-serif" font-size="10" fill="#334155">5 mm</text>
+  <!-- Assessment box -->
+  <rect x="382" y="136" width="166" height="190" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="398" y="164" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Target Region</text>
+  <text x="398" y="192" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Border: Well-defined</text>
+  <text x="398" y="216" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Pigment: Uniform</text>
+  <text x="398" y="240" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Vascularity: Mild</text>
+  <text x="398" y="268" font-family="system-ui, sans-serif" font-size="11" fill="#7c3aed" font-weight="600">Status: Reviewed</text>
+  <text x="48" y="404" font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">Dummy dermoscopy preview image · Replace with patient capture</text>
+</svg>

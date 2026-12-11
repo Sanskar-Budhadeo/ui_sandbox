@@ -18,12 +18,14 @@ interface DateRangePickerProps {
   date: DateRange | undefined;
   setDate: (date: DateRange | undefined) => void;
   className?: string;
+  buttonClassName?: string;
 }
 
 export function DateRangePicker({
   date,
   setDate,
   className,
+  buttonClassName,
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -63,7 +65,8 @@ export function DateRangePicker({
             type="button"
             className={cn(
               "w-full justify-start text-left font-normal bg-white/80 backdrop-blur-sm shadow-sm border border-gray-200 hover:bg-white transition-colors hover:shadow",
-              !date && "text-gray-500"
+              !date && "text-gray-500",
+              buttonClassName
             )}
           >
               <CalendarIcon className="mr-2 h-4 w-4 text-gray-500" />

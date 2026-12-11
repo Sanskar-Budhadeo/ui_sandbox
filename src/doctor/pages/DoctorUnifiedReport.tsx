@@ -47,6 +47,9 @@ import { useReportLayout } from '@/hooks/useReportLayout';
 import { useClinicWatermarkSettings } from '@/hooks/useClinicWatermarkSettings';
 import { WatermarkLayer } from '@/lib/print/watermark';
 import '@/components/reports/print-styles.css';
+import { getDummyDoctorReportDetail, isDummyDoctorReportId } from '@/doctor/data/dummyDoctorReports';
+import { useReportsViewMode } from '@/doctor/hooks/useReportsViewMode';
+import { ModernUnifiedReportView } from '@/doctor/components/ModernUnifiedReportView';
 
 type ReportType = 'facial' | 'hair' | 'skin';
 
@@ -86,6 +89,7 @@ export default function DoctorUnifiedReport() {
   const navigate = useNavigate();
   const { user, isDoctor, loading } = useDoctorAuth();
   const { toast } = useToast();
+  const { isModern, setViewMode } = useReportsViewMode();
 
   // Action availability (Print / Download / WhatsApp) is governed from
   // Super Admin → AI Prompts & Report Studio (report_layouts.settings).
@@ -190,6 +194,17 @@ export default function DoctorUnifiedReport() {
 
   const loadReport = async () => {
     if (!type || !id) return;
+
+    if (isDummyDoctorReportId(id)) {
+      const dummy = getDummyDoctorReportDetail(type, id);
+      if (dummy) {
+        setReportData(dummy.record);
+        setPatientName(dummy.patientName);
+        setPatientPhone(dummy.patientPhone);
+        setIsLoading(false);
+        return;
+      }
+    }
 
     try {
       if (!['facial', 'hair', 'skin'].includes(type)) {
@@ -866,6 +881,37 @@ export default function DoctorUnifiedReport() {
 
   const ReportIcon = getReportIcon(type || '');
 
+  if (isModern && !isProcedureSession && (type === 'facial' || type === 'hair' || type === 'skin')) {
+    return (
+      <>
+        <ModernUnifiedReportView
+          type={type}
+          reportData={reportData}
+          patientName={patientName}
+          patientPhone={patientPhone}
+          clinicName={clinicName}
+          clinicLogoUrl={clinicLogoUrl}
+          allowPrint={allowPrint}
+          allowDownload={allowDownload}
+          allowShare={allowShare}
+          onBack={handleClose}
+          onSwitchToClassic={() => setViewMode('classic')}
+          onOpenVoiceRx={() => setVoiceRxOpen(true)}
+          onPrint={() => window.print()}
+        />
+        {voiceRxOpen && (
+          <QuickPrescriptionDialog
+            open={voiceRxOpen}
+            onOpenChange={setVoiceRxOpen}
+            patientId={patientId || reportData?.patient_id || ''}
+            patientName={patientName}
+            sessionId={reportData?.session_id || sessionId || undefined}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleClose(); }}>
@@ -906,6 +952,15 @@ export default function DoctorUnifiedReport() {
             </div>
             
             <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setViewMode('modern')}
+                className="h-8 text-xs"
+              >
+                Modern View
+              </Button>
               {/* Multi-Session Timeline Button */}
               {reportData && sessionId && patientId && (
                 <Button
