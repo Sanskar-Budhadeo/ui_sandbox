@@ -35,14 +35,14 @@ import { calendarStatusVisible } from '@/lib/calendarMove';
 import { calendarDayHours, isSlotOutsideClinicHours, isSlotInClinicBreak, type CalendarDayHoursResult } from '@/lib/calendarBusinessHours';
 import { useCalendarAutoAdjust } from './useCalendarAutoAdjust';
 
-const QUICK_STATUS_PILLS: { label: string; statuses: AppointmentStatus[] }[] = [
-  { label: 'All', statuses: [] },
-  { label: 'Confirmed', statuses: ['booked', 'confirmed'] },
-  { label: 'Arrived', statuses: ['checked_in', 'ai_scan', 'scan_done'] },
-  { label: 'In-Room', statuses: ['in_progress'] },
-  { label: 'Completed', statuses: ['completed', 'pay_pending'] },
-  { label: 'No-Show', statuses: ['no_show'] },
-  { label: 'Cancelled / Dropped', statuses: ['cancelled', 'dropped', 'voided'] },
+const QUICK_STATUS_PILLS: { label: string; title?: string; dotClass: string; statuses: AppointmentStatus[] }[] = [
+  { label: 'All', dotClass: 'bg-foreground/60', statuses: [] },
+  { label: 'Confirmed', dotClass: 'bg-sky-500', statuses: ['booked', 'confirmed'] },
+  { label: 'Arrived', dotClass: 'bg-emerald-500', statuses: ['checked_in', 'ai_scan', 'scan_done'] },
+  { label: 'In-Room', dotClass: 'bg-violet-500', statuses: ['in_progress'] },
+  { label: 'Completed', dotClass: 'bg-green-600', statuses: ['completed', 'pay_pending'] },
+  { label: 'No-Show', dotClass: 'bg-amber-500', statuses: ['no_show'] },
+  { label: 'Cancelled', title: 'Cancelled / Dropped', dotClass: 'bg-rose-500', statuses: ['cancelled', 'dropped', 'voided'] },
 ];
 import { printAppointmentSlip, printAllSlipsForAppointment } from '@/lib/printSlip';
 import { VoidAppointmentDialog } from './VoidAppointmentDialog';
@@ -69,6 +69,7 @@ import { useBranchContext } from '@/contexts/BranchContext';
 import { useDoctorAuth } from '@/doctor/hooks/useDoctorAuth';
 import { useResizeColumns, useResizeRows } from '@/hooks/useResizeColumns';
 import { useIsTablet } from '@/hooks/useIsTablet';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { useColumnOrder } from './hooks/useColumnOrder';
 import { RotateCcw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -189,6 +190,7 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
   const { user } = useDoctorAuth();
   const { selectedBranchId, setSelectedBranchId } = useBranchContext();
   const isTablet = useIsTablet();
+  const isMobile = useIsMobile();
   
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [gridDatePickerOpen, setGridDatePickerOpen] = useState(false);
@@ -682,10 +684,11 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
   // With Auto Adjust on, each overlapping booking lane gets ~165px so names and IDs stay readable.
   const getColumnWidth = (resourceId: string): number => {
     const base = baseColumnWidth(resourceId);
-    if (!autoAdjust) return base;
+    const mobileFloor = isMobile && sortedResources.length > 1 ? Math.max(base, 240) : base;
+    if (!autoAdjust) return mobileFloor;
     let maxLanes = 1;
     assignLanes(getAppointmentsForResource(resourceId)).forEach(l => { if (l.laneCount > maxLanes) maxLanes = l.laneCount; });
-    return Math.max(base, maxLanes * 165);
+    return Math.max(mobileFloor, maxLanes * 165);
   };
 
   // Calculate utilization per resource
@@ -1263,7 +1266,7 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
 
   return (
     <CalendarClinicContext.Provider value={clinicId}>
-    <div className="flex flex-col h-full min-w-0 max-w-full bg-background/50 relative">
+    <div className="flex flex-col h-full min-w-0 max-w-full bg-white dark:bg-card rounded-2xl border border-neutral-200 dark:border-border shadow-[0_2px_10px_rgba(0,0,0,0.04)] overflow-hidden relative">
       {procCheckIn && (
         <ProcedureCheckInDialog
           open={!!procCheckIn}
@@ -1475,6 +1478,62 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
       )}
 
 
+      {/* Mobile compact toolbar when desktop header is injected via layout */}
+      {hideHeader && (
+        <div className="md:hidden flex flex-col gap-1.5 px-2.5 py-2 border-b border-neutral-200 dark:border-border/50 bg-white dark:bg-background/95 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex items-center bg-[#FAF8F4] dark:bg-muted/60 rounded-lg p-0.5 border border-neutral-200 dark:border-border/30 shrink-0">
+              <button
+                type="button"
+                onClick={handlePrevDay}
+                className="w-7 h-7 !min-w-0 !min-h-0 flex items-center justify-center rounded-md hover:bg-neutral-950 hover:text-white transition-all duration-150"
+                aria-label="Previous day"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <span className="px-2 text-xs font-semibold text-neutral-900 dark:text-foreground whitespace-nowrap">
+                {format(selectedDate, 'EEE, dd MMM')}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextDay}
+                className="w-7 h-7 !min-w-0 !min-h-0 flex items-center justify-center rounded-md hover:bg-neutral-950 hover:text-white transition-all duration-150"
+                aria-label="Next day"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 ml-auto shrink-0">
+              <div className="bg-neutral-100 dark:bg-muted/60 p-0.5 rounded-lg flex text-[11px] font-medium border border-neutral-200 dark:border-border/30">
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('by_provider')}
+                  className={cn('px-2 py-1 !min-h-0 rounded-md transition-all duration-150', viewMode === 'by_provider' ? 'bg-neutral-950 text-white shadow-sm font-semibold' : 'text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950')}
+                >
+                  Providers
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('by_room')}
+                  className={cn('px-2 py-1 !min-h-0 rounded-md transition-all duration-150', viewMode === 'by_room' ? 'bg-neutral-950 text-white shadow-sm font-semibold' : 'text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950')}
+                >
+                  Rooms
+                </button>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                className="h-7 !min-h-0 px-2.5 rounded-lg text-xs gap-1 bg-neutral-950 hover:bg-neutral-800 hover:shadow-md transition-all duration-150 text-white font-semibold"
+                onClick={() => onQuickBook ? onQuickBook() : setIsNewBookingOpen(true)}
+              >
+                <Plus size={13} /> Book
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Filters Panel */}
       <CalendarFiltersPanel
         isOpen={filtersOpen}
@@ -1503,19 +1562,26 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
             <button
               key={pill.label}
               type="button"
+              title={pill.title || pill.label}
               onClick={() => setStatusFilters(active && pill.statuses.length ? [] : pill.statuses)}
-              className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors',
-                active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background text-muted-foreground hover:text-foreground')}
+              className={cn(
+                'rounded-lg px-2.5 py-1 !min-h-0 text-xs font-medium transition-all duration-150 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5',
+                active
+                  ? 'bg-neutral-950 text-white shadow-sm hover:bg-neutral-800'
+                  : count === 0
+                    ? 'bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-muted-foreground/70'
+                    : 'bg-white border border-neutral-200 text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm'
+              )}
             >
-              {pill.label} <span className="opacity-70">({count})</span>
+              <span className={cn('w-2 h-2 rounded-full shrink-0', active ? 'bg-white' : pill.dotClass)} />
+              <span>{pill.label}</span>
+              <span className={cn('text-[11px] tabular-nums font-semibold', active ? 'text-neutral-300' : 'text-current opacity-70')}>{count}</span>
             </button>
           );
         });
-        if (statusSlot) return createPortal(pills, statusSlot);
         return (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1.5 border-b">
-            <div className="flex flex-wrap items-center gap-1.5">{pills}</div>
-            <StatusLegendBar className="!h-auto !bg-transparent !border-0 !px-0 flex-wrap gap-x-3 gap-y-1" />
+          <div className="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-muted/20 border-b border-neutral-200 dark:border-border shrink-0">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 w-full">{pills}</div>
           </div>
         );
       })()}
@@ -1527,7 +1593,7 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
         onScrollCapture={() => { hasUserScrolledRef.current = true; }}
       >
         {layoutMode === 'vertical_day' ? (
-        <div className="flex min-w-full pr-3 relative">
+        <div className="flex min-w-full relative">
           <NowLine
             selectedDate={selectedDate}
             startHour={config.startHour}
@@ -1537,12 +1603,12 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
             minuteToY={minuteToY}
           />
 
-          {/* Time Column — Gradient background */}
-          <div className="sticky left-0 z-30 border-r border-border/30 w-16 flex-shrink-0 shadow-lg" style={{ paddingTop: '42px', background: 'linear-gradient(180deg, hsl(var(--muted)) 0%, hsl(var(--background)) 100%)' }}>
+          {/* Time Column */}
+          <div className="sticky left-0 z-30 border-r border-neutral-200 dark:border-border/30 w-14 sm:w-16 flex-shrink-0 bg-white dark:bg-muted/40" style={{ paddingTop: '58px' }}>
             {timeSlots.map((slot, index) => (
               <div 
                 key={slot.time} 
-                className={cn("border-b border-border/30 text-center font-medium relative group/row", slotHeights[index] === BREAK_ROW_HEIGHT ? 'bg-muted/60 overflow-hidden' : 'pt-1')}
+                className={cn("border-b text-center font-medium relative group/row", slot.minute === 0 ? 'border-neutral-200 dark:border-border/30' : 'border-neutral-100 dark:border-border/15', slotHeights[index] === BREAK_ROW_HEIGHT ? 'bg-neutral-100 dark:bg-muted/60 overflow-hidden' : 'pt-1')}
                 style={{ height: `${slotHeights[index]}px` }}
               >
                 {slotHeights[index] === BREAK_ROW_HEIGHT ? (
@@ -1550,12 +1616,12 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                     <span className="block text-[8px] leading-[12px] uppercase tracking-wider text-muted-foreground">Break</span>
                   ) : null
                 ) : slot.minute === 0 ? (
-                  <span className="text-[11px] font-semibold text-foreground/70">
+                  <span className="text-[11px] font-semibold text-[#3D4A42] dark:text-foreground/70 tabular-nums">
                     {format(new Date().setHours(slot.hour, 0, 0, 0), 'h:mm a')}
                   </span>
                 ) : (
-                  <span className="text-[9px] text-muted-foreground/50">
-                    {slot.minute}
+                  <span className="text-[9px] text-[#9A9389] dark:text-muted-foreground/50 tabular-nums">
+                    :{slot.minute}
                   </span>
                 )}
                 
@@ -1577,9 +1643,9 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
           </div>
 
           {/* Grid Columns */}
-          <div className="flex-1 shrink-0">
-              {/* Headers share the body's fixed resource widths and scroll container. */}
-            <div ref={headerRowRef} className="flex w-max min-w-full h-[42px] border-b border-border/30 sticky top-0 glass-surface z-20 shadow-sm flex-nowrap">
+          <div className="flex-1 min-w-0">
+              {/* Headers share the body's proportional resource widths and scroll container. */}
+            <div ref={headerRowRef} className="flex w-full min-w-max h-[58px] border-b border-neutral-200 dark:border-border/30 sticky top-0 bg-white/95 dark:bg-card/95 backdrop-blur-sm z-20 flex-nowrap">
               <div ref={liveRegionRef} role="status" aria-live="polite" aria-atomic="true" className="sr-only" />
               <p id="calendar-reorder-instructions" className="sr-only">
                 Use arrow keys to move focus between columns. Press space to pick up a column, then arrow left or right to move it. Press space again to drop, or escape to cancel.
@@ -1639,7 +1705,7 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                       draggedColumnId === resource.id && "opacity-40",
                       keyboardGrabbedId === resource.id && "ring-2 ring-primary bg-primary/10"
                     )}
-                    style={{ width: `${getColumnWidth(resource.id)}px`, minWidth: `${getColumnWidth(resource.id)}px` }}
+                    style={{ flex: `${getColumnWidth(resource.id)} 0 ${getColumnWidth(resource.id)}px`, minWidth: `${getColumnWidth(resource.id)}px` }}
                     title="Drag or press space to reorder column"
                   >
                     {dropIndicator?.targetId === resource.id && dropIndicator.side === 'left' && (
@@ -1649,9 +1715,9 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                       <div className="absolute right-0 top-0 bottom-0 w-1 bg-primary rounded-full shadow-[0_0_10px_hsl(var(--primary))] pointer-events-none z-20 animate-in fade-in" />
                     )}
                     <GripVertical className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-muted-foreground/80 transition-colors flex-shrink-0" />
-                    <Avatar className="w-7 h-7 flex-shrink-0 ring-2 ring-primary/10 hidden 2xl:flex">
+                    <Avatar className="w-8 h-8 flex-shrink-0 ring-1 ring-[#1B4332]/15 dark:ring-primary/20 flex">
                       <AvatarImage src={resource.avatarUrl} />
-                      <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
+                      <AvatarFallback className="text-xs bg-[#E8F0EC] text-[#1B4332] dark:bg-primary/10 dark:text-primary font-bold">
                         {resource.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
                       </AvatarFallback>
                     </Avatar>
@@ -1677,8 +1743,8 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                     >
                       <BarChart3 className="w-3.5 h-3.5 text-primary" />
                     </button>
-                      <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider flex items-center gap-2">
-                        <span>{resource.type === 'doctor' ? (resource.role === 'therapist' ? (resource.roleLabel || 'Therapist') : 'Doctor') : 'Room'}</span>
+                      <div className="text-[11px] text-[#6B726D] dark:text-muted-foreground font-medium flex items-center gap-2 whitespace-nowrap">
+                        <span className="whitespace-nowrap">{resource.type === 'doctor' ? (resource.role === 'therapist' ? (resource.roleLabel || 'Therapist') : resource.roleLabel === 'FRONT DESK' ? 'Front Desk' : 'Doctor') : 'Room'}</span>
                         {/* Utilization as mini progress bar */}
                         <div className="ml-auto flex-shrink-0 flex items-center gap-1.5">
                           <div className="w-8 h-1.5 bg-muted rounded-full overflow-hidden">
@@ -1723,12 +1789,12 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
             {/* Grid Body */}
             {resources.length > 0 && (
               <div className="relative">
-                <div className="flex absolute inset-0 z-0">
+                <div className="flex w-full min-w-max absolute inset-0 z-0">
                   {sortedResources.map(resource => (
                     <div 
                       key={resource.id} 
                       className="border-r border-border/20 bg-background/50 relative"
-                      style={{ width: `${getColumnWidth(resource.id)}px`, minWidth: `${getColumnWidth(resource.id)}px` }}
+                      style={{ flex: `${getColumnWidth(resource.id)} 0 ${getColumnWidth(resource.id)}px`, minWidth: `${getColumnWidth(resource.id)}px` }}
                     >
                       {resource.isAvailable === false && (
                         <div
@@ -1774,14 +1840,14 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                             title={isOffHours ? (isBreak ? 'Clinic break (closed)' : isOutsideClinic ? 'Outside clinic hours' : 'Outside scheduled working hours') : undefined}
                             className={cn(
                               'border-b relative group transition-all duration-100 select-none',
-                              slot.minute === 0 ? 'border-border/40' : 'border-border/15 border-dashed',
-                              slot.minute === 0 && 'bg-muted/20',
-                              isOffHours && !isOccupied && 'bg-muted/35 cursor-not-allowed opacity-75',
-                              isBreak && 'bg-muted/70 border-border/0',
-                              !isOccupied && !isOffHours && !draggedAppointment && 'cursor-pointer hover:bg-primary/8',
-                              isHovered && 'bg-primary/10 ring-1 ring-inset ring-primary/20',
-                              isDropTarget && 'bg-primary/20 ring-2 ring-inset ring-primary',
-                              isInSelection && 'bg-primary/25 ring-2 ring-inset ring-primary z-10',
+                              slot.minute === 0 ? 'border-neutral-200 dark:border-border/40' : 'border-neutral-100 dark:border-border/15 border-dashed',
+                              slot.minute === 0 && 'bg-white dark:bg-muted/20',
+                              isOffHours && !isOccupied && 'bg-neutral-50/80 dark:bg-muted/35 cursor-not-allowed opacity-75',
+                              isBreak && 'bg-neutral-100/80 dark:bg-muted/70 border-border/0',
+                              !isOccupied && !isOffHours && !draggedAppointment && 'cursor-pointer hover:bg-neutral-950/[0.03]',
+                              isHovered && 'bg-neutral-950/[0.05] ring-1 ring-inset ring-neutral-900/15',
+                              isDropTarget && 'bg-neutral-950/10 ring-2 ring-inset ring-neutral-900',
+                              isInSelection && 'bg-neutral-950/15 ring-2 ring-inset ring-neutral-900 z-10',
                               selectionState.isSelecting && !isOccupied && !isOffHours && 'cursor-ns-resize'
                             )}
                             style={{
@@ -1819,7 +1885,7 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                             )}
                             {isHovered && !selectionState.isSelecting && (
                               <div className="absolute inset-0 flex items-center justify-center gap-1 animate-in fade-in duration-150">
-                                <div className="flex items-center gap-1 bg-primary text-primary-foreground px-2 py-0.5 rounded text-[10px] font-medium shadow-sm">
+                                <div className="flex items-center gap-1 bg-neutral-950 text-white px-2.5 py-0.5 rounded-md text-[10px] font-medium shadow-sm">
                                   <Plus size={10} />
                                   <span>Drag to select</span>
                                 </div>
@@ -1844,12 +1910,12 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
                   className="relative z-10 pointer-events-none" 
                   style={{ height: `${totalHeight}px` }}
                 >
-                  <div className="flex h-full">
+                  <div className="flex w-full min-w-max h-full">
                     {sortedResources.map(resource => (
                       <div 
                         key={resource.id} 
                         className="relative pointer-events-none"
-                        style={{ width: `${getColumnWidth(resource.id)}px`, minWidth: `${getColumnWidth(resource.id)}px` }}
+                        style={{ flex: `${getColumnWidth(resource.id)} 0 ${getColumnWidth(resource.id)}px`, minWidth: `${getColumnWidth(resource.id)}px` }}
                       >
                         {(() => {
                           const appts = getAppointmentsForResource(resource.id);

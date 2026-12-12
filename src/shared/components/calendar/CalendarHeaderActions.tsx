@@ -1,5 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, ChevronLeft, ChevronRight, Calendar, Filter, Info, FileText, IndianRupee, RotateCcw, UserPlus, Receipt, Syringe, Package, LayoutGrid, Rows3, List, CalendarDays, CalendarRange, Check, Clock, MonitorPlay, MessageCircle, MessageSquare, type LucideIcon } from 'lucide-react';
+import {
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Calendar,
+  Filter,
+  Info,
+  FileText,
+  IndianRupee,
+  RotateCcw,
+  UserPlus,
+  Receipt,
+  Syringe,
+  Package,
+  LayoutGrid,
+  Rows3,
+  List,
+  CalendarDays,
+  CalendarRange,
+  Check,
+  Clock,
+  MonitorPlay,
+  MessageCircle,
+  MessageSquare,
+  SlidersHorizontal,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,11 +39,17 @@ import { DateRange } from 'react-day-picker';
 import { ViewMode } from '@/components/calendar/types';
 import { LayoutMode } from '@/components/calendar/views/types';
 import { AddPatientDialog } from '@/components/doctor/AddPatientDialog';
-import { LanguageSelector } from '@/components/translation/LanguageSelector';
 import { HeaderActionsContainer } from '@/shared/components/layout/HeaderActionsContainer';
 import { CalendarPatientSearch } from '@/components/calendar/CalendarPatientSearch';
 import { SchedulerAppointment } from '@/components/calendar/types';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 import { WaitlistManagementDialog } from '@/shared/components/calendar/WaitlistManagementDialog';
 import { useCalendarAutoAdjust } from '@/components/calendar/useCalendarAutoAdjust';
@@ -91,6 +124,14 @@ interface CalendarHeaderActionsProps {
   branchId?: string | null;
 }
 
+const LAYOUT_OPTIONS: { mode: LayoutMode; label: string; Icon: LucideIcon }[] = [
+  { mode: 'vertical_day', label: 'Vertical Day', Icon: LayoutGrid },
+  { mode: 'horizontal_day', label: 'Horizontal Day', Icon: Rows3 },
+  { mode: 'list', label: 'List', Icon: List },
+  { mode: 'vertical_week', label: 'Week (Vertical)', Icon: CalendarDays },
+  { mode: 'horizontal_week', label: 'Week (Horizontal)', Icon: CalendarRange },
+];
+
 export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
   viewMode,
   onViewModeChange,
@@ -108,7 +149,6 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
   filterCount = 0,
   legendsOpen,
   onLegendsToggle,
-  searchQuery = '',
   onSearchChange,
   appointments = [],
   onJumpToAppointment,
@@ -135,13 +175,17 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
     enabled: !!clinicId,
     refetchInterval: 60000,
     queryFn: async () => {
-      let q = supabase.from('appointment_waitlist').select('id', { count: 'exact', head: true })
-        .eq('clinic_id', clinicId as string).in('status', ['waiting', 'offered']);
+      let q = supabase
+        .from('appointment_waitlist')
+        .select('id', { count: 'exact', head: true })
+        .eq('clinic_id', clinicId as string)
+        .in('status', ['waiting', 'offered']);
       if (branchId && branchId !== 'all') q = q.eq('branch_id', branchId);
       const { count } = await q;
       return count ?? 0;
     },
   });
+
   const isList = pageView === 'list';
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const { autoAdjust, toggleAutoAdjust } = useCalendarAutoAdjust();
@@ -161,58 +205,42 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
     onDateChange?.(date);
   };
 
+  const clinicalCareActions = [
+    { label: 'Procedure', Icon: Syringe, onClick: onBookProcedure },
+    { label: 'Sell Package', Icon: Package, onClick: onSellPackage },
+  ].filter((a): a is { label: string; Icon: LucideIcon; onClick: () => void } => Boolean(a.onClick));
+
+  const billingActions = [
+    { label: 'Invoice', Icon: FileText, onClick: onCreateInvoice },
+    { label: 'Collect', Icon: IndianRupee, onClick: onCollectPayment },
+    { label: 'Refund', Icon: RotateCcw, onClick: onRefund },
+    { label: 'Expense', Icon: Receipt, onClick: onAddExpense },
+  ].filter((a): a is { label: string; Icon: LucideIcon; onClick: () => void } => Boolean(a.onClick));
+
+  const hasBillingMenu =
+    clinicalCareActions.length > 0 || billingActions.length > 0 || (quickAddItems && quickAddItems.length > 0);
+
   return (
-    <HeaderActionsContainer className="w-full flex-wrap gap-2">
-      {/* Global patient search — also live-filters the grid via onTermChange */}
-      {!isList && !hideSearch && (
-        <CalendarPatientSearch
-          appointments={appointments}
-          onJumpToAppointment={onJumpToAppointment}
-          onTermChange={onSearchChange}
-          className="order-1 w-[220px] md:w-[280px] shrink-0"
-        />
-      )}
+    <HeaderActionsContainer className="w-full flex-col items-stretch gap-1">
+      {/* Single-Row Command Bar on desktop (wraps cleanly on tablet/mobile) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 w-full min-w-0">
+        {/* Left Group: Search, Date Navigation, View Switchers, Filters */}
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          {!isList && !hideSearch && (
+            <CalendarPatientSearch
+              appointments={appointments}
+              onJumpToAppointment={onJumpToAppointment}
+              onTermChange={onSearchChange}
+              className="w-[190px] sm:w-[220px] shrink-0"
+            />
+          )}
 
-
-      <div className="flex flex-wrap items-center gap-2 min-w-0 w-full">
-      {clinicId && <div className="order-4"><LiveWhatsAppInquiries key={clinicId} clinicId={clinicId} /></div>}
-      {/* Page view switcher — List vs Calendar (placed at Row 3 left in calendar mode so Row 2 layout stays intact) */}
-      {pageView && onPageViewChange && (
-        <>
-          <div className={cn(isList ? 'order-2' : 'order-[7]', 'bg-muted/60 backdrop-blur-sm p-0.5 rounded-full flex text-xs font-medium shrink-0')}>
-            <button
-              type="button"
-              onClick={() => onPageViewChange('list')}
-              className={cn(
-                'px-2.5 py-1 rounded-full transition-all duration-200 flex items-center gap-1',
-                isList ? 'bg-background text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <List size={12} /> List
-            </button>
-            <button
-              type="button"
-              onClick={() => onPageViewChange('calendar')}
-              className={cn(
-                'px-2.5 py-1 rounded-full transition-all duration-200 flex items-center gap-1',
-                !isList ? 'bg-background text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <CalendarDays size={12} /> Calendar
-            </button>
-          </div>
-          {isList && <div className="order-2 h-5 w-px bg-border shrink-0" />}
-        </>
-      )}
-
-        {/* Date + filters group (Providers/Rooms view switcher moved to the end) */}
-        {!isList && (
-          <div className="order-2 flex items-center gap-2 shrink-0">
-            {/* Date Navigation — Glass pill */}
-            <div className="flex items-center bg-muted/60 backdrop-blur-sm rounded-full p-0.5 shrink-0">
+          {/* Date Navigation */}
+          {!isList && (
+            <div className="flex items-center bg-[#FAF8F4] dark:bg-muted/60 rounded-lg p-0.5 shrink-0 border border-neutral-200 dark:border-border/40">
               <button
                 onClick={onPrevDay}
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-background transition"
+                className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-950 hover:text-white dark:hover:bg-background text-neutral-800 dark:text-foreground transition-all duration-150"
                 title="Previous day"
                 type="button"
               >
@@ -224,14 +252,18 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
                   <button
                     type="button"
                     className={cn(
-                      "px-2.5 py-1 font-medium text-xs flex items-center gap-1.5 rounded-full transition cursor-pointer select-none",
-                      datePopoverOpen ? "bg-background text-primary shadow-sm" : "hover:bg-background/80 text-foreground"
+                      'px-2.5 py-1 font-semibold text-xs flex items-center gap-1.5 rounded-md transition-all duration-150 cursor-pointer select-none',
+                      datePopoverOpen
+                        ? 'bg-neutral-950 text-white dark:bg-background dark:text-primary'
+                        : 'hover:bg-neutral-200/70 text-neutral-900 dark:hover:bg-background/80 dark:text-foreground'
                     )}
                     title="Click to select date or date range"
                   >
-                    <Calendar size={12} className="text-primary shrink-0" />
-                    <span className="truncate max-w-[130px] sm:max-w-none">
-                      {dateRange?.from && dateRange?.to && format(dateRange.from, 'yyyy-MM-dd') !== format(dateRange.to, 'yyyy-MM-dd')
+                    <Calendar size={13} className={cn('shrink-0', datePopoverOpen ? 'text-white' : 'text-neutral-900 dark:text-primary')} />
+                    <span className="truncate max-w-[125px] sm:max-w-none tracking-tight">
+                      {dateRange?.from &&
+                      dateRange?.to &&
+                      format(dateRange.from, 'yyyy-MM-dd') !== format(dateRange.to, 'yyyy-MM-dd')
                         ? `${format(dateRange.from, 'dd MMM')} – ${format(dateRange.to, 'dd MMM')}`
                         : format(selectedDate, 'EEE, dd MMM')}
                     </span>
@@ -239,19 +271,20 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
                 </PopoverTrigger>
                 <PopoverContent
                   className="w-auto p-0 z-popup bg-popover shadow-xl border rounded-xl overflow-hidden pointer-events-auto"
-                  align="center"
+                  align="start"
                   sideOffset={8}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {/* Header with Day vs Range mode toggle */}
                   <div className="flex items-center justify-between p-2.5 bg-muted/40 border-b border-border/50 gap-2">
                     <div className="bg-muted p-0.5 rounded-lg flex text-xs font-medium">
                       <button
                         type="button"
                         onClick={() => setPickerMode('single')}
                         className={cn(
-                          "px-2.5 py-1 rounded-md transition flex items-center gap-1 text-xs",
-                          pickerMode === 'single' ? "bg-background text-foreground shadow-sm font-semibold" : "text-muted-foreground hover:text-foreground"
+                          'px-2.5 py-1 rounded-md transition flex items-center gap-1 text-xs',
+                          pickerMode === 'single'
+                            ? 'bg-background text-foreground shadow-sm font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
                         )}
                       >
                         <Calendar size={12} /> Day
@@ -260,15 +293,16 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
                         type="button"
                         onClick={() => setPickerMode('range')}
                         className={cn(
-                          "px-2.5 py-1 rounded-md transition flex items-center gap-1 text-xs",
-                          pickerMode === 'range' ? "bg-background text-foreground shadow-sm font-semibold" : "text-muted-foreground hover:text-foreground"
+                          'px-2.5 py-1 rounded-md transition flex items-center gap-1 text-xs',
+                          pickerMode === 'range'
+                            ? 'bg-background text-foreground shadow-sm font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
                         )}
                       >
                         <CalendarRange size={12} /> Date Range
                       </button>
                     </div>
 
-                    {/* Quick Jump Today button */}
                     <Button
                       variant="ghost"
                       size="sm"
@@ -284,7 +318,6 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
                     </Button>
                   </div>
 
-                  {/* Presets chips */}
                   <div className="flex items-center gap-1 px-3 pt-2 pb-1 overflow-x-auto no-scrollbar border-b border-border/30 bg-muted/20">
                     <button
                       type="button"
@@ -363,7 +396,6 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
                     </button>
                   </div>
 
-                  {/* Calendar Body */}
                   {pickerMode === 'single' ? (
                     <CalendarPicker
                       mode="single"
@@ -426,253 +458,343 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
 
               <button
                 onClick={onNextDay}
-                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-background transition"
+                className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-neutral-950 hover:text-white dark:hover:bg-background text-neutral-800 dark:text-foreground transition-all duration-150"
                 title="Next day"
                 type="button"
               >
                 <ChevronRight size={14} />
               </button>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Cluster 3 — Waitlist, Filters and Legend badges */}
-        {!isList && (
-          <div className="order-4 ml-auto flex items-center gap-1 shrink-0 bg-muted/40 rounded-full p-0.5">
-            {/* Smart Waitlist Dispatch Daemon */}
-            <Button
-              variant="outline"
-              size="sm"
-              type="button"
-              className="gap-1.5 h-8 px-2.5 rounded-full border-transparent bg-transparent text-foreground hover:bg-background relative pointer-events-auto"
-              onClick={() => setWaitlistOpen(true)}
-              title="Smart Waitlist Dispatch Daemon (SMS / WhatsApp Instant Rebooking)"
+          {/* Unified View Controls: Day / Week | Providers / Rooms | List / Calendar */}
+          {!isList ? (
+            <div
+              className="bg-neutral-100 dark:bg-muted/60 p-0.5 rounded-lg flex items-center text-xs font-medium border border-neutral-200 dark:border-border/40 shrink-0"
+              role="group"
+              aria-label="Calendar view"
             >
-              <Clock className="w-3.5 h-3.5 text-amber-500" />
-              <span className="hidden lg:inline font-medium">Waitlist</span>
-              {waitlistCount > 0 ? (
-                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-primary-foreground text-[10px] font-semibold inline-flex items-center justify-center">
-                  {waitlistCount > 99 ? '99+' : waitlistCount}
-                </span>
-              ) : (
-                <span className="text-[10px] text-muted-foreground">0</span>
-              )}
-            </Button>
-            {clinicId && (
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                className="gap-1.5 h-8 px-2.5 rounded-full hover:bg-background"
-                onClick={() => window.open(`/clinic-admin/waiting-room?clinic=${clinicId}`, '_blank', 'noopener')}
-                title="Open waiting-room display (TV screen) in a new tab"
-              >
-                <MonitorPlay className="w-3.5 h-3.5 text-primary" />
-                <span className="hidden xl:inline font-medium">Display</span>
-              </Button>
-            )}
-            {extraActions}
-          </div>
-        )}
-
-        {/* Cluster 2 — Day / Week / Providers / Rooms */}
-        {!isList && (
-          <div className="order-3 flex items-center gap-1 shrink-0">
-            <div className="bg-muted/60 p-0.5 rounded-full flex text-xs font-medium" role="group" aria-label="Calendar view">
-              {layoutMode && onLayoutModeChange && ([
-                { key: 'day', label: 'Day', active: layoutMode === 'vertical_day' || layoutMode === 'horizontal_day', on: () => onLayoutModeChange('vertical_day') },
-                { key: 'week', label: 'Week', active: layoutMode === 'vertical_week' || layoutMode === 'horizontal_week', on: () => onLayoutModeChange('vertical_week') },
-              ]).map(o => (
-                <button key={o.key} type="button" onClick={o.on}
-                  className={cn('px-2.5 py-1 rounded-full transition', o.active ? 'bg-background text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
-                  {o.label}
-                </button>
-              ))}
-              {layoutMode && onLayoutModeChange && <span className="w-px my-1 bg-border mx-0.5" />}
-              {([['by_provider', 'Providers'], ['by_room', 'Rooms']] as const).map(([m, label]) => (
-                <button key={m} type="button" onClick={() => onViewModeChange(m as ViewMode)}
-                  className={cn('px-2.5 py-1 rounded-full transition', viewMode === m ? 'bg-background text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+              {layoutMode &&
+                onLayoutModeChange &&
+                [
+                  {
+                    key: 'day',
+                    label: 'Day',
+                    active: layoutMode === 'vertical_day' || layoutMode === 'horizontal_day',
+                    on: () => onLayoutModeChange('vertical_day'),
+                  },
+                  {
+                    key: 'week',
+                    label: 'Week',
+                    active: layoutMode === 'vertical_week' || layoutMode === 'horizontal_week',
+                    on: () => onLayoutModeChange('vertical_week'),
+                  },
+                ].map((o) => (
+                  <button
+                    key={o.key}
+                    type="button"
+                    onClick={o.on}
+                    className={cn(
+                      'px-2.5 py-1 rounded-md transition-all duration-150',
+                      o.active
+                        ? 'bg-neutral-950 text-white shadow-sm font-semibold hover:bg-neutral-800'
+                        : 'text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950 dark:text-muted-foreground dark:hover:text-foreground'
+                    )}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              {layoutMode && onLayoutModeChange && <span className="w-px h-3.5 bg-neutral-300 dark:bg-border mx-0.5" />}
+              {([
+                ['by_provider', 'Providers'],
+                ['by_room', 'Rooms'],
+              ] as const).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => onViewModeChange(m as ViewMode)}
+                  className={cn(
+                    'px-2.5 py-1 rounded-md transition-all duration-150',
+                    viewMode === m
+                      ? 'bg-neutral-950 text-white shadow-sm font-semibold hover:bg-neutral-800'
+                      : 'text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950 dark:text-muted-foreground dark:hover:text-foreground'
+                  )}
+                >
                   {label}
                 </button>
               ))}
+              {pageView && onPageViewChange && (
+                <>
+                  <span className="w-px h-3.5 bg-neutral-300 dark:bg-border mx-0.5" />
+                  <button
+                    type="button"
+                    onClick={() => onPageViewChange('list')}
+                    className="px-2.5 py-1 rounded-md transition-all duration-150 flex items-center gap-1 text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950 dark:text-muted-foreground dark:hover:text-foreground"
+                    title="Switch to List view"
+                  >
+                    <List size={12} /> <span className="hidden sm:inline">List</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onPageViewChange('calendar')}
+                    className="px-2.5 py-1 rounded-md transition-all duration-150 flex items-center gap-1 bg-neutral-950 text-white shadow-sm font-semibold hover:bg-neutral-800"
+                    title="Calendar grid view"
+                  >
+                    <CalendarDays size={12} /> <span className="hidden sm:inline">Calendar</span>
+                  </button>
+                </>
+              )}
             </div>
-            {/* Layout Mode Dropdown */}
-            {layoutMode && onLayoutModeChange && (() => {
-              const LAYOUT_OPTIONS: { mode: LayoutMode; label: string; Icon: LucideIcon }[] = [
-                { mode: 'vertical_day', label: 'Vertical Day', Icon: LayoutGrid },
-                { mode: 'horizontal_day', label: 'Horizontal Day', Icon: Rows3 },
-                { mode: 'list', label: 'List', Icon: List },
-                { mode: 'vertical_week', label: 'Week (Vertical)', Icon: CalendarDays },
-                { mode: 'horizontal_week', label: 'Week (Horizontal)', Icon: CalendarRange },
-              ];
-              const current = LAYOUT_OPTIONS.find(o => o.mode === layoutMode) ?? LAYOUT_OPTIONS[0];
-              const CurrentIcon = current.Icon;
-              return (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="gap-1.5 h-8 px-2 rounded-full" title="More layouts">
-                      <CurrentIcon className="w-3.5 h-3.5" />
-                      <span className="sr-only">{current.label}</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48 z-popup bg-popover">
-                    <DropdownMenuLabel>Calendar Layout</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {LAYOUT_OPTIONS.map(({ mode, label, Icon }) => (
-                      <DropdownMenuItem key={mode} onClick={() => onLayoutModeChange(mode)} className="gap-2">
-                        <Icon className="w-4 h-4" />
-                        <span className="flex-1">{label}</span>
-                        {mode === layoutMode && <Check className="w-3.5 h-3.5 text-primary" />}
-                      </DropdownMenuItem>
-                    ))}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onSelect={(e) => { e.preventDefault(); toggleAutoAdjust(); }}
-                      className="gap-2"
-                      title="Widen doctor columns automatically when bookings overlap"
-                    >
-                      <span className="flex-1">Auto Adjust columns</span>
-                      <Switch checked={autoAdjust} className="pointer-events-none scale-75" />
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              );
-            })()}
-            <Button
-              type="button"
-              variant={autoAdjust ? 'default' : 'outline'}
-              size="sm"
-              className="h-8 text-xs rounded-full px-3"
-              onClick={toggleAutoAdjust}
-              title="Widen doctor columns automatically when bookings overlap"
-            >
-              Auto Adjust: {autoAdjust ? 'ON' : 'OFF'}
-            </Button>
-          </div>
-        )}
+          ) : (
+            pageView &&
+            onPageViewChange && (
+              <div className="bg-neutral-100 dark:bg-muted/60 p-0.5 rounded-lg flex text-xs font-medium shrink-0 border border-neutral-200 dark:border-border/40">
+                <button
+                  type="button"
+                  onClick={() => onPageViewChange('list')}
+                  className="px-2.5 py-1 rounded-md transition-all duration-150 flex items-center gap-1 bg-neutral-950 text-white shadow-sm font-semibold hover:bg-neutral-800"
+                >
+                  <List size={12} /> List
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onPageViewChange('calendar')}
+                  className="px-2.5 py-1 rounded-md transition-all duration-150 flex items-center gap-1 text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950 dark:text-muted-foreground dark:hover:text-foreground"
+                >
+                  <CalendarDays size={12} /> Calendar
+                </button>
+              </div>
+            )
+          )}
 
-        {/* Action order (per portal rights): Quick Book → Waitlist → Patients →
-          Procedures → Sell Package → Invoice → Collect → Refund → Expense */}
-        <div className="order-first basis-full flex flex-wrap items-center gap-2 min-w-0">
-
-          {/* Quick Book */}
-          <Button
-            onClick={onQuickBook}
-            size="sm"
-            type="button"
-            className="gap-1.5 h-8 rounded-full shadow-md relative z-[60] pointer-events-auto"
-          >
-            <Plus size={14} /> Quick Book
-          </Button>
-
-          {/* Walk-in (KAN-54): book a patient who is at the clinic now */}
-          <Button
-            onClick={onQuickBook}
-            size="sm"
-            variant="outline"
-            type="button"
-            className="gap-1.5 h-8 rounded-full"
-          >
-            <UserPlus size={14} /> Walk-in
-          </Button>
-
-          {/* WhatsApp Live Hub - opens communication hub in new tab */}
-          <Button
-            size="sm"
-            variant="outline"
-            type="button"
-            onClick={() => window.open('/whatsapp-hub', '_blank')}
-            className="gap-1.5 h-8 px-2.5 rounded-full text-emerald-600 dark:text-emerald-400 border-emerald-500/40 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 font-medium shadow-sm transition-all"
-            title="Open WhatsApp Live Chat Hub in a new tab"
-          >
-            <MessageCircle className="w-3.5 h-3.5 fill-emerald-600/20 text-emerald-600 dark:text-emerald-400" />
-            <span className="hidden sm:inline">WhatsApp Hub</span>
-            <span className="sm:hidden">WhatsApp</span>
-          </Button>
-
-          {/* Medikno Team Chat Hub - opens internal team chat & reminders in new tab */}
-          <Button
-            size="sm"
-            variant="outline"
-            type="button"
-            onClick={() => window.open('/chat-hub', '_blank')}
-            className="gap-1.5 h-8 px-2.5 rounded-full text-teal-700 dark:text-teal-300 border-teal-500/40 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:text-teal-800 font-medium shadow-sm transition-all"
-            title="Open Medikno Team Chat & Reminders Hub in a new tab"
-          >
-            <MessageSquare className="w-3.5 h-3.5 fill-teal-600/20 text-teal-600 dark:text-teal-400" />
-            <span className="hidden sm:inline">Team Chat</span>
-            <span className="sm:hidden">Chat</span>
-          </Button>
-
-
-          {/* Patients */}
-          {onAddPatient ? (
-            <Button variant="ghost" size="sm" className="gap-1.5 h-8 px-2 rounded-full" onClick={onAddPatient}>
-              <UserPlus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Patients</span>
-            </Button>
-          ) : doctorId && onPatientAdded ? (
-            <AddPatientDialog doctorId={doctorId} onPatientAdded={onPatientAdded} />
-          ) : null}
-
-          {[
-            { label: 'Procedure', Icon: Syringe, onClick: onBookProcedure },
-            { label: 'Sell Package', Icon: Package, onClick: onSellPackage },
-            { label: 'Invoice', Icon: FileText, onClick: onCreateInvoice },
-            { label: 'Collect', Icon: IndianRupee, onClick: onCollectPayment },
-            { label: 'Refund', Icon: RotateCcw, onClick: onRefund },
-            { label: 'Expense', Icon: Receipt, onClick: onAddExpense },
-          ].filter(action => action.onClick).map(({ label, Icon, onClick }) => (
-            <Button key={label} variant="outline" size="sm" type="button" className="gap-1.5 h-8 px-2.5" onClick={onClick}>
-              <Icon className="w-3.5 h-3.5 text-primary" /> {label}
-            </Button>
-          ))}
-
+          {/* Filters & Extra Search (clean ghost controls to reduce pill clutter) */}
           {!isList && (
             <Button
-              variant={filtersOpen ? "secondary" : "ghost"}
+              variant="ghost"
               size="sm"
-              className="gap-1.5 h-8 px-2 rounded-full"
+              type="button"
+              className={cn(
+                'gap-1.5 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground',
+                filtersOpen && 'bg-neutral-950 text-white hover:bg-neutral-800 hover:text-white font-semibold'
+              )}
               onClick={onFiltersToggle}
             >
               <Filter className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Filters</span>
+              <span>Filters</span>
               {filterCount > 0 && (
-                <Badge variant="secondary" className="ml-0.5 h-4 w-4 p-0 justify-center text-[10px]">
+                <Badge className="ml-0.5 h-4 min-w-[16px] px-1 justify-center text-[10px] bg-neutral-950 text-white">
                   {filterCount}
                 </Badge>
               )}
             </Button>
           )}
+          {!isList && extraActions}
+        </div>
 
-          {/* "+" quick-add menu — opens real portal screens */}
-          {quickAddItems && quickAddItems.length > 0 && (
+        {/* Right Group: Live Inquiries, Patients, Billing Menu, More Menu, Walk-in, Quick Book */}
+        <div className="flex flex-wrap items-center gap-1 ml-auto shrink-0">
+          {clinicId && !isList && (
+            <div className="shrink-0">
+              <LiveWhatsAppInquiries key={clinicId} clinicId={clinicId} />
+            </div>
+          )}
+
+          {/* Patients */}
+          {onAddPatient ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              className="gap-1.5 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground"
+              onClick={onAddPatient}
+            >
+              <UserPlus className="w-3.5 h-3.5 text-neutral-900 dark:text-primary" />
+              <span>Patients</span>
+            </Button>
+          ) : doctorId && onPatientAdded ? (
+            <AddPatientDialog doctorId={doctorId} onPatientAdded={onPatientAdded} />
+          ) : null}
+
+          {/* Billing & Care Overflow Menu */}
+          {hasBillingMenu && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-1 h-8 px-2 rounded-full" title="Quick add">
-                  <Plus className="w-4 h-4" />
-                  <span className="hidden lg:inline">New</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  className="gap-1 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground"
+                >
+                  <IndianRupee className="w-3.5 h-3.5 text-neutral-900 dark:text-primary" />
+                  <span>Billing</span>
+                  <ChevronDown className="w-3 h-3 text-neutral-500" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-60 z-popup bg-popover">
-                <DropdownMenuLabel>Quick add</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {quickAddItems.map(({ label, description, Icon, onClick }) => (
-                  <DropdownMenuItem key={label} onClick={onClick} className="gap-2 items-start">
-                    <Icon className="w-4 h-4 mt-0.5 text-primary" />
-                    <span className="flex flex-col">
-                      <span>{label}</span>
-                      {description && <span className="text-xs text-muted-foreground">{description}</span>}
-                    </span>
-                  </DropdownMenuItem>
-                ))}
+              <DropdownMenuContent align="end" className="w-56 z-popup bg-popover">
+                {clinicalCareActions.length > 0 && (
+                  <>
+                    <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      Clinical & Packages
+                    </DropdownMenuLabel>
+                    {clinicalCareActions.map(({ label, Icon, onClick }) => (
+                      <DropdownMenuItem key={label} onClick={onClick} className="gap-2 cursor-pointer">
+                        <Icon className="w-4 h-4 text-primary" />
+                        <span>{label}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+                {clinicalCareActions.length > 0 && billingActions.length > 0 && <DropdownMenuSeparator />}
+                {billingActions.length > 0 && (
+                  <>
+                    <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      Billing & Cash
+                    </DropdownMenuLabel>
+                    {billingActions.map(({ label, Icon, onClick }) => (
+                      <DropdownMenuItem key={label} onClick={onClick} className="gap-2 cursor-pointer">
+                        <Icon className="w-4 h-4 text-primary" />
+                        <span>{label}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+                {quickAddItems && quickAddItems.length > 0 && (
+                  <>
+                    {(clinicalCareActions.length > 0 || billingActions.length > 0) && <DropdownMenuSeparator />}
+                    <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      Quick Add
+                    </DropdownMenuLabel>
+                    {quickAddItems.map(({ label, description, Icon, onClick }) => (
+                      <DropdownMenuItem key={label} onClick={onClick} className="gap-2 items-start cursor-pointer">
+                        <Icon className="w-4 h-4 mt-0.5 text-primary" />
+                        <span className="flex flex-col">
+                          <span>{label}</span>
+                          {description && <span className="text-xs text-muted-foreground">{description}</span>}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-        </div>
 
-        {/* Status filter pills are portaled here by the calendar grid */}
-        {!isList && <div id="calendar-status-slot" className="order-[8] ml-auto flex flex-wrap items-center gap-1.5 min-w-0" />}
+          {/* Tools / Overflow Menu (WhatsApp Hub, Team Chat, Waitlist, Display, Layout, Auto Adjust) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                type="button"
+                className="gap-1 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground"
+                title="Communication, Waitlist, Display & Calendar Layout"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-700" />
+                <span>More</span>
+                {waitlistCount > 0 && (
+                  <span className="min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-primary-foreground text-[10px] font-semibold inline-flex items-center justify-center">
+                    {waitlistCount > 99 ? '99+' : waitlistCount}
+                  </span>
+                )}
+                <ChevronDown className="w-3 h-3 text-neutral-500" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60 z-popup bg-popover">
+              <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                Communication
+              </DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => window.open('/whatsapp-hub', '_blank')} className="gap-2 cursor-pointer">
+                <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>WhatsApp Hub</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => window.open('/chat-hub', '_blank')} className="gap-2 cursor-pointer">
+                <MessageSquare className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <span>Team Chat</span>
+              </DropdownMenuItem>
+
+              {!isList && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Clinic Desk
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => setWaitlistOpen(true)} className="gap-2 cursor-pointer">
+                    <Clock className="w-4 h-4 text-amber-500" />
+                    <span className="flex-1">Waitlist</span>
+                    <span className="text-xs font-medium text-muted-foreground">{waitlistCount}</span>
+                  </DropdownMenuItem>
+                  {clinicId && (
+                    <DropdownMenuItem
+                      onClick={() => window.open(`/clinic-admin/waiting-room?clinic=${clinicId}`, '_blank', 'noopener')}
+                      className="gap-2 cursor-pointer"
+                    >
+                      <MonitorPlay className="w-4 h-4 text-primary" />
+                      <span>Waiting Room Display</span>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuItem onClick={onLegendsToggle} className="gap-2 cursor-pointer">
+                    <Info className="w-4 h-4 text-muted-foreground" />
+                    <span className="flex-1">Status Legends</span>
+                    {legendsOpen && <Check className="w-3.5 h-3.5 text-primary" />}
+                  </DropdownMenuItem>
+                </>
+              )}
+
+              {!isList && layoutMode && onLayoutModeChange && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Calendar Layout
+                  </DropdownMenuLabel>
+                  {LAYOUT_OPTIONS.map(({ mode, label, Icon }) => (
+                    <DropdownMenuItem
+                      key={mode}
+                      onClick={() => onLayoutModeChange(mode)}
+                      className="gap-2 cursor-pointer"
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span className="flex-1">{label}</span>
+                      {mode === layoutMode && <Check className="w-3.5 h-3.5 text-primary" />}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      toggleAutoAdjust();
+                    }}
+                    className="gap-2 cursor-pointer"
+                    title="Widen doctor columns automatically when bookings overlap"
+                  >
+                    <span className="flex-1">Auto Adjust columns</span>
+                    <Switch checked={autoAdjust} className="pointer-events-none scale-75" />
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Walk-in */}
+          <Button
+            onClick={onQuickBook}
+            size="sm"
+            variant="outline"
+            type="button"
+            className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-300 text-neutral-900 bg-white hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 font-medium ml-0.5"
+          >
+            <UserPlus size={13} /> Walk-in
+          </Button>
+
+          {/* Quick Book — Primary Action */}
+          <Button
+            onClick={onQuickBook}
+            size="sm"
+            type="button"
+            className="gap-1.5 h-8 px-3.5 rounded-lg shadow-sm relative z-[60] pointer-events-auto text-xs font-semibold bg-neutral-950 hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-white"
+          >
+            <Plus size={14} /> Quick Book
+          </Button>
+        </div>
       </div>
 
       {/* Waitlist Management & Smart Dispatch Modal */}
