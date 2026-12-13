@@ -222,14 +222,11 @@ export default function UnifiedTreatmentHub() {
   };
 
   // ─── Header actions ──────────────────────────────────────
+  // Primary "+ Add Procedure" lives in the unified page toolbar to avoid duplicate buttons.
   useEffect(() => {
-    setActions(
-      <Button size="sm" onClick={() => openForm(null)}>
-        <Plus className="h-4 w-4 mr-1" /> Add Procedure
-      </Button>
-    );
+    clearActions();
     return () => clearActions();
-  }, [doctors]);
+  }, [clearActions]);
 
   // ─── Filtering ──────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -390,7 +387,7 @@ export default function UnifiedTreatmentHub() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 bg-white dark:bg-background -m-4 sm:-m-6 p-4 sm:p-6 min-h-[calc(100vh-4rem)]">
       {/* ─── Inline Full-Page Form ─── */}
       {showForm ? (
         <ProcedureFormPage
@@ -407,159 +404,248 @@ export default function UnifiedTreatmentHub() {
         />
       ) : (
       <>
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {summaryStats.map((stat) => (
-          <Card
-            key={stat.label}
-            className={cn(
-              "cursor-pointer transition-all hover:shadow-md border",
-              activeTopTab === stat.tab && "ring-2 ring-primary/20 border-primary/30"
-            )}
-            onClick={() => handleTabChange(stat.tab)}
-          >
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-lg bg-muted p-2">
-                <stat.icon className="h-4 w-4 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-2xl font-semibold tracking-tight">{stat.value}</p>
-                <p className="text-xs text-muted-foreground">{stat.label}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      {/* Compact Inline Metrics Strip */}
+      <div className="bg-white dark:bg-card border border-neutral-200 dark:border-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-100 dark:divide-border">
+          {summaryStats.map((stat) => {
+            const isTabActive = activeTopTab === stat.tab;
+            return (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={() => handleTabChange(stat.tab)}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-2.5 text-left transition-all duration-150 relative",
+                  isTabActive
+                    ? "bg-[#FAF8F4]/70 dark:bg-primary/5"
+                    : "hover:bg-neutral-50 dark:hover:bg-muted/40"
+                )}
+              >
+                <div className={cn(
+                  "rounded-lg p-1.5 shrink-0 transition-colors",
+                  isTabActive ? "bg-neutral-950 text-white" : "bg-neutral-100 text-neutral-600 dark:bg-muted dark:text-muted-foreground"
+                )}>
+                  <stat.icon className="h-4 w-4" />
+                </div>
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <span className="text-lg font-bold tracking-tight text-neutral-950 dark:text-foreground tabular-nums">{stat.value}</span>
+                  <span className="text-xs font-medium text-neutral-500 dark:text-muted-foreground truncate">{stat.label}</span>
+                </div>
+                {isTabActive && (
+                  <span className="hidden sm:block absolute bottom-0 left-4 right-4 h-[2px] rounded-full bg-neutral-950 dark:bg-primary" />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Top-level Tabs */}
-      <Tabs value={activeTopTab} onValueChange={handleTabChange} className="w-full">
-        <TabsList className="mb-6 w-full justify-start flex-wrap h-auto gap-1 bg-muted/50 p-1">
-          <TabsTrigger value="procedures">Procedures</TabsTrigger>
-          <TabsTrigger value="categories">Procedure Categories</TabsTrigger>
-          <TabsTrigger value="packages">Packages</TabsTrigger>
-        </TabsList>
+      {/* Top-level Tabs + Unified Action Bar */}
+      <Tabs value={activeTopTab} onValueChange={handleTabChange} className="w-full space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TabsList className="w-full sm:w-auto justify-start flex-wrap h-auto gap-1 bg-neutral-100 dark:bg-muted/60 border border-neutral-200 dark:border-border p-1 rounded-xl">
+            <TabsTrigger
+              value="procedures"
+              className="rounded-lg text-xs font-medium transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+            >
+              Procedures
+            </TabsTrigger>
+            <TabsTrigger
+              value="categories"
+              className="rounded-lg text-xs font-medium transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+            >
+              Procedure Categories
+            </TabsTrigger>
+            <TabsTrigger
+              value="packages"
+              className="rounded-lg text-xs font-medium transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:shadow-sm"
+            >
+              Packages
+            </TabsTrigger>
+          </TabsList>
+
+          {activeTopTab === 'procedures' && (
+            <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto justify-end">
+              <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-muted/40 border border-neutral-200 dark:border-border rounded-lg p-0.5">
+                <Button variant="ghost" size="sm" className="h-7 px-2.5 text-xs text-neutral-900 hover:bg-neutral-950 hover:text-white transition-all duration-150" onClick={() => setShowBulkUpload(true)}>
+                  <FileSpreadsheet className="h-3.5 w-3.5 mr-1" /> Bulk Upload
+                </Button>
+                <Button variant="ghost" size="sm" className="h-7 px-2.5 text-xs text-neutral-900 hover:bg-neutral-950 hover:text-white transition-all duration-150" onClick={() => setShowBranchMap(true)}>
+                  <MapPin className="h-3.5 w-3.5 mr-1" /> Branch Mapping
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2.5 text-xs text-neutral-900 hover:bg-neutral-950 hover:text-white transition-all duration-150"
+                  onClick={() => exportServicesWorkbook(filtered as any, allCategories as any, `services-${clinic?.clinic_name?.toLowerCase().replace(/\s+/g, '-') || 'clinic'}`)}
+                >
+                  <Download className="h-3.5 w-3.5 mr-1" /> Export
+                </Button>
+                <Button variant="ghost" size="sm" className="h-7 px-2.5 text-xs text-neutral-900 hover:bg-neutral-950 hover:text-white transition-all duration-150" onClick={() => setShowPrintMenu(true)}>
+                  <Printer className="h-3.5 w-3.5 mr-1" /> Print Menu
+                </Button>
+              </div>
+              <Button
+                size="sm"
+                className="h-8 px-3.5 rounded-lg text-xs font-semibold bg-neutral-950 hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-white shadow-sm"
+                onClick={() => openForm(null)}
+              >
+                <Plus className="h-3.5 w-3.5 mr-1" /> Add Procedure
+              </Button>
+            </div>
+          )}
+        </div>
 
         {/* ═══ TAB: Procedures ═══ */}
-        <TabsContent value="procedures" className="mt-0 space-y-6">
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setShowBulkUpload(true)}>
-              <FileSpreadsheet className="h-4 w-4 mr-1" /> Bulk Upload
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setShowBranchMap(true)}>
-              <FileSpreadsheet className="h-4 w-4 mr-1" /> Branch Mapping
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => exportServicesWorkbook(filtered as any, allCategories as any, `services-${clinic?.clinic_name?.toLowerCase().replace(/\s+/g, '-') || 'clinic'}`)}
-            >
-              <Download className="h-4 w-4 mr-1" /> Export
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setShowPrintMenu(true)}>
-              <Printer className="h-4 w-4 mr-1" /> Print Menu
-            </Button>
-            <Button size="sm" onClick={() => openForm(null)}>
-              <Plus className="h-4 w-4 mr-1" /> Add Procedure
-            </Button>
-          </div>
-
-          {/* Search & Filters Bar */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search procedures..."
-                value={searchTerm}
-                onChange={e => setSearchTerm(e.target.value)}
-                className="pl-9"
-              />
+        <TabsContent value="procedures" className="mt-0">
+          <div className="rounded-2xl border border-neutral-200 dark:border-border bg-white dark:bg-card shadow-[0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
+            {/* Search & Filters Bar */}
+            <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 bg-white dark:bg-muted/20 border-b border-neutral-200 dark:border-border">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
+                <Input
+                  placeholder="Search procedures..."
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                  className="pl-9 h-9 bg-white dark:bg-background border-neutral-200 dark:border-border rounded-lg text-sm"
+                />
+              </div>
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-full sm:w-[180px] h-9 bg-white dark:bg-background border-neutral-200 dark:border-border rounded-lg text-xs font-medium hover:border-neutral-400 transition-colors">
+                  <SelectValue placeholder="Category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {treatmentCategories.filter((c: any) => c.level === 1).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.category_name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-background border border-neutral-200 dark:border-border cursor-pointer hover:border-neutral-400 transition-colors">
+                <Switch checked={showInactive} onCheckedChange={setShowInactive} />
+                <span className="text-xs font-medium text-neutral-700 dark:text-muted-foreground whitespace-nowrap">Show Inactive</span>
+              </label>
+              <span className="text-xs font-medium text-neutral-500 dark:text-muted-foreground ml-auto tabular-nums">
+                {filtered.length} procedure{filtered.length !== 1 ? 's' : ''}
+              </span>
             </div>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {treatmentCategories.filter((c: any) => c.level === 1).map((c: any) => <SelectItem key={c.id} value={c.id}>{c.category_name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <div className="flex items-center gap-2">
-              <Switch checked={showInactive} onCheckedChange={setShowInactive} />
-              <span className="text-sm text-muted-foreground">Show Inactive</span>
-            </div>
-            <span className="text-sm text-muted-foreground">
-              {filtered.length} procedure{filtered.length !== 1 ? 's' : ''}
-            </span>
-          </div>
 
-          {/* Procedure Card Grid */}
-          {isLoading ? (
-            <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : filtered.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-16">
-                <ClipboardList className="h-12 w-12 mb-4 text-muted-foreground/30" />
-                <p className="text-muted-foreground mb-4">No procedures found</p>
-                <Button onClick={() => openForm(null)}>
-                  <Plus className="h-4 w-4 mr-2" /> Add Procedure
-                </Button>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {procPage.paginatedData.map(proc => (
-                <Card
-                  key={proc.id}
-                  className={cn(
-                    "cursor-pointer transition-all hover:shadow-md",
-                    selectedId === proc.id && "ring-2 ring-primary",
-                    !proc.is_active && "opacity-50"
+            {/* Master-Detail Content */}
+            <div className="p-4">
+              {isLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <Loader2 className="h-6 w-6 animate-spin text-neutral-900" />
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-14 text-center">
+                  <ClipboardList className="h-10 w-10 mb-3 text-neutral-400" />
+                  <p className="text-sm font-medium text-neutral-500 mb-3">No procedures found</p>
+                  <Button
+                    size="sm"
+                    className="bg-neutral-950 hover:bg-neutral-800 hover:shadow-md transition-all duration-150 text-white"
+                    onClick={() => openForm(null)}
+                  >
+                    <Plus className="h-4 w-4 mr-1.5" /> Add Procedure
+                  </Button>
+                </div>
+              ) : (
+                <div className={cn(
+                  "grid gap-5 items-start",
+                  selectedProcedure ? "lg:grid-cols-12" : "grid-cols-1"
+                )}>
+                  {/* Procedure Cards Column */}
+                  <div className={cn(selectedProcedure ? "lg:col-span-5 space-y-3" : "space-y-4")}>
+                    <div className={cn(
+                      "grid gap-3",
+                      selectedProcedure ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-1" : "sm:grid-cols-2 lg:grid-cols-3"
+                    )}>
+                      {procPage.paginatedData.map(proc => {
+                        const resolvedCat = treatmentCategories.find((c: any) => c.id === proc.treatment_category_id)?.category_name || proc.procedure_category?.trim() || 'Uncategorized';
+                        const doctorLabel = getDoctorName(proc.doctor_id);
+                        const isSelected = selectedId === proc.id;
+                        return (
+                          <div
+                            key={proc.id}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedId(isSelected ? null : proc.id); } }}
+                            onClick={() => setSelectedId(isSelected ? null : proc.id)}
+                            className={cn(
+                              "cursor-pointer rounded-xl border p-4 transition-all duration-150 text-left relative",
+                              isSelected
+                                ? "border-neutral-950 ring-1 ring-neutral-950/20 bg-neutral-50 dark:bg-primary/5 shadow-sm"
+                                : "border-neutral-200 dark:border-border bg-white dark:bg-card shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-neutral-400 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] hover:-translate-y-[1px]",
+                              !proc.is_active && "opacity-60"
+                            )}
+                          >
+                            <div className="flex items-start justify-between gap-2.5">
+                              <h3 className="font-semibold text-[14.5px] text-neutral-950 dark:text-foreground leading-snug truncate">
+                                {proc.procedure_name}
+                              </h3>
+                              <span className={cn(
+                                "inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0",
+                                proc.is_active
+                                  ? "bg-[#ECF4EF] text-[#1B4332] dark:bg-emerald-950/60 dark:text-emerald-300"
+                                  : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              )}>
+                                <span className={cn("w-1.5 h-1.5 rounded-full", proc.is_active ? "bg-[#2D6A4F]" : "bg-rose-500")} />
+                                {proc.is_active ? 'Active' : 'Inactive'}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-neutral-500 dark:text-muted-foreground">
+                              <span className="font-medium text-neutral-700 dark:text-foreground/80">{resolvedCat}</span>
+                              {doctorLabel && (
+                                <>
+                                  <span className="text-neutral-300">·</span>
+                                  <span>{doctorLabel}</span>
+                                </>
+                              )}
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-neutral-100 dark:border-border/50 text-xs">
+                              <div className="flex items-center gap-2 text-neutral-600 dark:text-muted-foreground">
+                                <span className="inline-flex items-center gap-1.5 tabular-nums font-medium">
+                                  <Clock className="h-3.5 w-3.5 text-neutral-400" />{proc.duration_minutes} min
+                                </span>
+                                {proc.requires_scan && (
+                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-neutral-300 text-neutral-700">
+                                    <ScanLine className="h-3 w-3 mr-1" />Scan
+                                  </Badge>
+                                )}
+                              </div>
+                              <span className="font-bold text-[14px] text-neutral-950 dark:text-primary tabular-nums">
+                                {proc.base_price > 0 ? `₹${proc.base_price.toLocaleString()}` : '—'}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <DataPagination
+                      currentPage={procPage.currentPage}
+                      totalItems={procPage.totalItems}
+                      pageSize={procPage.pageSize}
+                      onPageChange={procPage.setCurrentPage}
+                      onPageSizeChange={procPage.setPageSize}
+                    />
+                  </div>
+
+                  {/* Selected Procedure Detail Column */}
+                  {selectedProcedure && (
+                    <div className="lg:col-span-7 rounded-xl border border-neutral-200 dark:border-border bg-white dark:bg-card overflow-hidden lg:sticky lg:top-4">
+                      <TreatmentDetailPanel
+                        procedure={selectedProcedure}
+                        clinicId={clinicId!}
+                        doctorName={getDoctorName(selectedProcedure.doctor_id)}
+                        categoryName={treatmentCategories.find((c: any) => c.id === selectedProcedure.treatment_category_id)?.category_name || selectedProcedure.procedure_category?.trim() || 'Uncategorized'}
+                        onEdit={() => openForm(selectedProcedure)}
+                        onToggleActive={() => toggleActiveMutation.mutate({ id: selectedProcedure.id, is_active: !selectedProcedure.is_active })}
+                      />
+                    </div>
                   )}
-                  onClick={() => setSelectedId(selectedId === proc.id ? null : proc.id)}
-                >
-                  <CardContent className="p-5">
-                    <div className="flex items-start justify-between gap-2 mb-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-medium truncate">{proc.procedure_name}</h3>
-                        <p className="text-sm text-muted-foreground mt-0.5">{getDoctorName(proc.doctor_id)}</p>
-                      </div>
-                      <Badge variant="secondary" className="text-xs shrink-0">{treatmentCategories.find((c: any) => c.id === proc.treatment_category_id)?.category_name || proc.procedure_category}</Badge>
-                    </div>
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{proc.duration_minutes}min</span>
-                      {proc.base_price > 0 && <span className="font-medium text-foreground">₹{proc.base_price}</span>}
-                      {proc.requires_scan && (
-                        <Badge variant="outline" className="text-xs">
-                          <ScanLine className="h-3 w-3 mr-1" />Scan
-                        </Badge>
-                      )}
-                      {!proc.is_active && <Badge variant="destructive" className="text-xs">Inactive</Badge>}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                </div>
+              )}
             </div>
-            <DataPagination currentPage={procPage.currentPage} totalItems={procPage.totalItems} pageSize={procPage.pageSize} onPageChange={procPage.setCurrentPage} onPageSizeChange={procPage.setPageSize} />
-            </>
-          )}
-
-          {/* Selected Procedure Detail */}
-          {selectedProcedure && (
-            <Card className="mt-6">
-              <TreatmentDetailPanel
-                procedure={selectedProcedure}
-                clinicId={clinicId!}
-                doctorName={getDoctorName(selectedProcedure.doctor_id)}
-                onEdit={() => openForm(selectedProcedure)}
-                onToggleActive={() => toggleActiveMutation.mutate({ id: selectedProcedure.id, is_active: !selectedProcedure.is_active })}
-              />
-            </Card>
-          )}
+          </div>
         </TabsContent>
 
 
@@ -763,34 +849,49 @@ export default function UnifiedTreatmentHub() {
 // DETAIL PANEL with Tabs
 // ═══════════════════════════════════════════════════════════
 function TreatmentDetailPanel({
-  procedure, clinicId, doctorName, onEdit, onToggleActive,
+  procedure, clinicId, doctorName, categoryName, onEdit, onToggleActive,
 }: {
   procedure: ClinicProcedureRow;
   clinicId: string;
   doctorName: string;
+  categoryName: string;
   onEdit: () => void;
   onToggleActive: () => void;
 }) {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-muted/20 border-b border-neutral-200 dark:border-border">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold truncate">{procedure.procedure_name}</h2>
-          <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
-            <span>{doctorName}</span>
-            <Badge variant="secondary" className="text-xs">{procedure.procedure_category}</Badge>
-            {!procedure.is_active && <Badge variant="destructive" className="text-xs">Inactive</Badge>}
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-bold text-neutral-950 dark:text-foreground truncate">{procedure.procedure_name}</h2>
+            <span className={cn(
+              "text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0",
+              procedure.is_active
+                ? "bg-[#E8F0EC] text-[#1B4332] dark:bg-emerald-950/60 dark:text-emerald-300"
+                : "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+            )}>
+              {procedure.is_active ? 'Active' : 'Inactive'}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-neutral-500 dark:text-muted-foreground">
+            <span className="font-medium text-neutral-700 dark:text-foreground/80">{categoryName}</span>
+            {doctorName && (
+              <>
+                <span>·</span>
+                <span>{doctorName}</span>
+              </>
+            )}
           </div>
         </div>
-        <div className="flex gap-2 shrink-0">
-          <Button variant="outline" size="sm" onClick={onToggleActive}>
+        <div className="flex flex-wrap gap-1.5 shrink-0">
+          <Button variant="outline" size="sm" className="h-8 text-xs border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150" onClick={onToggleActive}>
             {procedure.is_active ? <><EyeOff className="h-3.5 w-3.5 mr-1" />Deactivate</> : <><Eye className="h-3.5 w-3.5 mr-1" />Activate</>}
           </Button>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" className="h-8 text-xs border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150" asChild>
             <Link to={`/clinic-admin/treatments/${procedure.id}/360`}><Orbit className="h-3.5 w-3.5 mr-1" /> 360° view</Link>
           </Button>
-          <Button size="sm" onClick={onEdit}>
+          <Button size="sm" className="h-8 text-xs bg-neutral-950 hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-white" onClick={onEdit}>
             <Edit className="h-3.5 w-3.5 mr-1" /> Edit
           </Button>
         </div>
@@ -798,18 +899,20 @@ function TreatmentDetailPanel({
 
       {/* Tabs */}
       <Tabs defaultValue="details" className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="mx-4 mt-3 w-fit flex-wrap h-auto gap-1">
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="pricing">Pricing</TabsTrigger>
-          <TabsTrigger value="services">Services</TabsTrigger>
-          <TabsTrigger value="consumables">Consumables</TabsTrigger>
-          <TabsTrigger value="resources">Resources</TabsTrigger>
-          <TabsTrigger value="rx-templates">Rx Templates</TabsTrigger>
-          <TabsTrigger value="consent">Consent Forms</TabsTrigger>
-          <TabsTrigger value="pre-visit">Pre-Visit Forms</TabsTrigger>
-          <TabsTrigger value="postcare">Pre & Post Care</TabsTrigger>
-          <TabsTrigger value="workflow">Workflow</TabsTrigger>
-        </TabsList>
+        <div className="px-4 pt-3 pb-1 border-b border-neutral-100 dark:border-border/50 overflow-x-auto no-scrollbar">
+          <TabsList className="w-max lg:w-full lg:flex-wrap justify-start h-auto gap-1 bg-neutral-100 dark:bg-muted/50 p-1 rounded-lg">
+            <TabsTrigger value="details" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Details</TabsTrigger>
+            <TabsTrigger value="pricing" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Pricing</TabsTrigger>
+            <TabsTrigger value="services" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Services</TabsTrigger>
+            <TabsTrigger value="consumables" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Consumables</TabsTrigger>
+            <TabsTrigger value="resources" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Resources</TabsTrigger>
+            <TabsTrigger value="rx-templates" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Rx Templates</TabsTrigger>
+            <TabsTrigger value="consent" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Consent Forms</TabsTrigger>
+            <TabsTrigger value="pre-visit" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Pre-Visit Forms</TabsTrigger>
+            <TabsTrigger value="postcare" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Pre & Post Care</TabsTrigger>
+            <TabsTrigger value="workflow" className="text-xs rounded-md transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white">Workflow</TabsTrigger>
+          </TabsList>
+        </div>
 
         <ScrollArea className="flex-1 min-h-0 p-4">
           <TabsContent value="details" className="mt-0">
@@ -871,7 +974,7 @@ function DetailsTab({ procedure }: { procedure: ClinicProcedureRow }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 bg-white dark:bg-background -m-4 sm:-m-6 p-4 sm:p-6 min-h-[calc(100vh-4rem)]">
       <div className="grid grid-cols-2 gap-4">
         <InfoField label="Duration" value={`${procedure.duration_minutes} minutes`} />
         <InfoField label="Base Price" value={`₹${procedure.base_price}`} />
@@ -1717,7 +1820,7 @@ function PostCareTab({ procedure, clinicId }: { procedure: ClinicProcedureRow; c
     );
   };
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 bg-white dark:bg-background -m-4 sm:-m-6 p-4 sm:p-6 min-h-[calc(100vh-4rem)]">
       {renderList(procedure.pre_procedure_instructions, 'Pre-Care Instructions')}
       {renderList(procedure.post_procedure_instructions, 'Post-Care Instructions')}
       <Separator />

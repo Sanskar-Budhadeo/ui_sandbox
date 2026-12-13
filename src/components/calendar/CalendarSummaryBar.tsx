@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Users,
   CalendarCheck,
@@ -9,8 +9,6 @@ import {
   CalendarClock,
   XCircle,
   UserX,
-  ChevronDown,
-  ChevronRight,
   Wallet,
   Gift,
   Award,
@@ -19,10 +17,13 @@ import {
   CreditCard,
   Globe,
   AlertCircle,
+  ChevronUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SchedulerAppointment } from './types';
 import { useCalendarSummary } from './hooks/useCalendarSummary';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
 
 interface CalendarSummaryBarProps {
   appointments: SchedulerAppointment[];
@@ -32,18 +33,6 @@ interface CalendarSummaryBarProps {
   branchId?: string;
   clinicId?: string;
 }
-
-type GroupKey = 'bookings' | 'sales' | 'payments' | 'redemption' | 'other';
-
-const COLLAPSED_KEY = 'calendar.summary.collapsed';
-
-const loadCollapsed = (): Record<GroupKey, boolean> => {
-  try {
-    const raw = localStorage.getItem(COLLAPSED_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch { /* noop */ }
-  return { bookings: false, sales: false, payments: true, redemption: true, other: false };
-};
 
 interface Tile {
   icon: React.ElementType;
@@ -61,16 +50,7 @@ export const CalendarSummaryBar: React.FC<CalendarSummaryBarProps> = ({
   branchId,
   clinicId,
 }) => {
-  const [collapsed, setCollapsed] = useState<Record<GroupKey, boolean>>(loadCollapsed);
   const summary = useCalendarSummary({ date: selectedDate, branchId, clinicId });
-
-  const toggle = (key: GroupKey) => {
-    setCollapsed((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next)); } catch { /* noop */ }
-      return next;
-    });
-  };
 
   const groups = useMemo(() => {
     const active = appointments.filter(
@@ -96,20 +76,18 @@ export const CalendarSummaryBar: React.FC<CalendarSummaryBarProps> = ({
       .reduce((sum, a) => sum + Math.ceil((a.durationMinutes || slotInterval) / slotInterval), 0);
     const openSlots = Math.max(0, totalSlots - occupiedSlots);
 
-    const totalSales = active.reduce((s, a) => s + (a.totalServicePrice || 0), 0);
-
     const membershipCount = active.filter((a) => a.hasActiveMembership).length;
     const packageCount = active.filter((a) => a.activePackage).length;
 
     const fmt = (n: number) => `₹${n.toLocaleString()}`;
 
     const bookings: Tile[] = [
-      { icon: CalendarCheck, label: 'Total', value: active.length, color: 'text-primary' },
-      { icon: CheckCircle2, label: 'Completed', value: completed, color: 'text-scoring-excellent' },
-      { icon: CalendarClock, label: 'Upcoming', value: upcoming, color: 'text-scoring-average' },
-      { icon: PlayCircle, label: 'Ongoing', value: ongoing, color: 'text-category-cosmetic' },
-      { icon: UserX, label: 'No-show', value: noShow, color: 'text-scoring-poor' },
-      { icon: XCircle, label: 'Cancelled', value: cancelled, color: 'text-muted-foreground' },
+      { icon: CalendarCheck, label: 'Total', value: active.length, raw: active.length, color: 'text-primary' },
+      { icon: CheckCircle2, label: 'Completed', value: completed, raw: completed, color: 'text-scoring-excellent' },
+      { icon: CalendarClock, label: 'Upcoming', value: upcoming, raw: upcoming, color: 'text-scoring-average' },
+      { icon: PlayCircle, label: 'Ongoing', value: ongoing, raw: ongoing, color: 'text-category-cosmetic' },
+      { icon: UserX, label: 'No-show', value: noShow, raw: noShow, color: 'text-scoring-poor' },
+      { icon: XCircle, label: 'Cancelled', value: cancelled, raw: cancelled, color: 'text-muted-foreground' },
     ];
 
     const sales: Tile[] = [
@@ -139,82 +117,116 @@ export const CalendarSummaryBar: React.FC<CalendarSummaryBarProps> = ({
     ];
 
     const other: Tile[] = [
-      { icon: Users, label: 'Guests', value: uniqueGuests, color: 'text-category-cosmetic' },
-      { icon: Clock, label: 'Open Slots', value: openSlots, color: 'text-scoring-average' },
+      { icon: Users, label: 'Guests', value: uniqueGuests, raw: uniqueGuests, color: 'text-category-cosmetic' },
+      { icon: Clock, label: 'Open Slots', value: openSlots, raw: openSlots, color: 'text-scoring-average' },
       { icon: IndianRupee, label: 'Expenses', value: fmt(summary.expenses), raw: summary.expenses },
     ];
 
     return { bookings, sales, payments, redemption, other };
   }, [appointments, totalSlots, slotInterval, summary]);
 
-  const renderGroup = (key: GroupKey, label: string, tiles: Tile[]) => {
-    const isCollapsed = collapsed[key];
+  const primaryBookings = groups.bookings.filter(
+    (t) => ['Total', 'Completed', 'Upcoming', 'Ongoing'].includes(t.label) || (t.raw ?? 0) > 0
+  );
+  const primarySales = groups.sales.filter(
+    (t) => ['Total Sales', 'Services'].includes(t.label) || (t.raw ?? 0) > 0
+  );
+
+  const renderTile = (tile: Tile, compact = false) => {
+    const isZero = tile.raw === 0 || tile.value === 0 || tile.value === '₹0';
     return (
-      <div key={key} className="flex items-center gap-2 shrink-0">
-        <button
-          onClick={() => toggle(key)}
-          className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors"
-        >
-          {isCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          {label}
-        </button>
-        {!isCollapsed && (
-          <div className="flex items-center gap-3">
-            {tiles.map((tile) => {
-              const isZero = tile.raw === 0 || tile.value === 0 || tile.value === '₹0';
-              return (
-                <div
-                  key={tile.label}
-                  className={cn(
-                    'flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted/40',
-                    isZero && 'opacity-50'
-                  )}
-                  title={`${tile.label}: ${tile.value}`}
-                >
-                  <tile.icon className={cn('w-3.5 h-3.5', tile.color || 'text-muted-foreground')} />
-                  <span className="text-xs text-muted-foreground">{tile.label}:</span>
-                  <span className="text-xs font-semibold text-foreground">{tile.value}</span>
-                </div>
-              );
-            })}
-          </div>
+      <div
+        key={tile.label}
+        className={cn(
+          'flex items-center gap-1.5 rounded-md bg-neutral-50 dark:bg-muted/40 border border-neutral-200/80 dark:border-transparent whitespace-nowrap',
+          compact ? 'px-2 py-0.5' : 'px-2.5 py-1',
+          isZero && 'opacity-55'
         )}
-        <div className="w-px h-6 bg-border ml-1" />
+        title={`${tile.label}: ${tile.value}`}
+      >
+        <tile.icon className={cn('w-3.5 h-3.5 shrink-0', tile.color || 'text-[#5C665F] dark:text-muted-foreground')} />
+        <span className="text-[11px] text-[#5C665F] dark:text-muted-foreground">{tile.label}:</span>
+        <span className="text-xs font-semibold text-[#1A241E] dark:text-foreground tabular-nums">{tile.value}</span>
       </div>
     );
   };
 
   return (
-    <div className={cn(
-      'flex items-center gap-3 px-4 py-2 bg-card/50 border-t border-border overflow-x-auto transition-opacity',
-      summary.loading && 'opacity-70'
-    )}>
-      {renderGroup('bookings', 'Bookings', groups.bookings)}
-      {renderGroup('sales', 'Sales', groups.sales)}
-      {renderGroup('payments', 'Payments', groups.payments)}
-      {renderGroup('redemption', 'Redemption', groups.redemption)}
-      {renderGroup('other', 'Other', groups.other)}
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 md:px-4 py-2 bg-white dark:bg-card/70 border-t border-neutral-200 dark:border-border text-xs transition-opacity shrink-0',
+        summary.loading && 'opacity-70'
+      )}
+    >
+      {/* Bookings + Sales Summary (wraps cleanly, no forced horizontal scrollbar) */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mr-0.5">
+            Bookings
+          </span>
+          {primaryBookings.map((t) => renderTile(t, true))}
+        </div>
 
-      <div
-        className="flex items-center gap-2 text-xs ml-auto shrink-0"
-        title={summary.error || (summary.loading ? 'Loading summary…' : 'Live data')}
-      >
-        {summary.error ? (
-          <>
-            <div className="w-2 h-2 rounded-full bg-scoring-poor" />
-            <span className="text-scoring-poor">Error</span>
-          </>
-        ) : summary.loading ? (
-          <>
-            <div className="w-2 h-2 rounded-full bg-scoring-average animate-pulse" />
-            <span className="text-muted-foreground">Loading…</span>
-          </>
-        ) : (
-          <>
-            <div className="w-2 h-2 rounded-full bg-scoring-excellent animate-pulse" />
-            <span className="text-muted-foreground">Live</span>
-          </>
-        )}
+        <div className="hidden xl:block w-px h-4 bg-neutral-200 dark:bg-border" />
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mr-0.5">
+            Sales
+          </span>
+          {primarySales.map((t) => renderTile(t, true))}
+        </div>
+      </div>
+
+      {/* Right: Full Breakdown Popover + Live Status */}
+      <div className="flex items-center gap-2.5 ml-auto shrink-0">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="sm" type="button" className="h-6 px-2 text-[11px] gap-1 rounded-full text-muted-foreground hover:text-foreground">
+              <span>Breakdown</span>
+              <ChevronUp className="w-3 h-3" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" side="top" className="w-[340px] sm:w-[440px] p-3 z-popup bg-popover space-y-3">
+            {[
+              { title: 'Bookings', tiles: groups.bookings },
+              { title: 'Sales', tiles: groups.sales },
+              { title: 'Payments', tiles: groups.payments },
+              { title: 'Redemption', tiles: groups.redemption },
+              { title: 'Other', tiles: groups.other },
+            ].map((section) => (
+              <div key={section.title} className="space-y-1.5">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {section.title}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {section.tiles.map((t) => renderTile(t, false))}
+                </div>
+              </div>
+            ))}
+          </PopoverContent>
+        </Popover>
+
+        <div
+          className="flex items-center gap-1.5 text-[11px]"
+          title={summary.error || (summary.loading ? 'Loading summary…' : 'Live data')}
+        >
+          {summary.error ? (
+            <>
+              <div className="w-2 h-2 rounded-full bg-scoring-poor" />
+              <span className="text-scoring-poor">Error</span>
+            </>
+          ) : summary.loading ? (
+            <>
+              <div className="w-2 h-2 rounded-full bg-scoring-average animate-pulse" />
+              <span className="text-muted-foreground">Loading…</span>
+            </>
+          ) : (
+            <>
+              <div className="w-2 h-2 rounded-full bg-scoring-excellent animate-pulse" />
+              <span className="text-muted-foreground">Live</span>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

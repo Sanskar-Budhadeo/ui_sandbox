@@ -128,7 +128,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
   const showPhone = !isCompact && cardHeight >= 58;
   const showProviderAndRoom = cardHeight > 66;
   const showTimeRange = cardHeight > 80;
-  const showNotes = cardHeight > 94;
+  const showNotes = cardHeight > 106;
   const showStatus = cardHeight > 108;
   const showCreatedBy = cardHeight > 122;
 
@@ -174,13 +174,13 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
       className={cn(
         'absolute rounded-lg px-2 text-xs cursor-pointer pointer-events-auto',
         isCompact ? 'py-0.5' : 'py-1',
-        'hover:shadow-lg hover:z-30 hover:scale-[1.02] transition-all duration-150 border-l-4 flex flex-col group overflow-hidden',
+        'shadow-[0_1px_3px_rgba(27,67,50,0.08)] ring-1 ring-black/[0.06] hover:shadow-md hover:z-30 hover:-translate-y-[1px] transition-all duration-150 border-l-[3.5px] flex flex-col gap-0.5 group overflow-hidden',
         !hasLanes && 'inset-x-1',
         colors.bg,
         colors.border,
         colors.text,
         isGhost && 'opacity-50',
-        isDragging && 'opacity-40 ring-2 ring-primary shadow-xl',
+        isDragging && 'opacity-40 ring-2 ring-neutral-900 shadow-xl',
         canDrag && 'cursor-grab active:cursor-grabbing'
       )}
       style={{
@@ -201,29 +201,72 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
           title="Drag to change duration"
         />
       )}
-      {/* Row 1: Status Icons + Type Badge + Apt Number (always single-line so Row 2 Patient Name + ID never clips) */}
-      <div className="flex items-center gap-1 mb-0.5 flex-shrink-0 min-w-0 h-4 overflow-hidden whitespace-nowrap">
-        {/* Category badge — quick visual distinction between Procedure and Consultation */}
+      {/* Row 1 (Primary Scan Line): Patient Name + Category/Visit Tag */}
+      <div className="flex items-center gap-1.5 min-w-0 flex-shrink-0">
+        <span className="font-bold truncate leading-tight text-[13px] flex-1 tracking-tight text-[#132018] dark:text-foreground">
+          {appointment.patientName}
+        </span>
         {(() => {
           const isProcedure =
             appointment.appointmentCategory === 'procedure' ||
             !!appointment.procedureInfo ||
             appointment.serviceType?.toLowerCase() === 'procedure';
           return (
-            <Badge
-              variant="outline"
+            <span
               className={cn(
-                'text-[8px] leading-none px-1.5 py-0.5 h-3.5 whitespace-nowrap shrink-0 inline-flex items-center justify-center font-bold tracking-wider border',
+                'text-[9px] leading-none px-1.5 py-0.5 rounded font-semibold tracking-wide whitespace-nowrap shrink-0',
                 isProcedure
-                  ? 'bg-category-medicine-light text-category-medicine border-category-medicine/40'
-                  : 'bg-category-cosmetic-light text-category-cosmetic border-category-cosmetic/40'
+                  ? 'bg-[#E8F0EC] text-[#1B4332] dark:bg-primary/15 dark:text-primary'
+                  : 'bg-black/[0.06] text-[#2E3A33] dark:bg-muted dark:text-foreground'
               )}
             >
               {isProcedure ? 'PROC' : 'CONSULT'}
-            </Badge>
+            </span>
           );
         })()}
-        {/* VIP Star - color based on tier */}
+        <span
+          className={cn(
+            'text-[9px] leading-none px-1.5 py-0.5 rounded font-semibold whitespace-nowrap shrink-0',
+            appointment.consultationType === 'new'
+              ? 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300'
+              : 'bg-sky-600/12 text-sky-800 dark:text-sky-300'
+          )}
+        >
+          {appointment.consultationType === 'new'
+            ? 'NEW'
+            : `F/U${appointment.previousVisits ? ` ${appointment.previousVisits}` : ''}`}
+        </span>
+      </div>
+
+      {/* Row 2: Service Name */}
+      {showService && (
+        <div className="truncate text-[11px] font-medium text-[#2A3B31] dark:text-foreground/90 leading-tight flex-shrink-0">
+          {appointment.mergedServiceNames && appointment.mergedServiceNames.length > 1
+            ? [...new Set(appointment.mergedServiceNames)].join(' + ')
+            : appointment.serviceName}
+        </div>
+      )}
+
+      {/* Row 3: Time Range & Phone */}
+      {(showTimeRange || showPhone) && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-[#4A5B50] dark:text-muted-foreground leading-tight flex-shrink-0 tabular-nums">
+          {showTimeRange && (
+            <span className="inline-flex items-center gap-1 font-medium shrink-0">
+              <Clock size={9} className="flex-shrink-0 opacity-75" />
+              {format(appointment.startTime, 'h:mm')}–{format(appointment.endTime, 'h:mm a')} ({appointment.durationMinutes}m)
+            </span>
+          )}
+          {showPhone && appointment.patientPhone && (
+            <span className="inline-flex items-center gap-1 opacity-85 whitespace-nowrap">
+              <Phone size={9} className="flex-shrink-0 opacity-75" />
+              {formatPhone(appointment.patientPhone)}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Row 4: Clinical/Payment Indicators + Patient ID / Apt Number */}
+      <div className="flex items-center gap-1 flex-shrink-0 min-w-0 h-4 overflow-hidden whitespace-nowrap mt-auto">
         {appointment.loyaltyTier && ['gold', 'platinum', 'diamond'].includes(appointment.loyaltyTier) && (
           <Star 
             size={10} 
@@ -235,13 +278,7 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
             )} 
           />
         )}
-        
-        {/* Active Membership */}
-        {appointment.hasActiveMembership && (
-          <Crown size={10} className="text-purple-500" />
-        )}
-        
-        {/* Purchased / Active Package */}
+        {appointment.hasActiveMembership && <Crown size={10} className="text-purple-500" />}
         {(appointment.hasPurchasedPackage || appointment.activePackage) && (
           <span
             title={
@@ -254,52 +291,30 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
             <Package size={10} className="text-purple-600" />
           </span>
         )}
-        
-        {/* Treatment Plan / Procedure Session Indicator */}
         {appointment.planInfo && (
-          <SessionIndicator
-            sessionNumber={appointment.planInfo.sessionNumber}
-            totalSessions={appointment.planInfo.totalSessions}
-            type="plan"
-          />
+          <SessionIndicator sessionNumber={appointment.planInfo.sessionNumber} totalSessions={appointment.planInfo.totalSessions} type="plan" />
         )}
         {appointment.procedureInfo && !appointment.planInfo && (
-          <SessionIndicator
-            sessionNumber={appointment.procedureInfo.sessionNumber}
-            totalSessions={appointment.procedureInfo.totalSessions}
-            type="procedure"
-          />
+          <SessionIndicator sessionNumber={appointment.procedureInfo.sessionNumber} totalSessions={appointment.procedureInfo.totalSessions} type="procedure" />
         )}
-        
         {appointment.mergedIds && appointment.mergedIds.length > 1 && (
           <Badge variant="outline" className="text-[8px] leading-none px-1.5 py-0.5 h-3.5 whitespace-nowrap shrink-0 inline-flex items-center justify-center bg-white/50">
             {appointment.mergedIds.length} slots
           </Badge>
         )}
-        {appointment.resourceId && (
-          <Link2 size={10} className="opacity-70" />
-        )}
-        {/* Payment Status Icons */}
-        {isFullyPaid(appointment.paymentStatus) && (
-          <IndianRupee size={10} className="text-green-600" />
-        )}
-        {isPartiallyPaid(appointment.paymentStatus) && (
-          <IndianRupee size={10} className="text-amber-500" />
-        )}
+        {appointment.resourceId && <Link2 size={10} className="opacity-70" />}
+        {isFullyPaid(appointment.paymentStatus) && <IndianRupee size={10} className="text-green-600" />}
+        {isPartiallyPaid(appointment.paymentStatus) && <IndianRupee size={10} className="text-amber-500" />}
         {normalizePaymentStatus(appointment.paymentStatus) === 'pending' && appointment.status !== 'booked' && (
           <AlertCircle size={10} className="text-pink-500" />
         )}
-        {appointment.hasSpecialNotes && (
-          <StickyNote size={10} className="text-blue-600" />
-        )}
+        {appointment.hasSpecialNotes && <StickyNote size={10} className="text-blue-600" />}
         {allergies && allergies.length > 0 && (
           <span title={`Allergy: ${allergies.join(', ')}`} className="inline-flex shrink-0"><AlertTriangle size={10} className="text-destructive" /></span>
         )}
         {!appointment.checkedInAt && appointment.linkedAnalysisId && (
           <span title="AI scan linked" className="inline-flex shrink-0"><ScanLine size={10} className="text-primary" /></span>
         )}
-        {/* AI Scan Status Badge - show for checked-in patients; hidden once the visit is finished
-            so a never-closed scan doesn't keep spinning on a completed, paid card (KAN-115). */}
         {appointment.checkedInAt && !appointment.serviceCompletedAt &&
           !['completed', 'checked_out', 'paid', 'cancelled', 'no_show'].includes(String(appointment.status)) && (
           <AIScanBadge 
@@ -314,95 +329,20 @@ export const AppointmentCard: React.FC<AppointmentCardProps> = ({
         )}
         {!['cancelled', 'no_show'].includes(String(appointment.status)) && <IntakeStatusBadge appointmentId={appointment.id} />}
         <VitalsStatusBadge appointmentId={appointment.id} />
-        {/* No-Show Risk Badge - only show for medium/high/critical */}
         {appointment.noShowRisk && ['medium', 'high', 'critical'].includes(appointment.noShowRisk.riskLevel) && (
-          <NoShowRiskBadge 
-            riskLevel={appointment.noShowRisk.riskLevel}
-            riskScore={appointment.noShowRisk.riskScore}
-            size="sm"
-          />
+          <NoShowRiskBadge riskLevel={appointment.noShowRisk.riskLevel} riskScore={appointment.noShowRisk.riskScore} size="sm" />
         )}
-        <Badge 
-          variant="outline" 
-          className={cn(
-            "text-[8px] leading-none px-1.5 py-0.5 h-3.5 whitespace-nowrap shrink-0 inline-flex items-center justify-center ml-auto",
-            appointment.consultationType === 'new' 
-              ? "bg-green-100 text-green-700 border-green-300" 
-              : "bg-blue-100 text-blue-700 border-blue-300"
-          )}
-        >
-          {appointment.consultationType === 'new' 
-            ? 'NEW' 
-            : `F/U${appointment.previousVisits ? ` ${appointment.previousVisits}` : ''}`
-          }
-        </Badge>
-        {appointment.appointmentNumber && !isCompact && !hasLanes && (
-          <span className="text-[8px] font-medium opacity-60 whitespace-nowrap shrink-0">
+        {showPatientId && appointment.patientCode && (
+          <span className="text-[9px] font-mono opacity-65 ml-auto truncate">
+            #{appointment.patientCode}
+          </span>
+        )}
+        {appointment.appointmentNumber && !isCompact && !hasLanes && !appointment.patientCode && (
+          <span className="text-[9px] font-mono opacity-60 ml-auto whitespace-nowrap shrink-0">
             {appointment.appointmentNumber}
           </span>
         )}
       </div>
-
-      {/* Row 2: Patient Name + Short Patient ID */}
-      <div className="flex items-baseline gap-1.5 min-w-0 flex-shrink-0">
-        <span className="font-bold truncate leading-tight text-xs flex-1 tracking-tight">
-          {appointment.patientName}
-        </span>
-        {showPatientId && appointment.patientCode && (
-          <span className="text-[10px] font-mono font-semibold opacity-80 flex-shrink-0">
-            #{appointment.patientCode}
-          </span>
-        )}
-      </div>
-      
-      {/* Row 3: All Services */}
-      {showService && (
-        <div className="truncate text-[10px] opacity-90 leading-tight">
-          {appointment.mergedServiceNames && appointment.mergedServiceNames.length > 1
-            ? [...new Set(appointment.mergedServiceNames)].join(' + ')
-            : appointment.serviceName}
-        </div>
-      )}
-
-      {/* Row 4: Phone */}
-      {showPhone && appointment.patientPhone && (
-        <div className="flex items-center gap-1 text-[9px] opacity-75 truncate">
-          <Phone size={8} className="flex-shrink-0" />
-          {formatPhone(appointment.patientPhone)}
-        </div>
-      )}
-
-      {/* Row 5: Provider AND Room */}
-      {showProviderAndRoom && (
-        <div className="flex items-center gap-2 text-[9px] opacity-75 mt-0.5">
-          {viewMode === 'by_room' ? (
-            // In room view: show provider name
-            <>
-              <User size={8} className="flex-shrink-0" />
-              <span className="truncate">{appointment.providerName}</span>
-            </>
-          ) : (
-            // In provider view: show room name
-            appointment.resourceName && (
-              <>
-                <MapPin size={8} className="flex-shrink-0" />
-                <span className="truncate">{appointment.resourceName}</span>
-              </>
-            )
-          )}
-        </div>
-      )}
-
-      {/* Row 6: Time Range */}
-      {showTimeRange && (
-        <div className="flex items-center gap-1 text-[9px] font-medium opacity-80 mt-0.5">
-          <Clock size={8} className="flex-shrink-0" />
-          <span>
-            {format(appointment.startTime, 'h:mm a')} - {format(appointment.endTime, 'h:mm a')}
-          </span>
-          <span className="opacity-60">({appointment.durationMinutes}m)</span>
-        </div>
-      )}
 
       {/* Row 7: Notes (truncated) */}
       {(showNotes || appointment.notes?.startsWith('Rebooked from appointment on ')) && appointment.notes && (

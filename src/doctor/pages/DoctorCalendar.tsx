@@ -314,7 +314,7 @@ export const DoctorCalendar: React.FC = () => {
             doctorId={isClinicAdmin ? undefined : user?.id}
             branchId={selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : undefined}
             onSelectDate={(d) => { setCurrentMonth(d); setSelectedDate(d); }}
-            className="h-8 px-2 rounded-full"
+            className="h-8 px-2.5 rounded-lg text-xs border-transparent bg-transparent text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 shadow-none transition-all duration-150"
           />
         }
       />
@@ -1014,7 +1014,7 @@ export const DoctorCalendar: React.FC = () => {
       </Dialog>
 
       {/* Main Calendar View - Zenoti-style Resource Grid */}
-      <div className={pageView === 'list' && clinic?.id ? "flex-1 min-h-0 overflow-y-auto pb-6" : "flex-1 flex flex-col min-w-0 min-h-[480px] h-[calc(100dvh-10rem)] overflow-hidden"}>
+      <div className={pageView === 'list' && clinic?.id ? "flex-1 min-h-0 overflow-y-auto pb-6 bg-white dark:bg-background -m-2 md:-m-3 lg:-m-4 p-2 md:p-3 lg:p-4" : "flex-1 flex flex-col min-w-0 min-h-[420px] h-[calc(100dvh-10rem)] md:h-[calc(100dvh-9.5rem)] overflow-hidden bg-white dark:bg-background -m-2 md:-m-3 lg:-m-4 p-2 md:p-3 lg:p-4"}>
         {pageView === 'list' && clinic?.id ? (
           <AppointmentDayList
             clinicId={clinic.id}
