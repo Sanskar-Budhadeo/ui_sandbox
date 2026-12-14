@@ -250,18 +250,6 @@ export default function AccessManagement() {
               Only their own screens
             </Button>
           )}
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={!dirty || save.isPending || role.key === 'owner'}
-          >
-            {save.isPending ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4 mr-2" />
-            )}
-            Save changes
-          </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -313,7 +301,7 @@ export default function AccessManagement() {
                       return (
                         <div
                           key={r.key}
-                          className="flex items-center justify-between rounded-md border bg-card px-3 py-2"
+                          className="flex items-center justify-between rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2"
                         >
                           <div className="min-w-0 pr-2">
                             <div className="text-sm font-medium truncate">
@@ -343,6 +331,28 @@ export default function AccessManagement() {
             })
           )}
         </CardContent>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5 rounded-b-xl">
+          <p className="text-xs text-stone-600">
+            {role.key === 'owner'
+              ? 'Clinic owner permissions are fixed across all modules.'
+              : dirty
+                ? 'Unsaved permission changes for this role.'
+                : 'Permissions are synced for this role.'}
+          </p>
+          <Button
+            size="sm"
+            onClick={handleSave}
+            disabled={!dirty || save.isPending || role.key === 'owner'}
+            className="bg-slate-900 hover:bg-slate-800 text-white"
+          >
+            {save.isPending ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4 mr-2" />
+            )}
+            Save changes
+          </Button>
+        </div>
       </Card>
     </div>
   );

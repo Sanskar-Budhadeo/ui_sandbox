@@ -72,51 +72,59 @@ export default function OnlineBookingSettings() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Globe className="h-7 w-7 text-primary" />
-        <div>
-          <h1 className="sr-only">Online Booking Settings</h1>
-          <p className="text-sm text-muted-foreground">Public booking slug, lead-time, deposit and cancellation rules</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FEFEFD] px-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <Globe className="h-5 w-5 text-slate-700 shrink-0" />
+          <div>
+            <h1 className="sr-only">Online Booking Settings</h1>
+            <p className="text-xs text-stone-600">Public booking slug, lead-time, deposit and cancellation rules</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 min-w-[220px]">
+          <Label className="text-xs text-stone-700 shrink-0">Branch</Label>
+          <Select value={branchId} onValueChange={setBranchId}>
+            <SelectTrigger className="h-9 bg-white border-stone-200"><SelectValue /></SelectTrigger>
+            <SelectContent>{branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.branch_name}</SelectItem>)}</SelectContent>
+          </Select>
         </div>
       </div>
 
-      <div className="max-w-xs">
-        <Label>Branch</Label>
-        <Select value={branchId} onValueChange={setBranchId}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>{branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.branch_name}</SelectItem>)}</SelectContent>
-        </Select>
-      </div>
-
-      <Card>
-        <CardHeader><CardTitle>Configuration</CardTitle></CardHeader>
+      <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-base">Configuration</CardTitle>
+        </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-3">
             <div>
-              <Label>Enable online booking for this branch</Label>
+              <Label className="text-sm font-medium text-slate-800">Enable online booking for this branch</Label>
               <p className="text-xs text-muted-foreground">When off, public booking page returns "unavailable"</p>
             </div>
-            <Switch checked={!!form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} />
+            <Switch checked={!!form.enabled} onCheckedChange={(v) => setForm({ ...form, enabled: v })} className="shrink-0" />
           </div>
           <div>
             <Label>Public Slug</Label>
-            <Input value={form.public_slug || ''} onChange={(e) => setForm({ ...form, public_slug: e.target.value })} placeholder="my-clinic-mumbai" />
+            <Input value={form.public_slug || ''} onChange={(e) => setForm({ ...form, public_slug: e.target.value })} placeholder="my-clinic-mumbai" className="mt-1.5" />
             <p className="text-xs text-muted-foreground mt-1">Used in the public URL (lowercase, no spaces)</p>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><Label>Min Lead Time (minutes)</Label><Input type="number" value={form.min_lead_time_min} onChange={(e) => setForm({ ...form, min_lead_time_min: e.target.value })} /></div>
-            <div><Label>Max Advance (days)</Label><Input type="number" value={form.max_advance_days} onChange={(e) => setForm({ ...form, max_advance_days: e.target.value })} /></div>
-            <div><Label>Deposit %</Label><Input type="number" step="0.1" value={form.deposit_pct} onChange={(e) => setForm({ ...form, deposit_pct: e.target.value })} /></div>
-            <div><Label>Cancellation Window (hours)</Label><Input type="number" value={form.cancel_window_hr} onChange={(e) => setForm({ ...form, cancel_window_hr: e.target.value })} /></div>
-            <div><Label htmlFor="daily-booking-limit">Bookings per day limit</Label><Input id="daily-booking-limit" type="number" min={0} value={form.booking_limit_per_day ?? ''} onChange={(e) => setForm({ ...form, booking_limit_per_day: e.target.value })} /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div><Label>Min Lead Time (minutes)</Label><Input type="number" className="mt-1" value={form.min_lead_time_min} onChange={(e) => setForm({ ...form, min_lead_time_min: e.target.value })} /></div>
+            <div><Label>Max Advance (days)</Label><Input type="number" className="mt-1" value={form.max_advance_days} onChange={(e) => setForm({ ...form, max_advance_days: e.target.value })} /></div>
+            <div><Label>Deposit %</Label><Input type="number" step="0.1" className="mt-1" value={form.deposit_pct} onChange={(e) => setForm({ ...form, deposit_pct: e.target.value })} /></div>
+            <div><Label>Cancellation Window (hours)</Label><Input type="number" className="mt-1" value={form.cancel_window_hr} onChange={(e) => setForm({ ...form, cancel_window_hr: e.target.value })} /></div>
+            <div><Label htmlFor="daily-booking-limit">Bookings per day limit</Label><Input id="daily-booking-limit" type="number" min={0} className="mt-1" value={form.booking_limit_per_day ?? ''} onChange={(e) => setForm({ ...form, booking_limit_per_day: e.target.value })} /></div>
           </div>
           <div>
             <Label>Confirmation Message</Label>
-            <Textarea value={form.confirmation_message || ''} onChange={(e) => setForm({ ...form, confirmation_message: e.target.value })} placeholder="Shown to patient after booking" />
+            <Textarea value={form.confirmation_message || ''} onChange={(e) => setForm({ ...form, confirmation_message: e.target.value })} placeholder="Shown to patient after booking" className="mt-1.5" />
           </div>
-          <Button onClick={() => save.mutate()} disabled={save.isPending}><Save className="h-4 w-4 mr-2" />Save Settings</Button>
         </CardContent>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5">
+          <p className="text-xs text-stone-600">Applies public booking rules to the selected branch.</p>
+          <Button onClick={() => save.mutate()} disabled={save.isPending} className="bg-slate-900 hover:bg-slate-800 text-white">
+            <Save className="h-4 w-4 mr-2" />Save Changes
+          </Button>
+        </div>
       </Card>
     </div>
   );

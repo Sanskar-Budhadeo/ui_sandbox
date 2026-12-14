@@ -9,11 +9,13 @@ import { toast } from 'sonner';
 export interface ClinicLogoUploadProps {
   logoUrl: string | null;
   onLogoUrlChange: (url: string | null) => void;
+  compact?: boolean;
 }
 
 export const ClinicLogoUpload: React.FC<ClinicLogoUploadProps> = ({
   logoUrl,
   onLogoUrlChange,
+  compact = false,
 }) => {
   const [uploading, setUploading] = useState(false);
 
@@ -73,22 +75,26 @@ export const ClinicLogoUpload: React.FC<ClinicLogoUploadProps> = ({
 
   return (
     <div className="space-y-2">
-      <Label className="flex items-center gap-2">
-        <ImageIcon className="h-4 w-4" />
-        Clinic Logo
-      </Label>
-      <p className="text-sm text-muted-foreground">
-        Upload your clinic logo. Recommended size: 200x80px or similar aspect ratio.
-      </p>
-      
-      <div className="mt-2">
+      {!compact && (
+        <>
+          <Label className="flex items-center gap-2">
+            <ImageIcon className="h-4 w-4" />
+            Clinic Logo
+          </Label>
+          <p className="text-sm text-muted-foreground">
+            Upload your clinic logo. Recommended size: 200x80px or similar aspect ratio.
+          </p>
+        </>
+      )}
+
+      <div className={compact ? '' : 'mt-2'}>
         {logoUrl ? (
           <div className="relative inline-block">
-            <div className="border rounded-lg p-4 bg-background">
+            <div className={compact ? 'border border-stone-200 rounded-xl p-3 bg-[#FCFCFB]' : 'border rounded-lg p-4 bg-background'}>
               <img 
                 src={logoUrl} 
                 alt="Clinic Logo" 
-                className="h-20 w-auto max-w-[200px] object-contain" 
+                className={compact ? 'h-16 w-auto max-w-[180px] object-contain' : 'h-20 w-auto max-w-[200px] object-contain'} 
               />
             </div>
             <Button aria-label="Close"
@@ -102,7 +108,10 @@ export const ClinicLogoUpload: React.FC<ClinicLogoUploadProps> = ({
             </Button>
           </div>
         ) : (
-          <div className="border-2 border-dashed rounded-lg p-6 text-center hover:border-primary/50 transition-colors">
+          <div className={compact
+            ? 'border-2 border-dashed border-stone-200 rounded-xl p-4 text-center hover:border-emerald-600 transition-colors bg-[#FCFCFB]'
+            : 'border-2 border-dashed rounded-lg p-6 text-center hover:border-emerald-600/70 transition-colors'
+          }>
             <Input
               type="file"
               accept="image/png,image/jpeg,image/jpg,image/svg+xml"
@@ -115,12 +124,12 @@ export const ClinicLogoUpload: React.FC<ClinicLogoUploadProps> = ({
               htmlFor="clinic-logo-upload" 
               className="cursor-pointer block"
             >
-              <Upload className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
-              <p className="text-sm font-medium">
+              <Upload className={compact ? 'h-6 w-6 mx-auto mb-1.5 text-stone-400' : 'h-10 w-10 mx-auto mb-3 text-muted-foreground'} />
+              <p className={compact ? 'text-xs font-medium text-stone-800' : 'text-sm font-medium'}>
                 {uploading ? 'Uploading...' : 'Click to upload clinic logo'}
               </p>
-              <p className="text-xs text-muted-foreground mt-2">
-                PNG, JPG, or SVG • Max 2MB
+              <p className={compact ? 'text-[11px] text-stone-600 mt-1' : 'text-xs text-muted-foreground mt-2'}>
+                PNG, JPG, or SVG • Max 2MB (200×80px)
               </p>
             </label>
           </div>
@@ -128,7 +137,7 @@ export const ClinicLogoUpload: React.FC<ClinicLogoUploadProps> = ({
       </div>
       
       <p className="text-xs text-muted-foreground">
-        This logo will appear in your kiosk interface and printed reports alongside the Medikno logo.
+        Shown on kiosks and printed reports alongside the Medikno logo.
       </p>
     </div>
   );

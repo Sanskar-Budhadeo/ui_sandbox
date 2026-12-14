@@ -33,10 +33,10 @@ export function ChangePasswordCard() {
   };
 
   return (
-    <Card>
+    <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-primary" />
+          <KeyRound className="h-5 w-5 text-slate-700" />
           <CardTitle>Change Password</CardTitle>
         </div>
         <CardDescription>
@@ -45,19 +45,22 @@ export function ChangePasswordCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
-          <div>
+          <div className="space-y-1.5">
             <Label>New Password</Label>
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </div>
-          <div>
+          <div className="space-y-1.5">
             <Label>Confirm Password</Label>
             <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
           </div>
         </div>
-        <Button onClick={onSave} disabled={saving}>
-          <Save className="h-4 w-4 mr-2" />Save
-        </Button>
       </CardContent>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5">
+        <p className="text-xs text-stone-600">Use a strong unique password of at least 8 characters.</p>
+        <Button onClick={onSave} disabled={saving} className="bg-slate-900 hover:bg-slate-800 text-white">
+          <Save className="h-4 w-4 mr-2" />Save Changes
+        </Button>
+      </div>
     </Card>
   );
 }

@@ -61,7 +61,8 @@ const RuleEditor = ({
   const insertToken = (token: string) => onChange({ ...value, pattern: `${value.pattern}${token}` });
 
   return (
-    <div className="rounded-2xl border border-border p-4 space-y-4">
+    <div className="rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+      <div className="p-4 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-body-sm font-medium">{title}</p>
@@ -136,28 +137,30 @@ const RuleEditor = ({
       </div>
 
       {showPerBranchToggle && (
-        <div className="flex items-center justify-between rounded-xl bg-muted/60 px-3 py-2">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
           <div>
-            <p className="text-body-sm">Separate running number per branch</p>
-            <p className="text-body-xs text-muted-foreground">
+            <p className="text-body-sm font-medium text-slate-800">Separate running number per branch</p>
+            <p className="text-body-xs text-stone-600">
               Off: one shared sequence for the whole clinic. On: unique branch codes are required.
             </p>
           </div>
           <Switch
             checked={value.sequence_per_branch}
+            className="shrink-0"
             onCheckedChange={(c) => onChange({ ...value, sequence_per_branch: c,
               pattern: c && !value.pattern.includes('{BRANCH_CODE}') ? `{BRANCH_CODE}-${value.pattern}` : value.pattern })}
           />
         </div>
       )}
+      </div>
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-4 py-3">
+        <label className="flex items-center gap-2.5 cursor-pointer">
           <Switch checked={value.is_active} onCheckedChange={(c) => onChange({ ...value, is_active: c })} />
-          <span className="text-body-xs text-muted-foreground">Active</span>
-        </div>
-        <Button onClick={onSave} disabled={saving} className="h-10">
-          <Save className="mr-2 h-4 w-4" /> Save
+          <span className="text-xs font-medium text-stone-700">Rule Active</span>
+        </label>
+        <Button onClick={onSave} disabled={saving} size="sm" className="bg-slate-900 hover:bg-slate-800 text-white">
+          <Save className="mr-2 h-4 w-4" /> Save Changes
         </Button>
       </div>
     </div>

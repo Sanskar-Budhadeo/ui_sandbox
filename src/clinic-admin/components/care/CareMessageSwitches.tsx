@@ -25,14 +25,14 @@ export function CareMessageSwitches({ clinicId }: { clinicId: string }) {
   };
   return (
     <div className="space-y-3">
-      <h3 className="text-heading-sm">Pre & post care WhatsApp messages</h3>
-      <p className="text-body-xs text-muted-foreground">Messages for each procedure are set in Treatment Hub → procedure → Pre & Post Care. These switches apply to all procedures.</p>
+      <h3 className="text-heading-sm text-slate-900">Pre &amp; post care WhatsApp messages</h3>
+      <p className="text-body-xs text-stone-600">Messages for each procedure are set in Treatment Hub → procedure → Pre &amp; Post Care. These switches apply to all procedures.</p>
       {ITEMS.map(([k, label]) => (
-        <label key={k} className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2 text-body-sm">{label}
-          <Switch checked={!!s[k]} onCheckedChange={(v) => save({ [k]: v })} /></label>
+        <label key={k} className="flex items-center justify-between gap-4 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5 text-body-sm cursor-pointer">{label}
+          <Switch checked={!!s[k]} onCheckedChange={(v) => save({ [k]: v })} className="shrink-0" /></label>
       ))}
-      <label className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-2 text-body-sm">Send time (hour of day, 0–23)
-        <Input key={s.care_send_hour} type="number" min={0} max={23} className="h-9 w-20" defaultValue={s.care_send_hour}
+      <label className="flex items-center justify-between gap-4 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5 text-body-sm">Send time (hour of day, 0–23)
+        <Input key={s.care_send_hour} type="number" min={0} max={23} className="h-9 w-20 bg-white border-stone-200" defaultValue={s.care_send_hour}
           onBlur={(e) => { const v = Math.max(0, Math.min(23, Math.round(Number(e.target.value)))); if (Number.isFinite(v) && v !== s.care_send_hour) save({ care_send_hour: v }); }} />
       </label>
     </div>

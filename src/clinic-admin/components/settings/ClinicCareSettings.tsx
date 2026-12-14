@@ -28,12 +28,73 @@ export function ClinicCareSettings({ clinicId }: { clinicId: string }) {
   }, onSuccess: () => { toast.success('Care settings saved'); load.refetch(); }, onError: e => toast.error(e.message) });
   if (load.isLoading) return <p>Loading…</p>;
   if (load.error) return <div role="alert">{load.error.message}<Button variant="outline" onClick={() => load.refetch()}>Retry</Button></div>;
-  return <div className="max-w-2xl space-y-6"><h2 className="text-lg font-semibold">Follow-ups, Feedback & Common Consent</h2>
-    <div className="flex items-center justify-between gap-4 border-b pb-4"><Label htmlFor="care-followups">WhatsApp follow-up reminder · 2 days before</Label><Switch id="care-followups" checked={followups} onCheckedChange={setFollowups} /></div>
-    <div className="flex items-center justify-between gap-4 border-b pb-4"><Label htmlFor="care-feedback">Feedback · 24 hours after the first procedure session</Label><Switch id="care-feedback" checked={feedback} onCheckedChange={setFeedback} /></div>
-    <div className="space-y-2"><Label>Common consent template</Label><Select value={template} onValueChange={setTemplate}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">Disabled</SelectItem>{load.data?.templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}</SelectContent></Select></div>
-    <div className="space-y-2"><Label htmlFor="consent-days">Common consent validity (days)</Label><Input id="consent-days" type="number" min={1} max={365} value={days} onChange={e => setDays(Number(e.target.value))} /></div>
-    <div className="flex flex-wrap gap-3"><Button disabled={save.isPending || !Number.isInteger(days) || days < 1 || days > 365} onClick={() => save.mutate()}>Save settings</Button><Button asChild variant="outline"><Link to="/clinic-admin/consent-templates">Manage consent templates</Link></Button><Button asChild variant="outline"><Link to="/clinic-admin/follow-ups">Follow-up calendar</Link></Button></div>
-    <div className="border-t pt-6"><CareMessageSwitches clinicId={clinicId} /></div>
-  </div>;
+  return (
+    <div className="rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+      <div className="p-5 space-y-5">
+        <h2 className="text-base font-semibold text-slate-900">Follow-ups, Feedback &amp; Common Consent</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-3">
+            <Label htmlFor="care-followups" className="text-sm font-medium text-slate-800 cursor-pointer">
+              WhatsApp follow-up reminder · 2 days before
+            </Label>
+            <Switch id="care-followups" checked={followups} onCheckedChange={setFollowups} className="shrink-0" />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-3">
+            <Label htmlFor="care-feedback" className="text-sm font-medium text-slate-800 cursor-pointer">
+              Feedback · 24 hours after the first procedure session
+            </Label>
+            <Switch id="care-feedback" checked={feedback} onCheckedChange={setFeedback} className="shrink-0" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label>Common consent template</Label>
+            <Select value={template} onValueChange={setTemplate}>
+              <SelectTrigger className="bg-white border-stone-200"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Disabled</SelectItem>
+                {load.data?.templates.map(t => <SelectItem key={t.id} value={t.id}>{t.template_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="consent-days">Common consent validity (days)</Label>
+            <Input
+              id="consent-days"
+              type="number"
+              min={1}
+              max={365}
+              value={days}
+              onChange={e => setDays(Number(e.target.value))}
+              className="bg-white border-stone-200"
+            />
+          </div>
+        </div>
+
+        <div className="border-t border-stone-200 pt-4">
+          <CareMessageSwitches clinicId={clinicId} />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-5 py-3.5">
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm" className="border-stone-200 bg-white">
+            <Link to="/clinic-admin/consent-templates">Manage consent templates</Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="border-stone-200 bg-white">
+            <Link to="/clinic-admin/follow-ups">Follow-up calendar</Link>
+          </Button>
+        </div>
+        <Button
+          disabled={save.isPending || !Number.isInteger(days) || days < 1 || days > 365}
+          onClick={() => save.mutate()}
+          className="bg-slate-900 hover:bg-slate-800 text-white"
+        >
+          {save.isPending ? 'Saving...' : 'Save Changes'}
+        </Button>
+      </div>
+    </div>
+  );
 }

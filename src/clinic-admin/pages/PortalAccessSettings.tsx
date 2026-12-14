@@ -100,7 +100,7 @@ export const PortalAccessSettings = () => {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
@@ -110,20 +110,6 @@ export const PortalAccessSettings = () => {
               Untick any section you want hidden from your doctors' sidebar.
               Direct URL access will also be blocked.
             </CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleReset} disabled={saving}>
-              <RotateCcw className="h-4 w-4 mr-2" />
-              Reset
-            </Button>
-            <Button size="sm" onClick={handleSave} disabled={!dirty || saving}>
-              {saving ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4 mr-2" />
-              )}
-              Save changes
-            </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -143,7 +129,7 @@ export const PortalAccessSettings = () => {
                   return (
                     <div
                       key={r.key}
-                      className="flex items-center justify-between rounded-md border bg-card px-3 py-2"
+                      className="flex items-center justify-between rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <r.icon className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -186,7 +172,7 @@ export const PortalAccessSettings = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between rounded-md border bg-card px-3 py-2">
+          <div className="flex items-center justify-between rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2">
             <div className="min-w-0">
               <div className="text-sm font-medium">
                 Show "Clinic Admin Portal" in Doctor sidebar
@@ -231,7 +217,7 @@ export const PortalAccessSettings = () => {
               return (
                 <div
                   key={r.key}
-                  className="flex items-center justify-between rounded-md border bg-card px-3 py-2"
+                  className="flex items-center justify-between rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <r.icon className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -257,6 +243,26 @@ export const PortalAccessSettings = () => {
         </CardContent>
 
       </Card>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <p className="text-xs text-stone-600">
+          {dirty ? 'You have unsaved portal visibility changes.' : 'All doctor portal visibility rules are up to date.'}
+        </p>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleReset} disabled={saving} className="border-stone-200 bg-white">
+            <RotateCcw className="h-4 w-4 mr-2" />
+            Reset
+          </Button>
+          <Button size="sm" onClick={handleSave} disabled={!dirty || saving} className="bg-slate-900 hover:bg-slate-800 text-white">
+            {saving ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4 mr-2" />
+            )}
+            Save changes
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };

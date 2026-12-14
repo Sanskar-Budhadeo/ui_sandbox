@@ -311,64 +311,73 @@ export default function AlertSettings() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label
+                htmlFor="channel-email"
+                className="flex items-center gap-2.5 rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2 cursor-pointer text-sm font-medium text-slate-800"
+              >
                 <Checkbox
                   id="channel-email"
                   checked={settings.notification_channels.includes('email')}
                   onCheckedChange={() => toggleChannel('email')}
                 />
-                <Label htmlFor="channel-email" className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" /> Email
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
+                <Mail className="h-4 w-4 text-slate-700 shrink-0" />
+                <span>Email</span>
+              </label>
+              <label
+                htmlFor="channel-sms"
+                className="flex items-center gap-2.5 rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2 cursor-pointer text-sm font-medium text-slate-800"
+              >
                 <Checkbox
                   id="channel-sms"
                   checked={settings.notification_channels.includes('sms')}
                   onCheckedChange={() => toggleChannel('sms')}
                 />
-                <Label htmlFor="channel-sms" className="flex items-center gap-2">
-                  <Phone className="h-4 w-4" /> SMS
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
+                <Phone className="h-4 w-4 text-slate-700 shrink-0" />
+                <span>SMS</span>
+              </label>
+              <label
+                htmlFor="channel-whatsapp"
+                className="flex items-center gap-2.5 rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2 cursor-pointer text-sm font-medium text-slate-800"
+              >
                 <Checkbox
                   id="channel-whatsapp"
                   checked={settings.notification_channels.includes('whatsapp')}
                   onCheckedChange={() => toggleChannel('whatsapp')}
                 />
-                <Label htmlFor="channel-whatsapp" className="flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4" /> WhatsApp
-                </Label>
-              </div>
+                <MessageSquare className="h-4 w-4 text-slate-700 shrink-0" />
+                <span>WhatsApp</span>
+              </label>
             </div>
 
             <Separator />
 
-            <div className="flex items-center justify-between">
-              <div>
-                <Label htmlFor="digest-enabled">Daily Digest</Label>
-                <p className="text-xs text-muted-foreground">Receive a summary instead of individual alerts</p>
-              </div>
-              <Switch
-                id="digest-enabled"
-                checked={settings.daily_digest_enabled}
-                onCheckedChange={(checked) => setSettings({ ...settings, daily_digest_enabled: checked })}
-              />
-            </div>
-
-            {settings.daily_digest_enabled && (
-              <div className="space-y-2">
-                <Label htmlFor="digest-time">Digest Time</Label>
-                <Input
-                  id="digest-time"
-                  type="time"
-                  value={settings.digest_time.slice(0, 5)}
-                  onChange={(e) => setSettings({ ...settings, digest_time: e.target.value + ':00' })}
+            <div className="rounded-md border border-stone-200 bg-[#FCFCFB] p-3 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <Label htmlFor="digest-enabled" className="cursor-pointer">Daily Digest</Label>
+                  <p className="text-xs text-muted-foreground">Receive a summary instead of individual alerts</p>
+                </div>
+                <Switch
+                  id="digest-enabled"
+                  checked={settings.daily_digest_enabled}
+                  onCheckedChange={(checked) => setSettings({ ...settings, daily_digest_enabled: checked })}
                 />
               </div>
-            )}
+
+              {settings.daily_digest_enabled && (
+                <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-2.5">
+                  <Label htmlFor="digest-time" className="text-xs font-medium text-slate-700">Digest Time</Label>
+                  <Input
+                    id="digest-time"
+                    type="time"
+                    className="w-36 bg-white border-stone-200"
+                    value={settings.digest_time.slice(0, 5)}
+                    onChange={(e) => setSettings({ ...settings, digest_time: e.target.value + ':00' })}
+                  />
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
 
@@ -445,6 +454,22 @@ export default function AlertSettings() {
           </div>
         </CardContent>
       </Card>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <p className="text-xs text-stone-600">
+          Save alert rules or trigger a manual inventory check now.
+        </p>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={testAlerts} disabled={testing} className="border-stone-200 bg-white">
+            {testing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <TestTube className="h-4 w-4 mr-2" />}
+            {testing ? 'Checking...' : 'Test Alerts'}
+          </Button>
+          <Button onClick={saveSettings} disabled={saving} className="bg-slate-900 hover:bg-slate-800 text-white">
+            {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+            {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

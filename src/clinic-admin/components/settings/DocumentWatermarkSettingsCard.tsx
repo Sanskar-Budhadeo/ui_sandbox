@@ -155,23 +155,23 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
       : null;
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="pb-4">
+    <div className="space-y-4">
+      <Card className="border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+        <CardHeader className="pb-4 border-b border-stone-200 bg-[#FEFEFD]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Stamp className="h-5 w-5 text-primary" />
+              <CardTitle className="text-base flex items-center gap-2 text-slate-900">
+                <Stamp className="h-4 w-4 text-slate-700" />
                 Document &amp; Print Watermark
               </CardTitle>
-              <CardDescription className="mt-1">
+              <CardDescription className="mt-0.5 text-xs text-stone-600">
                 Configure background watermarks for printed and digital clinical documentation across your clinic.
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3">
-              <Badge variant={draft.enabled ? 'default' : 'secondary'} className="text-xs">
-                {draft.enabled ? 'Watermark Enabled' : 'Watermark Disabled'}
-              </Badge>
+            <div className="flex items-center gap-2.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 shrink-0">
+              <span className="text-xs font-medium text-stone-700">
+                {draft.enabled ? 'Enabled' : 'Disabled'}
+              </span>
               <Switch
                 id="watermark-enabled-toggle"
                 checked={draft.enabled}
@@ -183,7 +183,7 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-6">
+        <CardContent className="p-5 space-y-5">
           {!canEdit && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
@@ -193,11 +193,11 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
             </Alert>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Settings Form Controls (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 space-y-4">
               {/* Source Selection: Logo vs Custom Image vs Custom Text */}
-              <div className="rounded-xl border border-border p-4 space-y-3 bg-muted/20">
+              <div className="rounded-xl border border-stone-200 p-4 space-y-3 bg-[#FCFCFB]">
                 <Label className="text-sm font-semibold">Watermark Source</Label>
                 <RadioGroup
                   value={draft.source}
@@ -381,7 +381,7 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
               </div>
 
               {/* Opacity Slider (4% to 12%, default 7%) */}
-              <div className="rounded-xl border border-border p-4 space-y-3 bg-muted/20">
+              <div className="rounded-xl border border-stone-200 p-4 space-y-2.5 bg-[#FCFCFB]">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="opacity-slider" className="text-sm font-semibold">
                     Watermark Opacity
@@ -413,7 +413,7 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
               </div>
 
               {/* Orientation & Layout Editable Panel */}
-              <div className="rounded-xl border border-border p-4 space-y-4 bg-muted/20">
+              <div className="rounded-xl border border-stone-200 p-4 space-y-3.5 bg-[#FCFCFB]">
                 <div className="flex items-center justify-between">
                   <div>
                     <Label className="text-sm font-semibold flex items-center gap-1.5">
@@ -509,7 +509,7 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
               </div>
 
               {/* Document Type Toggles (8 Toggles) */}
-              <div className="rounded-xl border border-border p-4 space-y-3 bg-muted/20">
+              <div className="rounded-xl border border-stone-200 p-4 space-y-3 bg-[#FCFCFB]">
                 <div className="flex items-center justify-between">
                   <div>
                     <Label className="text-sm font-semibold">Apply Watermark To Documents</Label>
@@ -599,19 +599,19 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
               </div>
             </div>
 
-            {/* Live Interactive Preview (5 cols) */}
-            <div className="lg:col-span-5 flex flex-col space-y-3">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-semibold flex items-center gap-1.5">
-                  <Eye className="h-4 w-4 text-primary" /> Live Document Preview
+            {/* Live Interactive Preview (5 cols sticky) */}
+            <div className="lg:col-span-5 lg:sticky lg:top-3 rounded-xl border border-stone-200 bg-[#FCFCFB] p-3.5 space-y-3">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-2.5">
+                <Label className="text-sm font-semibold flex items-center gap-1.5 text-slate-900">
+                  <Eye className="h-4 w-4 text-emerald-600" /> Live Document Preview
                 </Label>
-                <span className="text-[11px] text-muted-foreground font-mono">
+                <span className="text-[11px] text-stone-600 font-mono">
                   {draft.enabled ? `A4 (${opacityVal}% opacity)` : 'Watermark inactive'}
                 </span>
               </div>
 
               {/* Mock A4 Page with Watermark Overlay */}
-              <div className="w-full bg-white dark:bg-zinc-900 border border-border shadow-sm rounded-xl overflow-hidden relative p-5 flex flex-col min-h-[380px] select-none text-zinc-900 dark:text-zinc-100">
+              <div className="w-full max-w-[400px] mx-auto bg-white dark:bg-zinc-900 border border-stone-200 shadow-[0_2px_10px_rgba(0,0,0,0.05)] rounded-xl overflow-hidden relative p-5 flex flex-col min-h-[360px] select-none text-zinc-900 dark:text-zinc-100">
                 {/* Mock Document Header */}
                 <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 mb-3 z-10 relative">
                   <div className="space-y-1">
@@ -716,21 +716,24 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
                 )}
               </div>
 
-              <p className="text-[11px] text-muted-foreground text-center">
+              <p className="text-[11px] text-stone-600 text-center">
                 Preview simulates A4 portrait print with {draft.enabled ? `${opacityVal}% opacity at ${currentAngle}° (${isCentered ? 'single centered' : 'repeating grid'})` : 'no watermark'}.
               </p>
             </div>
           </div>
+        </CardContent>
 
-          {/* Action Footer */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+        {/* Action Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5">
+          <p className="text-xs text-stone-600">Apply watermark settings across all selected clinic documents.</p>
+          <div className="flex items-center gap-2.5">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={!hasChanges || isSaving || !canEdit}
               onClick={handleReset}
-              className="gap-1.5"
+              className="gap-1.5 border-stone-200 bg-white"
             >
               <RotateCcw className="h-4 w-4" /> Discard Changes
             </Button>
@@ -739,13 +742,13 @@ export function DocumentWatermarkSettingsCard({ clinicId }: Props) {
               size="sm"
               disabled={!hasChanges || isSaving || !canEdit}
               onClick={handleSave}
-              className="gap-1.5 min-w-[130px]"
+              className="gap-1.5 min-w-[130px] bg-slate-900 hover:bg-slate-800 text-white"
             >
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              Save Settings
+              Save Changes
             </Button>
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   );

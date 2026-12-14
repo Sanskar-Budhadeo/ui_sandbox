@@ -78,23 +78,23 @@ export default function MasterRxTemplates() {
   };
 
   return (
-    <Card>
+    <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle>Prescription Templates</CardTitle>
             <CardDescription>Manage clinic-wide prescription templates available to all doctors</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/5"
+              className="gap-1.5 border-dashed border-emerald-600/50 text-emerald-700 hover:bg-emerald-50"
               onClick={() => setShowAiDialog(true)}
             >
               <Sparkles className="h-4 w-4" /> AI Generate from Diagnosis
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setShowBulkUpload(true)}>
+            <Button size="sm" variant="outline" className="border-stone-200 bg-white" onClick={() => setShowBulkUpload(true)}>
               <Upload className="h-4 w-4 mr-1" /> Bulk Upload
             </Button>
             <BranchSelect value={selectedBranchId} onChange={() => {}} />
