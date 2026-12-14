@@ -204,17 +204,31 @@ export const ConsumerAppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   // Mobile devices: always use bottom navigation
   if (isMobile) {
-    // Report detail pages have their own bottom action bar — hide the tab bar to avoid double-stacking.
-    const isReportDetail = /^\/(skin-analysis|hair-analysis|cosmetic-analysis|medicine-analysis|hair-product-analysis|analysis-report)\//.test(location.pathname);
-    // Meal/Label detail pages render their own sticky header — avoid a duplicate.
-    const hasOwnHeader = /\/diet\/(meal|label)\/[^/]+$/.test(location.pathname);
+    if (location.pathname === "/dashboard") {
+      return <>{children}</>;
+    }
+    // Dashboard renders its own frosted header + floating pill dock.
+    const isRedesignedMobileDashboard = location.pathname === "/dashboard";
+
+    // Pages that render their own header should not get the default MobileHeader.
+    const hasOwnHeader =
+      isRedesignedMobileDashboard ||
+      /\/diet\/(meal|label)\/[^/]+$/.test(location.pathname);
+
+    // Pages that should hide the bottom tab bar (own action bar / own dock).
+    const hideBottomNav =
+      isRedesignedMobileDashboard ||
+      /^\/(skin-analysis|hair-analysis|cosmetic-analysis|medicine-analysis|hair-product-analysis|analysis-report)\//.test(
+        location.pathname
+      );
+
     return (
       <div className="consumer-mobile-shell bg-background">
         {!hasOwnHeader && <MobileHeader pathname={location.pathname} />}
         <main className="consumer-mobile-main transition-all duration-300">
           {children}
         </main>
-        {!isReportDetail && <EnhancedMobileNavigation />}
+        {!hideBottomNav && <EnhancedMobileNavigation />}
       </div>
     );
   }

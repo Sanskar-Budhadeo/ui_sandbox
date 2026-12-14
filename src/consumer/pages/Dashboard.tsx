@@ -15,6 +15,7 @@ import { RecentActivityStrip, type Activity } from "@/consumer/components/dashbo
 import { QuietInsightsList } from "@/consumer/components/dashboard/QuietInsightsList";
 import { WeatherUVTile } from "@/consumer/components/dashboard/WeatherUVTile";
 import { useWeatherData, type WeatherData } from "@/hooks/useWeatherData";
+import { MobileDashboardRedesign } from "@/consumer/components/dashboard/MobileDashboardRedesign";
 
 /**
  * Build a dynamic, single-line "Today's tip" from current UV + weather conditions.
@@ -200,255 +201,27 @@ const Dashboard = () => {
   const formattedName = username.split(' ')[0].charAt(0).toUpperCase() + username.split(' ')[0].slice(1).toLowerCase();
 
   if (isMobile) {
-    if (isLoading) {
-      return <MobilePageTemplate loading={true}><div /></MobilePageTemplate>;
-    }
-
-    const recentActivities = [
-      ...medicineScans.slice(0, 2).map(scan => ({
-        id: scan.id,
-        type: 'medicine' as const,
-        title: 'Medicine Analysis',
-        score: scan.reports?.[0]?.safety_score,
-        date: scan.created_at,
-        path: `/medicine-analysis/${scan.reports?.[0]?.id ?? scan.id}`
-      })),
-      ...cosmeticScans.slice(0, 2).map(scan => ({
-        id: scan.id,
-        type: 'cosmetic' as const,
-        title: 'Cosmetic Analysis',
-        score: scan.reports?.[0]?.safety_score,
-        date: scan.created_at,
-        path: `/cosmetic-analysis/${scan.reports?.[0]?.id ?? scan.id}`
-      })),
-      ...skinAnalyses.slice(0, 1).map(analysis => ({
-        id: analysis.id,
-        type: 'skin' as const,
-        title: 'Skin Analysis',
-        score: analysis.overall_health_score,
-        date: analysis.created_at,
-        path: `/skin-analysis/${analysis.id}`
-      })),
-      ...hairAnalyses.slice(0, 1).map(analysis => ({
-        id: analysis.id,
-        type: 'hair' as const,
-        title: 'Hair Analysis',
-        score: analysis.overall_health_score,
-        date: analysis.created_at,
-        path: `/hair-analysis/${analysis.id}`
-      }))
-    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-    const healthScores = [];
-    if (skinAnalyses[0]?.overall_health_score) {
-      healthScores.push({ score: skinAnalyses[0].overall_health_score, label: 'Skin', sublabel: 'Health' });
-    }
-    if (hairAnalyses[0]?.overall_health_score) {
-      healthScores.push({ score: hairAnalyses[0].overall_health_score, label: 'Hair', sublabel: 'Health' });
-    }
-    if (medicineScans[0]?.reports?.[0]?.safety_score) {
-      healthScores.push({ score: medicineScans[0].reports[0].safety_score, label: 'Medicine', sublabel: 'Safety' });
-    }
-    if (cosmeticScans[0]?.reports?.[0]?.safety_score) {
-      healthScores.push({ score: cosmeticScans[0].reports[0].safety_score, label: 'Cosmetic', sublabel: 'Safety' });
-    }
-
-    const skinType = skinAnalyses[0]?.skin_type;
-    const latestSkinDate = skinAnalyses[0]?.created_at ? new Date(skinAnalyses[0].created_at) : undefined;
-    const latestHairDate = hairAnalyses[0]?.created_at ? new Date(hairAnalyses[0].created_at) : undefined;
-
+  if (isLoading) {
     return (
-      <>
-        <MobilePageTemplate>
-          <MobileGreeting name={username} />
-
-          {hasAnyData ? (
-            <>
-              {healthScores.length > 0 && (
-                <HealthScoreDashboard scores={healthScores} />
-              )}
-
-              <div className="space-y-3">
-                <WeatherBanner />
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => navigate('/diet/scan?mode=meal')}
-                    className="flex items-center gap-2 rounded-xl border border-scoring-excellent/30 bg-scoring-excellent/5 px-3 py-2.5 text-left"
-                  >
-                    <span className="w-8 h-8 rounded-lg bg-scoring-excellent/15 text-scoring-excellent flex items-center justify-center">
-                      <Utensils className="w-4 h-4" />
-                    </span>
-                    <span className="text-sm font-semibold text-foreground">Scan meal</span>
-                  </button>
-                  <button
-                    onClick={() => navigate('/diet/scan?mode=label')}
-                    className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-left"
-                  >
-                    <span className="w-8 h-8 rounded-lg bg-muted text-muted-foreground flex items-center justify-center">
-                      <FileText className="w-4 h-4" />
-                    </span>
-                    <span className="text-sm font-semibold text-foreground">Scan label</span>
-                  </button>
-                </div>
-                <MyDayCard uid={activePatientId || user?.id} />
-                <SubscribeBanner variant="mobile" />
-                <PushOptInCard />
-
-                <QuickCompatibilityCheck />
-                <DailyHealthTip
-                  skinType={skinType}
-                  skinScore={skinAnalyses[0]?.overall_health_score}
-                  hairScore={hairAnalyses[0]?.overall_health_score}
-                />
-                <ProgressStreak
-                  skinAnalyses={skinAnalyses}
-                  hairAnalyses={hairAnalyses}
-                  medicineScans={medicineScans}
-                  cosmeticScans={cosmeticScans}
-                />
-              </div>
-
-              <WeeklyHealthSummary
-                skinAnalyses={skinAnalyses}
-                hairAnalyses={hairAnalyses}
-                medicineScans={medicineScans}
-                cosmeticScans={cosmeticScans}
-              />
-
-              {recentActivities.length > 0 && (
-                <RecentActivityCard activities={recentActivities} />
-              )}
-
-              <SmartReminders
-                lastSkinAnalysis={latestSkinDate}
-                lastHairAnalysis={latestHairDate}
-                medicineCount={medicineScans.length}
-                cosmeticCount={cosmeticScans.length}
-              />
-
-              <MobileHealthOverview
-                insights={insights || []}
-                isInsightsLoading={insightsLoading}
-                isGenerating={isGenerating}
-                onRegenerate={handleRegenerateInsights}
-              />
-
-              <MobileSectionHeader title="Your Profiles" />
-
-              <AISkinProfile
-                skinAnalyses={skinAnalyses || []}
-                isLoading={isLoading}
-              />
-
-              <AIHairProfile
-                hairAnalyses={hairAnalyses || []}
-                isLoading={isLoading}
-              />
-            </>
-          ) : (
-            <div className="space-y-5 pb-6">
-              {/* Hero */}
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-foreground via-foreground to-foreground/90 p-6 text-background shadow-xl"
-              >
-                <div className="absolute -top-12 -right-12 h-40 w-40 rounded-full bg-scoring-excellent/30 blur-3xl" />
-                <div className="absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-category-cosmetic/20 blur-3xl" />
-                <div className="relative">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-background/15 backdrop-blur px-3 py-1 text-[11px] font-medium">
-                    <Sparkles className="h-3 w-3" />
-                    Welcome to Medikno
-                  </div>
-                  <h2 className="mt-4 text-2xl font-bold leading-tight">
-                    Hi {formattedName.split(' ')[0]}, your<br />health story starts here.
-                  </h2>
-                  <p className="mt-2 text-sm text-background/75">
-                    Scan, analyze and unlock personalized insights in under a minute.
-                  </p>
-                  <Button
-                    onClick={() => navigate('/scan')}
-                    className="mt-5 w-full rounded-xl h-12 bg-background text-foreground hover:bg-background/90 font-semibold shadow-lg"
-                    size="lg"
-                  >
-                    <Camera className="mr-2 h-5 w-5" />
-                    Start your first scan
-                  </Button>
-                </div>
-              </motion.div>
-
-              {/* What you can do */}
-              <div>
-                <h3 className="px-1 text-sm font-semibold text-foreground/90">What you can do</h3>
-                <p className="px-1 text-xs text-muted-foreground">Pick any to begin — we'll guide you.</p>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  {[
-                    { icon: Palette, label: 'Skin Analysis', desc: 'AI skin scan', iconBg: 'bg-category-skin-light', iconColor: 'text-category-skin', path: '/scan?mode=skin' },
-                    { icon: Leaf, label: 'Hair Health', desc: 'Scalp & strength', iconBg: 'bg-category-hair-light', iconColor: 'text-category-hair', path: '/scan?mode=hair' },
-                    { icon: Pill, label: 'Medicine', desc: 'Safety check', iconBg: 'bg-category-medicine-light', iconColor: 'text-category-medicine', path: '/scan?mode=medicine' },
-                    { icon: Sparkles, label: 'Cosmetic', desc: 'Ingredient scan', iconBg: 'bg-category-cosmetic-light', iconColor: 'text-category-cosmetic', path: '/scan?mode=cosmetic' },
-                  ].map((item, i) => (
-                    <motion.button
-                      key={item.label}
-                      onClick={() => navigate(item.path)}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.35, delay: 0.1 + i * 0.06 }}
-                      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
-                    >
-                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.iconBg} ${item.iconColor}`}>
-                        <item.icon className="h-5 w-5" />
-                      </span>
-                      <div className="mt-3 text-sm font-semibold text-foreground">{item.label}</div>
-                      <div className="text-[11px] text-muted-foreground">{item.desc}</div>
-                      <ArrowRight className="absolute right-3 top-3 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Why scan */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.35 }}
-                className="rounded-2xl border border-border bg-card p-4"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-scoring-excellent/10 text-scoring-excellent">
-                    <TrendingUp className="h-4 w-4" />
-                  </span>
-                  <h3 className="text-sm font-semibold">Why your first scan matters</h3>
-                </div>
-                <ul className="mt-3 space-y-2.5">
-                  {[
-                    'Get a personalized health baseline in seconds',
-                    'Receive daily AI tips tailored to your skin & hair',
-                    'Track progress with weekly summaries and streaks',
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-2.5 text-[13px] text-foreground/80">
-                      <span className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-scoring-excellent" />
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-
-              {/* Trust strip */}
-              <div className="flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1"><Zap className="h-3 w-3" /> Instant results</span>
-                <span className="h-3 w-px bg-border" />
-                <span className="inline-flex items-center gap-1"><Info className="h-3 w-3" /> 100% private</span>
-              </div>
-            </div>
-          )}
-        </MobilePageTemplate>
-
-        <FloatingActionButton />
-      </>
+      <MobilePageTemplate loading={true}>
+        <div />
+      </MobilePageTemplate>
     );
   }
+
+  return (
+    <MobileDashboardRedesign
+      uid={activePatientId || user?.id}
+      firstName={formattedName || username}
+      skinAnalyses={skinAnalyses}
+      hairAnalyses={hairAnalyses}
+      medicineScans={medicineScans}
+      cosmeticScans={cosmeticScans}
+      weatherData={weatherData}
+      insights={insights}
+    />
+  );
+}
 
   // ---------- DESKTOP: Single-screen Bento layout ----------
   const overallScore = (() => {
