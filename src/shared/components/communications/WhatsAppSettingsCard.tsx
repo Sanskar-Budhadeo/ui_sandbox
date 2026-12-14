@@ -841,18 +841,18 @@ export const WhatsAppSettingsCard = () => {
                 <p className="text-xs text-muted-foreground">Override with your own pre-existing instance.</p>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="wa-active">Enable WhatsApp messaging</Label>
-                  <Switch id="wa-active" checked={isActive} onCheckedChange={setIsActive} />
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+                  <Label htmlFor="wa-active" className="cursor-pointer">Enable WhatsApp messaging</Label>
+                  <Switch id="wa-active" checked={isActive} onCheckedChange={setIsActive} className="shrink-0" />
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="wa-platform">Use Medikno platform WhatsApp</Label>
-                  <Switch id="wa-platform" checked={usePlatformDefault} onCheckedChange={setUsePlatformDefault} />
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+                  <Label htmlFor="wa-platform" className="cursor-pointer">Use Medikno platform WhatsApp</Label>
+                  <Switch id="wa-platform" checked={usePlatformDefault} onCheckedChange={setUsePlatformDefault} className="shrink-0" />
                 </div>
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="wa-calls">Enable WhatsApp VoIP calling</Label>
-                  <Switch id="wa-calls" checked={callsEnabledState} onCheckedChange={setCallsEnabledState} />
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+                  <Label htmlFor="wa-calls" className="cursor-pointer">Enable WhatsApp VoIP calling</Label>
+                  <Switch id="wa-calls" checked={callsEnabledState} onCheckedChange={setCallsEnabledState} className="shrink-0" />
                 </div>
                 {!usePlatformDefault && (<>
                 <div className="space-y-1">
@@ -882,8 +882,8 @@ export const WhatsAppSettingsCard = () => {
                 </>)}
               </div>
 
-              <div className="flex gap-2">
-                <Button size="sm" onClick={handleSaveManual} disabled={saving}>
+              <div className="flex justify-end gap-2 border-t border-stone-200 pt-3">
+                <Button size="sm" onClick={handleSaveManual} disabled={saving} className="bg-slate-900 hover:bg-slate-800 text-white">
                   {saving ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                   Save WhatsApp settings
                 </Button>

@@ -258,45 +258,47 @@ export default function ConsentTemplateLibrary() {
   const linkedCount = templates.filter((t) => !!t.procedure_id).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-end"><Button size="sm" variant="outline" onClick={() => setBulkOpen(true)}>Bulk upload consent forms (Excel)</Button></div>
+    <div className="space-y-4">
       <ProcedureContentBulkDialog open={bulkOpen} onClose={() => setBulkOpen(false)} clinicId={clinicId ?? null} kinds={['consent']} title="Bulk consent forms" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div className="min-w-0">
           <h1 className="sr-only">
             <FileSignature className="h-6 w-6 text-primary" /> Consent Templates
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-stone-600">
             One library for every consent form in the clinic — link them to procedures so they auto-generate at booking.
           </p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus className="h-4 w-4 mr-2" /> New template
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" className="border-stone-200 bg-white" onClick={() => setBulkOpen(true)}>Bulk upload consent forms (Excel)</Button>
+          <Button size="sm" className="bg-slate-900 hover:bg-slate-800 text-white" onClick={openCreate}>
+            <Plus className="h-4 w-4 mr-1.5" /> New template
+          </Button>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card className="border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Templates</p>
-            <p className="text-2xl font-semibold">{templates.length}</p>
+            <p className="text-xs text-stone-600 uppercase tracking-wide">Templates</p>
+            <p className="text-2xl font-semibold text-slate-900 mt-0.5">{templates.length}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Live</p>
-            <p className="text-2xl font-semibold">{activeCount}</p>
+            <p className="text-xs text-stone-600 uppercase tracking-wide">Live</p>
+            <p className="text-2xl font-semibold text-emerald-700 mt-0.5">{activeCount}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
           <CardContent className="p-4">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide">Linked to a procedure</p>
-            <p className="text-2xl font-semibold">{linkedCount}</p>
+            <p className="text-xs text-stone-600 uppercase tracking-wide">Linked to a procedure</p>
+            <p className="text-2xl font-semibold text-slate-900 mt-0.5">{linkedCount}</p>
           </CardContent>
         </Card>
       </div>
 
-      <Card>
+      <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <CardTitle className="text-base">Library</CardTitle>
           <div className="flex flex-wrap items-center gap-3">

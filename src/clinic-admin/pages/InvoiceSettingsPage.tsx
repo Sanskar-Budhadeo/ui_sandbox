@@ -64,7 +64,11 @@ const InvoiceSettingsPage: React.FC = () => {
 
   const togglePaymentMethod = (id: string) => {
     const set = new Set(draft.enabled_payment_methods);
-    set.has(id) ? set.delete(id) : set.add(id);
+    if (set.has(id)) {
+      set.delete(id);
+    } else {
+      set.add(id);
+    }
     update('enabled_payment_methods', Array.from(set));
   };
 
@@ -82,24 +86,15 @@ const InvoiceSettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="sr-only">
-            <Receipt className="h-6 w-6 text-primary" />
-            Invoice Settings
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Configure default behavior, print formats, and payment options for invoices across this clinic.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleReset}>Reset</Button>
-          <Button onClick={handleSave} disabled={save.isPending}>
-            {save.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-            Save Changes
-          </Button>
-        </div>
+    <div className="space-y-5">
+      <div>
+        <h1 className="sr-only">
+          <Receipt className="h-6 w-6 text-primary" />
+          Invoice Settings
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Configure default behavior, print formats, and payment options for invoices across this clinic.
+        </p>
       </div>
 
       {clinicId && <InvoiceLayoutPreview clinicId={clinicId} terms={draft.invoice_terms} />}
@@ -198,41 +193,43 @@ const InvoiceSettingsPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Send invoice */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Send Invoice on Checkout</CardTitle>
-          <CardDescription>Default state of the email/SMS checkbox at checkout. Staff can override per invoice.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <ToggleRow
-            label="Send via Email by default"
-            checked={draft.send_invoice_email_default}
-            onCheckedChange={v => update('send_invoice_email_default', v)}
-          />
-          <ToggleRow
-            label="Send via SMS by default"
-            checked={draft.send_invoice_sms_default}
-            onCheckedChange={v => update('send_invoice_sms_default', v)}
-          />
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Send invoice */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Send Invoice on Checkout</CardTitle>
+            <CardDescription>Default state of the email/SMS checkbox at checkout. Staff can override per invoice.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            <ToggleRow
+              label="Send via Email by default"
+              checked={draft.send_invoice_email_default}
+              onCheckedChange={v => update('send_invoice_email_default', v)}
+            />
+            <ToggleRow
+              label="Send via SMS by default"
+              checked={draft.send_invoice_sms_default}
+              onCheckedChange={v => update('send_invoice_sms_default', v)}
+            />
+          </CardContent>
+        </Card>
 
-      {/* Security */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Security</CardTitle>
-          <CardDescription>Extra verification for sensitive checkout actions.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <ToggleRow
-            label="Redeem OTP"
-            desc="Require an OTP from the customer when redeeming prepaid balance, vouchers, or packages."
-            checked={draft.require_redeem_otp}
-            onCheckedChange={v => update('require_redeem_otp', v)}
-          />
-        </CardContent>
-      </Card>
+        {/* Security */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Security</CardTitle>
+            <CardDescription>Extra verification for sensitive checkout actions.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2.5">
+            <ToggleRow
+              label="Redeem OTP"
+              desc="Require an OTP from the customer when redeeming prepaid balance, vouchers, or packages."
+              checked={draft.require_redeem_otp}
+              onCheckedChange={v => update('require_redeem_otp', v)}
+            />
+          </CardContent>
+        </Card>
+      </div>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -364,12 +361,17 @@ const InvoiceSettingsPage: React.FC = () => {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end gap-2 pb-6">
-        <Button variant="outline" onClick={handleReset}>Reset</Button>
-        <Button onClick={handleSave} disabled={save.isPending}>
-          {save.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-          Save Changes
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <p className="text-xs text-stone-600">
+          Review invoice numbering, tax display, and checkout delivery defaults.
+        </p>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleReset} className="border-stone-200 bg-white">Reset</Button>
+          <Button onClick={handleSave} disabled={save.isPending} className="bg-slate-900 hover:bg-slate-800 text-white">
+            {save.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+            {save.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -381,12 +383,12 @@ const ToggleRow: React.FC<{
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
 }> = ({ label, desc, checked, onCheckedChange }) => (
-  <div className="flex items-start justify-between gap-4">
-    <div className="flex-1">
-      <Label className="text-sm font-medium">{label}</Label>
+  <div className="flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+    <div className="min-w-0 flex-1">
+      <Label className="text-sm font-medium text-slate-800">{label}</Label>
       {desc && <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>}
     </div>
-    <Switch checked={checked} onCheckedChange={onCheckedChange} />
+    <Switch checked={checked} onCheckedChange={onCheckedChange} className="shrink-0" />
   </div>
 );
 

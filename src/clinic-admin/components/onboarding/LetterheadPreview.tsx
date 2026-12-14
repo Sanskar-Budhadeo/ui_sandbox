@@ -49,6 +49,8 @@ interface LetterheadPreviewProps {
   showGuides?: boolean;
   /** Prescription print style (toggles, instructions, font, body diagrams). */
   rxStyle?: RxPrintStyle;
+  /** Render inside a parent preview card without nested outer card borders and sized cleanly for sticky panels. */
+  compactFrame?: boolean;
   /** When set, body diagrams can be dragged; receives new % position on the page. */
   onDiagramMove?: (id: string, x: number, y: number) => void;
 }
@@ -63,6 +65,7 @@ export function LetterheadPreview({
   preprintedStationery,
   showGuides = false,
   rxStyle,
+  compactFrame = false,
   onDiagramMove,
 }: LetterheadPreviewProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -116,10 +119,16 @@ export function LetterheadPreview({
 
   return (
     <div className="space-y-3">
-      <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
+      <div
+        className={
+          compactFrame
+            ? 'rounded-lg border border-stone-200 bg-stone-100/75 p-2.5 sm:p-3 max-h-[calc(100vh-15rem)] overflow-y-auto'
+            : 'rounded-xl border border-stone-200 bg-stone-100/60 p-4 shadow-sm'
+        }
+      >
         <div
           ref={sheetRef}
-          className="mx-auto w-full max-w-[640px] bg-background text-foreground [&>*:not(.lh-art):not([data-rx-body-diagram])]:relative shadow-sm border border-border/60"
+          className={`mx-auto w-full ${compactFrame ? 'max-w-[440px]' : 'max-w-[600px]'} bg-white text-foreground [&>*:not(.lh-art):not([data-rx-body-diagram])]:relative shadow-[0_2px_10px_rgba(0,0,0,0.06)] border border-stone-200`}
           style={{
             ...sheetStyle,
             ...(rxStyle ? { fontFamily: rxStyle.font_family, color: rxStyle.text_color } : {}),

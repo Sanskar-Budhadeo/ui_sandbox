@@ -75,16 +75,85 @@ export function DoctorUnavailabilityCard({ clinicId }: { clinicId: string }) {
       toast.success('Absence date removed');
     } catch { toast.error('Could not remove absence'); } finally { setBusy(false); }
   };
-  return <section className="space-y-4 py-4">
-    <h2 className="font-semibold">Doctor Consultation Unavailability</h2>
-    <div className="space-y-2"><Label>Doctor</Label><Select value={doctorId} onValueChange={setDoctorId} disabled={!canEdit || busy}><SelectTrigger><SelectValue placeholder="Select doctor" /></SelectTrigger><SelectContent>{(doctors.data || []).map(d => <SelectItem key={d.id} value={d.user_id}>{d.full_name}</SelectItem>)}</SelectContent></Select></div>
-    {doctors.error && <p role="alert">Could not load clinic doctors.</p>}
-    {canEdit && <><Calendar mode="multiple" selected={dates} onSelect={v => setDates(v || [])} disabled={date => format(date, 'yyyy-MM-dd') < format(new Date(), 'yyyy-MM-dd') || busy} className="w-fit max-w-full" /><Button onClick={save} disabled={busy || !doctorId || !dates.length}><Save className="h-4 w-4 mr-2" />Save {dates.length || ''} Absence Dates</Button></>}
-    {absences.isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : absences.error ? <div role="alert"><p>Could not load absence dates.</p><Button variant="outline" onClick={() => absences.refetch()}>Retry</Button></div> : (absences.data || []).map(row => {
-      const doctor = doctors.data?.find(d => d.id === row.staff_id || d.user_id === row.staff_id);
-      return <div key={row.id} className="flex flex-wrap items-center gap-2 border-b border-border pb-3"><div className="flex-1 min-w-0"><p className="text-sm font-medium">{doctor?.full_name || 'Doctor'}</p><p className="text-xs text-muted-foreground">{row.exception_date}</p></div>{canEdit && <><Button size="sm" variant="outline" disabled={busy || !doctor} onClick={() => setNotify({ id: row.id, name: doctor?.full_name || 'Doctor', date: row.exception_date })}><Send className="h-4 w-4 mr-2" />Notify Patients</Button><Button size="icon" variant="ghost" disabled={busy} aria-label={`Remove absence on ${row.exception_date}`} title="Remove absence date" onClick={() => remove(row.id)}><Trash2 className="h-4 w-4" /></Button></>}</div>;
-    })}
-    <AlertDialog open={!!notify} onOpenChange={v => { if (!v && !busy) setNotify(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Notify affected consultation patients?</AlertDialogTitle><AlertDialogDescription>{notify ? absenceMessage(settings.doctor_unavailability_message, notify.name, notify.date) : ''}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); void send(); }}>{busy ? 'Sending…' : 'Send WhatsApp Notifications'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-    <details onToggle={e => setShowHistory(e.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">Recent Patient Notifications</summary><div className="space-y-3 pt-3"><Button variant="outline" size="sm" onClick={() => history.refetch()}><RefreshCw className="h-4 w-4 mr-2" />Refresh</Button>{history.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : history.error ? <p role="alert">Could not load notification history.</p> : !history.data?.length ? <p className="text-sm text-muted-foreground">No notification attempts yet.</p> : history.data.map(row => <div key={row.id} className="border-b border-border pb-2 text-sm"><p className={row.status === 'sent' ? 'text-scoring-excellent' : 'text-muted-foreground'}>{row.status === 'sent' ? 'Accepted by WhatsApp' : row.status} · {new Date(row.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p><p className="break-words">{row.message}</p>{row.error && <p className="text-destructive text-xs">{row.error}</p>}</div>)}</div></details>
-  </section>;
+  return (
+    <section className="space-y-4">
+      <h2 className="text-base font-semibold text-slate-900">Doctor Consultation Unavailability</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-5 rounded-xl border border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+          <div className="p-4 space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-slate-700">Doctor</Label>
+              <Select value={doctorId} onValueChange={setDoctorId} disabled={!canEdit || busy}>
+                <SelectTrigger className="bg-white border-stone-200"><SelectValue placeholder="Select doctor" /></SelectTrigger>
+                <SelectContent>{(doctors.data || []).map(d => <SelectItem key={d.id} value={d.user_id}>{d.full_name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            {doctors.error && <p role="alert" className="text-sm text-destructive">Could not load clinic doctors.</p>}
+            {canEdit && (
+              <Calendar
+                mode="multiple"
+                selected={dates}
+                onSelect={v => setDates(v || [])}
+                disabled={date => format(date, 'yyyy-MM-dd') < format(new Date(), 'yyyy-MM-dd') || busy}
+                className="w-fit max-w-full rounded-lg border border-stone-200 bg-[#FCFCFB]"
+              />
+            )}
+          </div>
+          {canEdit && (
+            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-4 py-3">
+              <span className="text-xs text-stone-600">
+                {dates.length ? `${dates.length} date(s) selected` : 'Pick leave dates'}
+              </span>
+              <Button onClick={save} disabled={busy || !doctorId || !dates.length} className="bg-slate-900 hover:bg-slate-800 text-white">
+                <Save className="h-4 w-4 mr-2" />Save {dates.length || ''} Absence Dates
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-7 space-y-4">
+          <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-3">
+            <h3 className="text-sm font-semibold text-slate-800">Scheduled Absence Dates</h3>
+            {absences.isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : absences.error ? (
+              <div role="alert" className="space-y-2"><p className="text-sm text-destructive">Could not load absence dates.</p><Button variant="outline" size="sm" onClick={() => absences.refetch()}>Retry</Button></div>
+            ) : !(absences.data || []).length ? (
+              <p className="text-xs text-stone-600">No upcoming doctor unavailability dates recorded.</p>
+            ) : (
+              <div className="space-y-2">
+                {(absences.data || []).map(row => {
+                  const doctor = doctors.data?.find(d => d.id === row.staff_id || d.user_id === row.staff_id);
+                  return (
+                    <div key={row.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3 py-2.5">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-slate-900">{doctor?.full_name || 'Doctor'}</p>
+                        <p className="text-xs text-muted-foreground">{row.exception_date}</p>
+                      </div>
+                      {canEdit && (
+                        <>
+                          <Button size="sm" variant="outline" className="border-stone-200 bg-white" disabled={busy || !doctor} onClick={() => setNotify({ id: row.id, name: doctor?.full_name || 'Doctor', date: row.exception_date })}><Send className="h-4 w-4 mr-2" />Notify Patients</Button>
+                          <Button size="icon" variant="ghost" disabled={busy} aria-label={`Remove absence on ${row.exception_date}`} title="Remove absence date" onClick={() => remove(row.id)}><Trash2 className="h-4 w-4" /></Button>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <AlertDialog open={!!notify} onOpenChange={v => { if (!v && !busy) setNotify(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Notify affected consultation patients?</AlertDialogTitle><AlertDialogDescription>{notify ? absenceMessage(settings.doctor_unavailability_message, notify.name, notify.date) : ''}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={e => { e.preventDefault(); void send(); }}>{busy ? 'Sending…' : 'Send WhatsApp Notifications'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+
+          <details className="rounded-xl border border-stone-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.02)]" onToggle={e => setShowHistory(e.currentTarget.open)}>
+            <summary className="cursor-pointer text-sm font-medium text-slate-800">Recent Patient Notifications</summary>
+            <div className="space-y-3 pt-3">
+              <Button variant="outline" size="sm" onClick={() => history.refetch()} className="border-stone-200 bg-white"><RefreshCw className="h-4 w-4 mr-2" />Refresh</Button>
+              {history.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : history.error ? <p role="alert">Could not load notification history.</p> : !history.data?.length ? <p className="text-sm text-muted-foreground">No notification attempts yet.</p> : history.data.map(row => <div key={row.id} className="border-b border-stone-200/80 pb-2 text-sm"><p className={row.status === 'sent' ? 'text-scoring-excellent' : 'text-muted-foreground'}>{row.status === 'sent' ? 'Accepted by WhatsApp' : row.status} · {new Date(row.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p><p className="break-words">{row.message}</p>{row.error && <p className="text-destructive text-xs">{row.error}</p>}</div>)}
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  );
 }

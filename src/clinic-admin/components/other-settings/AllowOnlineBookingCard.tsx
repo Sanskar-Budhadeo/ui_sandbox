@@ -97,56 +97,58 @@ export function OnlineBookingAndLimitsCard() {
   });
 
   return (
-    <Card>
+    <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Globe className="h-5 w-5 text-primary" />
-          <CardTitle>Online Booking, Limits & Rooms</CardTitle>
+          <Globe className="h-5 w-5 text-slate-700" />
+          <CardTitle>Online Booking, Limits &amp; Rooms</CardTitle>
         </div>
         <CardDescription>
           Toggle public online booking and cap how many tokens / appointments a branch accepts per day.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="max-w-xs">
-          <Label>Branch</Label>
-          <Select value={branchId} onValueChange={setBranchId}>
-            <SelectTrigger><SelectValue placeholder="Select branch" /></SelectTrigger>
-            <SelectContent>
-              {branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.branch_name}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex items-center justify-between border rounded-md p-3">
-          <div>
-            <Label>Allow online booking</Label>
-            <p className="text-xs text-muted-foreground">When off, the public booking page returns "unavailable".</p>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+          <div className="md:col-span-5 rounded-md border border-stone-200 bg-[#FCFCFB] p-3 flex flex-col justify-center">
+            <Label className="text-xs font-medium text-slate-700 mb-1.5">Branch</Label>
+            <Select value={branchId} onValueChange={setBranchId}>
+              <SelectTrigger className="bg-white border-stone-200"><SelectValue placeholder="Select branch" /></SelectTrigger>
+              <SelectContent>
+                {branches.map((b: any) => <SelectItem key={b.id} value={b.id}>{b.branch_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
-          <Switch checked={enabled} onCheckedChange={setEnabled} />
+
+          <div className="md:col-span-7 flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-[#FCFCFB] px-3.5 py-3">
+            <div>
+              <Label className="text-sm font-medium text-slate-800">Allow online booking</Label>
+              <p className="text-xs text-muted-foreground">When off, the public booking page returns "unavailable".</p>
+            </div>
+            <Switch checked={enabled} onCheckedChange={setEnabled} className="shrink-0" />
+          </div>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <Label>Queue Limit (tokens / day)</Label>
-            <Input type="number" min={0} placeholder="No limit" value={queueLimit} onChange={(e) => setQueueLimit(e.target.value)} />
+            <Input type="number" min={0} placeholder="No limit" value={queueLimit} onChange={(e) => setQueueLimit(e.target.value)} className="mt-1" />
             <p className="text-xs text-muted-foreground mt-1">Max walk-in queue tokens that can be issued per day.</p>
           </div>
           <div>
             <Label>Booking Limit (appointments / day)</Label>
-            <Input type="number" min={0} placeholder="No limit" value={bookingLimit} onChange={(e) => setBookingLimit(e.target.value)} />
+            <Input type="number" min={0} placeholder="No limit" value={bookingLimit} onChange={(e) => setBookingLimit(e.target.value)} className="mt-1" />
             <p className="text-xs text-muted-foreground mt-1">Max scheduled appointments allowed per day for this branch.</p>
           </div>
         </div>
 
-        <div className="border rounded-md p-3 space-y-3">
+        <div className="border border-stone-200 bg-[#FCFCFB] rounded-md p-3.5 space-y-3">
           <div>
             <Label>Default room for bookings</Label>
             <p className="text-xs text-muted-foreground">Every booking needs a room. Used when the Room box is left empty.</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             <Select value={roomMode} onValueChange={(v) => setRoomMode(v as any)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="bg-white border-stone-200"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="auto">Auto-assign first free room</SelectItem>
                 <SelectItem value="fixed">Use a fixed room</SelectItem>
@@ -155,7 +157,7 @@ export function OnlineBookingAndLimitsCard() {
             </Select>
             {roomMode === 'fixed' && (
               <Select value={defaultRoomId} onValueChange={setDefaultRoomId}>
-                <SelectTrigger><SelectValue placeholder="Select room" /></SelectTrigger>
+                <SelectTrigger className="bg-white border-stone-200"><SelectValue placeholder="Select room" /></SelectTrigger>
                 <SelectContent>
                   {rooms.map((r: any) => <SelectItem key={r.id} value={r.id}>{r.resource_name}</SelectItem>)}
                 </SelectContent>
@@ -166,11 +168,13 @@ export function OnlineBookingAndLimitsCard() {
             <p className="text-xs text-muted-foreground">If this room is busy at the booked time, the first free room is used.</p>
           )}
         </div>
-
-        <Button onClick={() => save.mutate()} disabled={save.isPending || !branchId}>
-          <Save className="h-4 w-4 mr-2" />Save
-        </Button>
       </CardContent>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5">
+        <p className="text-xs text-stone-600">Save capacity caps and room assignment rules for this branch.</p>
+        <Button onClick={() => save.mutate()} disabled={save.isPending || !branchId} className="bg-slate-900 hover:bg-slate-800 text-white">
+          <Save className="h-4 w-4 mr-2" />Save Changes
+        </Button>
+      </div>
     </Card>
   );
 }

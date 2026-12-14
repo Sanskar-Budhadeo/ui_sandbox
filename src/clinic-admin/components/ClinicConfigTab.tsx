@@ -160,81 +160,79 @@ export function ClinicConfigTab({ clinicId, section }: ClinicConfigTabProps) {
 
   return (
     <div className="space-y-6">
-      {(!section || section === 'defaults') && <>
-      {/* Default Branch */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Default Branch</CardTitle>
-              <CardDescription>Auto-selected branch for invoices and records when no branch is chosen</CardDescription>
+      {(!section || section === 'defaults') && (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Default Branch */}
+        <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Building2 className="h-5 w-5 text-slate-700" />
+              <div>
+                <CardTitle>Default Branch</CardTitle>
+                <CardDescription>Auto-selected branch for invoices and records when no branch is chosen</CardDescription>
+              </div>
             </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2 max-w-sm">
-            <Label htmlFor="default_branch">Default Branch</Label>
-            <Select
-              value={settings.default_branch_id || 'none'}
-              onValueChange={(v) => updateSetting('default_branch_id', v === 'none' ? null : v)}
-            >
-              <SelectTrigger id="default_branch" className="h-9">
-                <SelectValue placeholder="Select default branch" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">None</SelectItem>
-                {branches.map(b => (
-                  <SelectItem key={b.id} value={b.id}>{b.branch_name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Used as fallback when creating invoices without a specific branch selected
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      </>}
-
-      {(!section || section === 'defaults') && <>
-      {/* Default Doctor */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <UserCog className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Default Doctor</CardTitle>
-              <CardDescription>Auto-assigned doctor for walk-in scans and visits when no doctor is selected</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label htmlFor="default_branch">Default Branch</Label>
+              <Select
+                value={settings.default_branch_id || 'none'}
+                onValueChange={(v) => updateSetting('default_branch_id', v === 'none' ? null : v)}
+              >
+                <SelectTrigger id="default_branch" className="h-9">
+                  <SelectValue placeholder="Select default branch" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None</SelectItem>
+                  {branches.map(b => (
+                    <SelectItem key={b.id} value={b.id}>{b.branch_name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Used as fallback when creating invoices without a specific branch selected
+              </p>
             </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2 max-w-sm">
-            <Label htmlFor="default_doctor">Default Doctor</Label>
-            <Select
-              value={settings.default_doctor_id || 'none'}
-              onValueChange={(v) => updateSetting('default_doctor_id', v === 'none' ? null : v)}
-            >
-              <SelectTrigger id="default_doctor" className="h-9">
-                <SelectValue placeholder="Select default doctor" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">None</SelectItem>
-                {doctors.map(d => (
-                  <SelectItem key={d.user_id} value={d.user_id}>{d.full_name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              Used as fallback for walk-in scans (e.g. dermatoscope, kiosk) when a doctor isn't explicitly chosen
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      </>}
+        {/* Default Doctor */}
+        <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <UserCog className="h-5 w-5 text-slate-700" />
+              <div>
+                <CardTitle>Default Doctor</CardTitle>
+                <CardDescription>Auto-assigned doctor for walk-in scans and visits when no doctor is selected</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label htmlFor="default_doctor">Default Doctor</Label>
+              <Select
+                value={settings.default_doctor_id || 'none'}
+                onValueChange={(v) => updateSetting('default_doctor_id', v === 'none' ? null : v)}
+              >
+                <SelectTrigger id="default_doctor" className="h-9">
+                  <SelectValue placeholder="Select default doctor" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None</SelectItem>
+                  {doctors.map(d => (
+                    <SelectItem key={d.user_id} value={d.user_id}>{d.full_name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Used as fallback for walk-in scans (e.g. dermatoscope, kiosk) when a doctor isn't explicitly chosen
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+      )}
 
       {(!section || section === 'inventory') && <>
       {/* Inventory Defaults */}
@@ -388,8 +386,9 @@ export function ClinicConfigTab({ clinicId, section }: ClinicConfigTabProps) {
 
       {/* Save Button (hidden for reports section, which auto-saves via dedicated RPC) */}
       {section !== 'reports' && (
-        <div className="flex justify-end">
-          <Button onClick={handleSave} disabled={isSaving}>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <p className="text-xs text-stone-600">Save clinic operational defaults across branches and counters.</p>
+          <Button onClick={handleSave} disabled={isSaving} className="bg-slate-900 hover:bg-slate-800 text-white">
             {isSaving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -398,7 +397,7 @@ export function ClinicConfigTab({ clinicId, section }: ClinicConfigTabProps) {
             ) : (
               <>
                 <Save className="h-4 w-4 mr-2" />
-                Save Configuration
+                Save Changes
               </>
             )}
           </Button>

@@ -173,59 +173,62 @@ export default function SmsSettings() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FEFEFD] px-4 py-3">
         <div>
           <h1 className="sr-only">
             <MessageSquare className="h-6 w-6 text-primary" />
             SMS Settings
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs text-stone-600">
             Enable or disable promotional and booking SMS alerts for your customers and business.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => toggleAll(!allOn)}>
-            {allOn ? 'Disable All' : 'Enable All'}
-          </Button>
-          <Button onClick={() => save.mutate(draft)} disabled={save.isPending}>
-            {save.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-            Save Changes
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => toggleAll(!allOn)} className="border-stone-200 bg-white">
+          {allOn ? 'Disable All' : 'Enable All'}
+        </Button>
       </div>
 
-      {GROUPS.map(group => (
-        <Card key={group.title}>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              {group.icon} {group.title}
-            </CardTitle>
-            <CardDescription>
-              Toggle individual alerts within this category.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {group.rows.map(row => (
-              <div key={row.key} className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <Label className="text-sm font-medium">{row.label}</Label>
-                  <p className="text-xs text-muted-foreground mt-0.5">{row.desc}</p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {GROUPS.map(group => (
+          <Card key={group.title} className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-base">
+                {group.icon} {group.title}
+              </CardTitle>
+              <CardDescription>
+                Toggle individual alerts within this category.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2.5">
+              {group.rows.map(row => (
+                <div
+                  key={row.key}
+                  className="flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-[#FCFCFB] px-3 py-2.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <Label className="text-sm font-medium text-slate-800">{row.label}</Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">{row.desc}</p>
+                  </div>
+                  <Switch
+                    checked={!!draft[row.key]}
+                    onCheckedChange={(v) => setKey(row.key, v)}
+                    className="shrink-0"
+                  />
                 </div>
-                <Switch
-                  checked={!!draft[row.key]}
-                  onCheckedChange={(v) => setKey(row.key, v)}
-                />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      ))}
+              ))}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
-      <div className="flex justify-end gap-2 pb-6">
-        <Button onClick={() => save.mutate(draft)} disabled={save.isPending}>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <p className="text-xs text-stone-600">
+          Changes apply to automated booking, reminder, and billing SMS alerts.
+        </p>
+        <Button onClick={() => save.mutate(draft)} disabled={save.isPending} className="bg-slate-900 hover:bg-slate-800 text-white">
           {save.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-          Save Changes
+          {save.isPending ? 'Saving...' : 'Save Changes'}
         </Button>
       </div>
     </div>

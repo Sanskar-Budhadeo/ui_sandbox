@@ -208,19 +208,20 @@ export default function SMSConfiguration() {
       {activeSection === 'sms' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <Card className="p-6">
+            <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+              <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <MessageSquare className="h-5 w-5 text-primary" />
+                  <div className="p-2 rounded-lg bg-stone-100 border border-stone-200/80">
+                    <MessageSquare className="h-5 w-5 text-slate-700" />
                   </div>
                   <div>
-                    <h3 className="font-semibold">SMS Provider Settings</h3>
-                    <p className="text-sm text-muted-foreground">Choose and configure your SMS gateway</p>
+                    <h3 className="font-semibold text-slate-900">SMS Provider Settings</h3>
+                    <p className="text-sm text-stone-600">Choose and configure your SMS gateway</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Label htmlFor="sms-active" className="text-sm">Enable SMS</Label>
+                <div className="flex items-center gap-2.5 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3 py-1.5">
+                  <Label htmlFor="sms-active" className="text-sm cursor-pointer">Enable SMS</Label>
                   <Switch
                     id="sms-active"
                     checked={formData.is_active}
@@ -327,14 +328,18 @@ export default function SMSConfiguration() {
                     </div>
                   </TabsContent>
                 </Tabs>
+              </div>
+              </div>
 
-                <Button 
-                  className="w-full mt-6" 
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5">
+                <p className="text-xs text-stone-600">Save your SMS gateway credentials and active state.</p>
+                <Button
                   onClick={() => saveMutation.mutate()}
                   disabled={saveMutation.isPending}
+                  className="bg-slate-900 hover:bg-slate-800 text-white"
                 >
                   <Check className="h-4 w-4 mr-2" />
-                  Save Configuration
+                  {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
                 </Button>
               </div>
             </Card>

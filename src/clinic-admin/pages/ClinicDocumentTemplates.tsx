@@ -53,39 +53,42 @@ export default function ClinicDocumentTemplates({ section }: { section?: string 
           </TabsTrigger>
         </TabsList>}
 
-        <TabsContent value="intake" className="pt-4 space-y-4">
+        <TabsContent value="intake" className={section ? 'mt-0 space-y-4' : 'pt-4 space-y-4'}>
           <IntakeAutomationSettings clinicId={clinicId} group="intake" />
           <IntakeFormTemplates />
         </TabsContent>
-        <TabsContent value="patient-details" className="pt-4 space-y-4">
+        <TabsContent value="patient-details" className={section ? 'mt-0 space-y-4' : 'pt-4 space-y-4'}>
           <IntakeAutomationSettings clinicId={clinicId} group="profile" />
-          <Button variant="outline" onClick={() => setProfilePreview(true)}>Preview patient details form</Button>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <p className="text-xs text-stone-600">Preview the patient profile form exactly as patients see it on WhatsApp.</p>
+            <Button variant="outline" className="border-stone-200 bg-white" onClick={() => setProfilePreview(true)}>Preview patient details form</Button>
+          </div>
           <Dialog open={profilePreview} onOpenChange={setProfilePreview}><DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>Complete patient details</DialogTitle></DialogHeader><CompleteProfile previewClinicId={clinicId ?? undefined} /></DialogContent></Dialog>
         </TabsContent>
 
-        <TabsContent value="consent" className="pt-4">
+        <TabsContent value="consent" className={section ? 'mt-0' : 'pt-4'}>
           <DocumentTemplateUploader clinicId={clinicId} category="consent" allowProcedureLink />
         </TabsContent>
-        <TabsContent value="package-consent" className="pt-4">
+        <TabsContent value="package-consent" className={section ? 'mt-0' : 'pt-4'}>
           <PackageConsentTemplates clinicId={clinicId} />
         </TabsContent>
-        <TabsContent value="questionnaire" className="pt-4">
+        <TabsContent value="questionnaire" className={section ? 'mt-0' : 'pt-4'}>
           <DocumentTemplateUploader
             clinicId={clinicId}
             category="questionnaire"
             allowProcedureLink
           />
         </TabsContent>
-        <TabsContent value="watermark" className="pt-4">
+        <TabsContent value="watermark" className={section ? 'mt-0' : 'pt-4'}>
           <DocumentWatermarkSettingsCard clinicId={clinicId} />
         </TabsContent>
-        <TabsContent value="bulk" className="pt-4">
+        <TabsContent value="bulk" className={section ? 'mt-0' : 'pt-4'}>
           <BulkDocumentTemplateImport clinicId={clinicId} />
         </TabsContent>
-        <TabsContent value="mapping" className="pt-4">
+        <TabsContent value="mapping" className={section ? 'mt-0' : 'pt-4'}>
           <ProcedureTemplateMapping clinicId={clinicId} />
         </TabsContent>
-        <TabsContent value="sections" className="pt-4">
+        <TabsContent value="sections" className={section ? 'mt-0' : 'pt-4'}>
           <QuestionnaireSectionBuilder clinicId={clinicId} />
         </TabsContent>
       </Tabs>

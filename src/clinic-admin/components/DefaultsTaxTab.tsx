@@ -449,15 +449,15 @@ export function DefaultsTaxTab({ clinicId, section }: DefaultsTaxTabProps) {
 
       {(!section || section === 'payment-timing') && <>
       {/* Procedure payment timing */}
-      <Card>
+      <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
         <CardHeader>
           <CardTitle>Procedure Payment Timing</CardTitle>
           <CardDescription>Choose when staff collect payment for a procedure. After procedure is the default.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 rounded-md border border-stone-200 bg-[#FCFCFB] px-3.5 py-3">
             <div>
-              <Label>Collect payment before the procedure</Label>
+              <Label className="text-sm font-medium text-slate-800">Collect payment before the procedure</Label>
               <p className="text-xs text-muted-foreground mt-1">
                 {settings.procedure_payment_timing === 'pre'
                   ? 'Before: dues must be collected at check-in before the procedure starts.'
@@ -465,7 +465,7 @@ export function DefaultsTaxTab({ clinicId, section }: DefaultsTaxTabProps) {
               </p>
             </div>
             <Switch checked={settings.procedure_payment_timing === 'pre'}
-              onCheckedChange={v => update('procedure_payment_timing', v ? 'pre' : 'post')} />
+              onCheckedChange={v => update('procedure_payment_timing', v ? 'pre' : 'post')} className="shrink-0" />
           </div>
         </CardContent>
       </Card>
@@ -474,15 +474,15 @@ export function DefaultsTaxTab({ clinicId, section }: DefaultsTaxTabProps) {
 
       {(!section || section === 'pos') && <>
       {/* Bill price editing */}
-      <Card>
+      <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
         <CardHeader>
           <CardTitle>Editing Prices at Billing</CardTitle>
           <CardDescription>Let staff change an item's price on a bill. Every change is recorded with who made it and why.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <Label>Allow editing item prices at billing</Label>
-            <Switch checked={settings.allow_bill_price_edit} onCheckedChange={v => update('allow_bill_price_edit', v)} />
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between gap-4 rounded-md border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+            <Label className="text-sm font-medium text-slate-800">Allow editing item prices at billing</Label>
+            <Switch checked={settings.allow_bill_price_edit} onCheckedChange={v => update('allow_bill_price_edit', v)} className="shrink-0" />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
@@ -500,24 +500,27 @@ export function DefaultsTaxTab({ clinicId, section }: DefaultsTaxTabProps) {
                 onChange={e => update('bill_price_edit_max_reduction_pct', e.target.value === '' ? null : Math.min(100, Math.max(0, Number(e.target.value))))} />
             </div>
           </div>
-          {!isNoGst && (
-          <div className="flex items-center justify-between gap-4">
-            <Label>Edited amount includes GST by default</Label>
-            <Switch disabled={!settings.allow_bill_price_edit} checked={settings.bill_price_edit_tax_inclusive} onCheckedChange={v => update('bill_price_edit_tax_inclusive', v)} />
-          </div>
-          )}
-          <div className="flex items-center justify-between gap-4">
-            <Label>Require a reason when editing</Label>
-            <Switch disabled={!settings.allow_bill_price_edit} checked={settings.bill_price_edit_require_reason} onCheckedChange={v => update('bill_price_edit_require_reason', v)} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {!isNoGst && (
+            <div className="flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+              <Label className="text-sm font-medium text-slate-800">Edited amount includes GST by default</Label>
+              <Switch disabled={!settings.allow_bill_price_edit} checked={settings.bill_price_edit_tax_inclusive} onCheckedChange={v => update('bill_price_edit_tax_inclusive', v)} className="shrink-0" />
+            </div>
+            )}
+            <div className="flex items-center justify-between gap-3 rounded-md border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+              <Label className="text-sm font-medium text-slate-800">Require a reason when editing</Label>
+              <Switch disabled={!settings.allow_bill_price_edit} checked={settings.bill_price_edit_require_reason} onCheckedChange={v => update('bill_price_edit_require_reason', v)} className="shrink-0" />
+            </div>
           </div>
         </CardContent>
       </Card>
 
       </>}
 
-      <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={isSaving}>
-          {isSaving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving...</> : <><Save className="h-4 w-4 mr-2" />Save Defaults</>}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <p className="text-xs text-stone-600">Save billing defaults, payment timing, and POS editing policies.</p>
+        <Button onClick={handleSave} disabled={isSaving} className="bg-slate-900 hover:bg-slate-800 text-white">
+          {isSaving ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving...</> : <><Save className="h-4 w-4 mr-2" />Save Changes</>}
         </Button>
       </div>
 

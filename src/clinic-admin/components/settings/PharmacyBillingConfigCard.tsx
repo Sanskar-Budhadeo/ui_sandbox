@@ -564,11 +564,11 @@ export function PharmacyBillingConfigCard({ clinicId }: PharmacyBillingConfigCar
         )}
       </CardContent>
 
-      <CardFooter className="flex items-center justify-between border-t border-border px-6 py-4">
-        <Button variant="ghost" size="sm" onClick={handleReset} disabled={isSaving || isConfigLoading}>
+      <CardFooter className="flex items-center justify-between border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5">
+        <Button variant="outline" size="sm" onClick={handleReset} disabled={isSaving || isConfigLoading} className="border-stone-200 bg-white">
           Reset Changes
         </Button>
-        <Button size="sm" onClick={handleSave} disabled={isSaving || isConfigLoading}>
+        <Button size="sm" onClick={handleSave} disabled={isSaving || isConfigLoading} className="bg-slate-900 hover:bg-slate-800 text-white">
           {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Save Pharmacy Configuration
         </Button>

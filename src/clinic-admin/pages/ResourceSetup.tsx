@@ -39,7 +39,27 @@ interface Branch {
   branch_name: string;
 }
 
-export const ResourceSetup = () => {
+const renderResourceActions = (
+  compact: boolean,
+  onBulkUpload: () => void,
+  onAddResource: () => void,
+) => (
+  <div className="flex items-center gap-2">
+    <Button variant="outline" size={compact ? 'sm' : 'default'} onClick={onBulkUpload}>
+      <Upload className="h-4 w-4 mr-2" />Bulk Upload
+    </Button>
+    <Button size={compact ? 'sm' : 'default'} onClick={onAddResource}>
+      <Plus className="h-4 w-4 mr-2" />
+      Add Resource
+    </Button>
+  </div>
+);
+
+export interface ResourceSetupProps {
+  embedded?: boolean;
+}
+
+export const ResourceSetup = ({ embedded = false }: ResourceSetupProps = {}) => {
   const { clinicId } = useClinicAdminAuth();
   const { setActions, clearActions } = useClinicAdminHeaderActions();
   const { data: resourceTypes = [] } = useLookupValues('resource_type');
@@ -65,19 +85,22 @@ export const ResourceSetup = () => {
   });
 
   useEffect(() => {
+    if (embedded) {
+      clearActions();
+      return () => clearActions();
+    }
     setActions(
-      <div className="flex items-center gap-2">
-        <Button variant="outline" onClick={() => setShowBulkUpload(true)}>
-          <Upload className="h-4 w-4 mr-2" />Bulk Upload
-        </Button>
-        <Button onClick={() => { resetForm(); setDialogOpen(true); }}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Resource
-        </Button>
-      </div>
+      renderResourceActions(
+        false,
+        () => setShowBulkUpload(true),
+        () => {
+          resetForm();
+          setDialogOpen(true);
+        },
+      ),
     );
     return () => clearActions();
-  }, [setActions, clearActions, branches, sharedRoomsDefault]);
+  }, [embedded, setActions, clearActions, branches, sharedRoomsDefault]);
 
   useEffect(() => {
     setResources([]);
@@ -254,6 +277,21 @@ export const ResourceSetup = () => {
 
   return (
     <div className="space-y-6">
+      {embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FEFEFD] px-4 py-3">
+          <p className="text-xs text-stone-600">
+            Manage shared procedure rooms, equipment, and machine capacities across branches.
+          </p>
+          {renderResourceActions(
+            true,
+            () => setShowBulkUpload(true),
+            () => {
+              resetForm();
+              setDialogOpen(true);
+            },
+          )}
+        </div>
+      )}
       {clinicId && <SharedRoomsControl clinicId={clinicId} onChanged={fetchResources} />}
       <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
           <DialogContent>

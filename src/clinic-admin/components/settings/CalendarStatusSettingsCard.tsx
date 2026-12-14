@@ -68,10 +68,6 @@ export function CalendarStatusSettingsCard({ clinicId }: { clinicId: string }) {
   return <section className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-lg font-semibold">Calendar & appointment statuses</h2>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" disabled={disabled} onClick={() => { if (window.confirm('Restore platform status labels and colours?')) void save(true); }}><RotateCcw className="mr-2 h-4 w-4" />Restore defaults</Button>
-        <Button disabled={disabled || !dirty} onClick={() => save()}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save statuses</Button>
-      </div>
     </div>
     {!canEdit && <p role="alert" className="text-sm text-muted-foreground">{reason}</p>}
     <div className="overflow-x-auto">
@@ -109,6 +105,15 @@ export function CalendarStatusSettingsCard({ clinicId }: { clinicId: string }) {
           <td className="p-2"><div className={cn('w-40 rounded-md border-l-4 p-2', s.color_bg, s.color_text, s.color_border)}><div className="text-xs font-semibold break-words">{s.status_name}</div><div className="text-xs opacity-75">10:00 · 30 min</div></div></td>
         </tr>)}</tbody>
       </table>
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+      <p className="text-xs text-stone-600">
+        {dirty ? 'Unsaved calendar status changes.' : 'Calendar status colors and order are synced.'}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" disabled={disabled} className="border-stone-200 bg-white" onClick={() => { if (window.confirm('Restore platform status labels and colours?')) void save(true); }}><RotateCcw className="mr-2 h-4 w-4" />Restore defaults</Button>
+        <Button disabled={disabled || !dirty} className="bg-slate-900 hover:bg-slate-800 text-white" onClick={() => save()}>{saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}Save statuses</Button>
+      </div>
     </div>
   </section>;
 }

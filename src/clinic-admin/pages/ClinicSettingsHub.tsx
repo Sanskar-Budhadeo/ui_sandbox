@@ -6,8 +6,10 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { GROUP_HELP, SECTION_HELP } from '../lib/settingsHelp';
-import { Building2, Clock, CreditCard, MessageSquare, FileText, Shield, Settings, Search, Info } from 'lucide-react';
+import { Building2, Clock, CreditCard, MessageSquare, FileText, Shield, Settings, Search, Info, Sparkles } from 'lucide-react';
 import { SETTINGS_GROUPS, resolveSettingsLocation } from '../lib/settingsNavigation';
+import { useClinicSettingsViewMode } from '../hooks/useClinicSettingsViewMode';
+import { ModernClinicSettingsView } from '../components/settings/ModernClinicSettingsView';
 import { SMSConfiguration, WhatsAppSettingsCard } from '@/shared/components/communications';
 import { ClinicBranchesTab, ClinicKiosksTab } from '@/shared/components/clinic';
 import { BranchModeCard } from '@/components/clinic/BranchModeCard';
@@ -66,6 +68,7 @@ export default function ClinicSettingsHub() {
   const { clinic } = useClinic();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState('');
+  const { isModern, setViewMode } = useClinicSettingsViewMode();
   const { group, section } = resolveSettingsLocation(params);
   const change = (tab: string, sub: string) => {
     const next = new URLSearchParams(params);
@@ -76,12 +79,12 @@ export default function ClinicSettingsHub() {
     if (!clinic) return <div className="py-8 text-muted-foreground">Loading clinic settings…</div>;
     const id = clinic.id;
     switch (`${group.id}/${section}`) {
-      case 'clinic/profile': return <ClinicSettings />;
+      case 'clinic/profile': return <ClinicSettings embedded />;
       case 'clinic/branches': return <><BranchModeCard clinicId={id} /><ClinicBranchesTab clinicId={id} /></>;
       case 'clinic/doctors': return <ClinicDoctorsTab clinicId={id} />;
       case 'clinic/fees': return <DefaultsTaxTab clinicId={id} section="fees" />;
       case 'clinic/staff': return <ClinicStaffTab clinicId={id} />;
-      case 'clinic/rooms': return <ResourceSetup />;
+      case 'clinic/rooms': return <ResourceSetup embedded />;
       case 'clinic/kiosks': return <ClinicKiosksTab clinicId={id} />;
       case 'clinic/letterhead': return <><ClinicLetterheadPreviewPanel clinicId={id} /><Button asChild variant="outline"><Link to="?tab=templates&sub=prescription">Edit prescription layout</Link></Button></>;
       case 'scheduling/hours': return <BusinessHoursSettings />;
@@ -134,6 +137,24 @@ export default function ClinicSettingsHub() {
       default: return <ClinicDocumentTemplates section={section} />;
     }
   };
+  const renderSection = () => (
+    <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading…</div>}>{content()}</Suspense>
+  );
+
+  if (isModern) {
+    return (
+      <ModernClinicSettingsView
+        activeGroup={group}
+        activeSection={section}
+        clinicName={clinic?.clinic_name ?? undefined}
+        clinicLogoUrl={clinic?.clinic_logo_url ?? null}
+        onSelectSection={change}
+        onSwitchToClassic={() => setViewMode('classic')}
+        renderContent={renderSection}
+      />
+    );
+  }
+
   const sectionLabel = group.sections.find(s => s[0] === section)?.[1] || '';
   const q = filter.trim().toLowerCase();
   const groups = SETTINGS_GROUPS.filter(g => !q || g.label.toLowerCase().includes(q) || g.sections.some(s => s[1].toLowerCase().includes(q)));
@@ -148,8 +169,18 @@ export default function ClinicSettingsHub() {
       </nav>
     </aside>
     <div className="flex min-w-0 flex-1 flex-col rounded-2xl border border-border bg-card">
-      <header className="flex items-center gap-2 border-b border-border px-4 py-2">
+      <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
         <h1 className="flex-1 truncate text-sm font-semibold">{group.label} <span className="text-muted-foreground">/ {sectionLabel}</span></h1>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setViewMode('modern')}
+          className="h-8 px-2.5 text-xs gap-1.5"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          Switch to Optimized View
+        </Button>
         <Sheet><SheetTrigger asChild><Button size="sm" variant="outline" aria-label="Help"><Info className="h-4 w-4" /> Help</Button></SheetTrigger>
           <SheetContent><SheetHeader><SheetTitle>{sectionLabel}</SheetTitle><SheetDescription>{group.label}</SheetDescription></SheetHeader>
             <div className="mt-4 space-y-4 text-sm">
@@ -163,7 +194,7 @@ export default function ClinicSettingsHub() {
           className={cn('shrink-0 rounded-full px-3 py-1 text-xs transition-colors', value === section ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')}>{label}</button>)}
       </div>
       <section key={`${group.id}/${section}`} aria-label={sectionLabel} className="min-w-0 flex-1 space-y-4 overflow-y-auto p-4">
-        <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading…</div>}>{content()}</Suspense>
+        {renderSection()}
       </section>
     </div>
   </div>;

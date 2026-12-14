@@ -61,46 +61,71 @@ export function RxSectionsAdminCard({ clinicId }: { clinicId?: string | null }) 
   const shown = layout.filter((s) => s.enabled).map((s) => s.title.split(' (')[0]);
 
   return (
-    <Card className="rounded-2xl">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Settings2 className="h-5 w-5 text-primary" />Prescription Sections</CardTitle>
-        <CardDescription>Choose which sections appear on prescriptions and in what order. Applies to manual and AI Scribe prescriptions.</CardDescription>
+    <Card className="rounded-xl border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Settings2 className="h-4 w-4 text-slate-700" />
+          Prescription Sections
+        </CardTitle>
+        <CardDescription className="text-xs text-stone-600">
+          Choose which sections appear on prescriptions and in what order. Applies to manual and AI Scribe prescriptions.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <Label>Apply to</Label>
+      <CardContent className="space-y-3.5">
+        <div className="grid gap-3 md:grid-cols-2 items-stretch">
+          <div className="space-y-1.5 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+            <Label className="text-xs font-medium text-slate-700">Apply to</Label>
             <Select value={scope} onValueChange={setScope}>
-              <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 bg-white border-stone-200"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>All doctors (clinic default)</SelectItem>
                 {doctors.map((d) => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center justify-between rounded-md border border-border px-3">
-            <Label htmlFor="rx-allow-override">Let doctors change their own sections</Label>
-            <Switch id="rx-allow-override" checked={allowOverride} onCheckedChange={(v) => void persist(layout, v)} />
+
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+            <div>
+              <Label htmlFor="rx-allow-override" className="text-sm font-medium text-slate-800 cursor-pointer">
+                Let doctors change their own sections
+              </Label>
+              <p className="text-xs text-stone-600">Doctors can customize section order for their profile.</p>
+            </div>
+            <Switch id="rx-allow-override" checked={allowOverride} onCheckedChange={(v) => void persist(layout, v)} className="shrink-0" />
           </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <Label>Prescription screen</Label>
+
+          <div className="space-y-1.5 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+            <Label className="text-xs font-medium text-slate-700">Prescription screen</Label>
             <Select value={workspaceMode} onValueChange={(v) => void persist(layout, allowOverride, { workspace_mode: v as 'single' | 'steps' })}>
-              <SelectTrigger className="h-10"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 bg-white border-stone-200"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="steps">Step by step (choose, then edit)</SelectItem>
                 <SelectItem value="single">Single page (everything on one screen)</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center justify-between rounded-md border border-border px-3">
-            <Label htmlFor="rx-group-category">Group medicines by category</Label>
-            <Switch id="rx-group-category" checked={grouping} onCheckedChange={(v) => void persist(layout, allowOverride, { group_by_category: v })} />
+
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FCFCFB] px-3.5 py-2.5">
+            <div>
+              <Label htmlFor="rx-group-category" className="text-sm font-medium text-slate-800 cursor-pointer">
+                Group medicines by category
+              </Label>
+              <p className="text-xs text-stone-600">Organize topicals, oral meds, and cleansers into groups.</p>
+            </div>
+            <Switch id="rx-group-category" checked={grouping} onCheckedChange={(v) => void persist(layout, allowOverride, { group_by_category: v })} className="shrink-0" />
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">Showing: {shown.join(' · ')}</p>
-        <Button onClick={() => setOpen(true)}>Edit sections</Button>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-[#FEFEFD] px-3.5 py-2.5">
+          <p className="text-xs text-stone-600 flex-1 min-w-[200px]">
+            <span className="font-semibold text-slate-800">Showing ({shown.length}):</span>{' '}
+            {shown.join(' · ')}
+          </p>
+          <Button size="sm" onClick={() => setOpen(true)} className="bg-slate-900 hover:bg-slate-800 text-white shrink-0">
+            Edit sections
+          </Button>
+        </div>
+
         <RxSectionSettingsDialog open={open} onOpenChange={setOpen} layout={layout} onSave={(n) => persist(n, allowOverride)} />
       </CardContent>
     </Card>

@@ -65,14 +65,14 @@ export default function ClinicAdminDocuments() {
     } catch { toast.error('Could not download document.'); }
     finally { setDownloading(null); }
   };
-  return <DocumentOcrProvider clinicId={clinicId ?? undefined} documentIds={rows.map(doc => doc.id)}><div className="space-y-5">
-    <div className="flex flex-wrap justify-between items-center gap-3"><h2 className="text-heading-sm">Patient documents</h2><div className="flex flex-wrap items-center gap-2">
-      <Button variant="outline" asChild><Link to="/clinic-admin/documents/casesheet-scan"><ScanLine className="h-4 w-4 mr-2" />Scan case sheet</Link></Button>
-      <Button disabled={!clinicId} onClick={() => setPickPatient(true)}><Upload className="h-4 w-4 mr-2" />Upload documents</Button>
+  return <DocumentOcrProvider clinicId={clinicId ?? undefined} documentIds={rows.map(doc => doc.id)}><div className="space-y-4">
+    <div className="flex flex-wrap justify-between items-center gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-4 py-3"><h2 className="text-base font-semibold text-slate-900">Patient documents</h2><div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline" size="sm" className="border-stone-200 bg-white" asChild><Link to="/clinic-admin/documents/casesheet-scan"><ScanLine className="h-4 w-4 mr-2" />Scan case sheet</Link></Button>
+      <Button size="sm" className="bg-slate-900 hover:bg-slate-800 text-white" disabled={!clinicId} onClick={() => setPickPatient(true)}><Upload className="h-4 w-4 mr-2" />Upload documents</Button>
       <Button variant="ghost" size="icon" title="Refresh documents" aria-label="Refresh documents" onClick={refresh}><RefreshCw className="h-4 w-4" /></Button>
     </div></div>
     <OcrBatchStatus clinicId={clinicId ?? undefined} admin />
-    <div className="flex flex-wrap gap-3 border-b border-border pb-4">
+    <div className="flex flex-wrap gap-2.5 rounded-xl border border-stone-200 bg-[#FCFCFB] p-3">
       <div className="relative flex-1 min-w-[180px]"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input aria-label="Search patient documents" maxLength={200} placeholder="Document, patient or doctor…" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} className="pl-9" /></div>
       <Select value={type} onValueChange={v => { setType(v); setPage(1); }}><SelectTrigger aria-label="Document type" className="w-36"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All types</SelectItem><SelectItem value="pdf">PDF</SelectItem><SelectItem value="image">Image</SelectItem><SelectItem value="document">Document</SelectItem></SelectContent></Select>
       <Select value={category} onValueChange={v => { setCategory(v); setPage(1); }}><SelectTrigger aria-label="Document category" className="w-44"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{categories.map(c => <SelectItem key={c.value_code} value={c.value_code}>{c.value_label}</SelectItem>)}</SelectContent></Select>

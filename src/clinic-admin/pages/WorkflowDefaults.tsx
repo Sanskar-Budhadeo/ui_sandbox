@@ -139,8 +139,8 @@ const WorkflowDefaultsPage: React.FC<{ embedded?: boolean }> = ({ embedded }) =>
 
         {BUCKETS.map(b => (
           <TabsContent key={b} value={b} className="mt-4">
-            <Card>
-              <CardHeader className="flex flex-row items-start justify-between gap-3">
+            <Card className="border-stone-200 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+              <CardHeader>
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     {BUCKET_LABEL[b]}
@@ -152,17 +152,6 @@ const WorkflowDefaultsPage: React.FC<{ embedded?: boolean }> = ({ embedded }) =>
                     These steps drive completeness checks and the "Do it" buttons in the visit drawer.
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
-                  {isOverride && (
-                    <Button variant="ghost" size="sm" onClick={revert} disabled={saving}>
-                      <RotateCcw className="h-4 w-4 mr-1" /> Revert to built-in
-                    </Button>
-                  )}
-                  <Button size="sm" onClick={save} disabled={saving || !clinicId}>
-                    {saving ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Save className="h-4 w-4 mr-1" />}
-                    Save
-                  </Button>
-                </div>
               </CardHeader>
               <CardContent>
                 {isLoading ? (
@@ -173,6 +162,22 @@ const WorkflowDefaultsPage: React.FC<{ embedded?: boolean }> = ({ embedded }) =>
                   <WorkflowStepsEditor value={draft} onChange={setDraft} resetBucket={b} />
                 )}
               </CardContent>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-6 py-3.5 rounded-b-xl">
+                <p className="text-xs text-stone-600">
+                  Save step defaults for {BUCKET_LABEL[b].toLowerCase()} completeness checks.
+                </p>
+                <div className="flex items-center gap-2">
+                  {isOverride && (
+                    <Button variant="outline" size="sm" onClick={revert} disabled={saving} className="border-stone-200 bg-white">
+                      <RotateCcw className="h-4 w-4 mr-1.5" /> Revert to built-in
+                    </Button>
+                  )}
+                  <Button size="sm" onClick={save} disabled={saving || !clinicId} className="bg-slate-900 hover:bg-slate-800 text-white">
+                    {saving ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Save className="h-4 w-4 mr-1.5" />}
+                    {saving ? 'Saving...' : 'Save Changes'}
+                  </Button>
+                </div>
+              </div>
             </Card>
           </TabsContent>
         ))}

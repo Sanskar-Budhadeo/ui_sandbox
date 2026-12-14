@@ -285,458 +285,465 @@ const PrescriptionTemplateSettings: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <RxSectionsAdminCard clinicId={clinicId} />
-      {/* Page Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" />
-            PDF & Prescription Branding Settings
+
+      {/* Unified Branding Bar with integrated Branch Scope */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-[#FEFEFD] px-5 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight flex items-center gap-2 text-slate-900">
+            <FileText className="h-4 w-4 text-slate-700 shrink-0" />
+            PDF &amp; Prescription Branding Settings
           </h2>
-          <p className="text-sm text-muted-foreground">
-            Configure letterhead margins, header/footer inclusion, pre-printed stationery clearance, and preview live on A4.
+          <p className="text-xs text-stone-600 mt-0.5">
+            Configure letterhead margins, header/footer inclusion, print styling, and preview live on A4.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {branches.length > 0 && (
-            <div className="flex items-center gap-2">
-              <Label className="text-xs text-muted-foreground whitespace-nowrap">Branch View:</Label>
-              <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
-                <SelectTrigger className="h-9 w-52 text-xs bg-background">
-                  <SelectValue placeholder="All branches" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">🌐 All branches (Clinic Default)</SelectItem>
-                  {branches.map((b: any) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      📍 {b.branch_name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          <Button
-            onClick={() => saveMutation.mutate()}
-            disabled={saveMutation.isPending || !clinicId}
-            className="gap-2"
-          >
-            {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            Save Branding & Margins
-          </Button>
-        </div>
+        {branches.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Label className="text-xs text-stone-600 whitespace-nowrap">Branch View:</Label>
+            <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
+              <SelectTrigger className="h-9 w-52 text-xs bg-white border-stone-200">
+                <SelectValue placeholder="All branches" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">🌐 All branches (Clinic Default)</SelectItem>
+                {branches.map((b: any) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    📍 {b.branch_name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
-      {/* Main Split Layout: Left Controls, Right Preview */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: All Settings */}
-        <div className="xl:col-span-6 space-y-6">
-          {/* Card 1: Header & Footer Visibility (Tick Marks) */}
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                Header & Footer Visibility (Tick Marks)
-              </CardTitle>
-              <CardDescription>
-                Tick to include or untick to suppress digital elements on printed documents.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Header Tick Mark */}
-              <div className="flex items-start justify-between p-3 rounded-lg border border-border bg-card/60 hover:bg-muted/30 transition-colors">
-                <div className="space-y-0.5 pr-4">
-                  <div className="flex items-center gap-2">
-                    <Label htmlFor="chk-header" className="font-medium cursor-pointer text-sm">
-                      Include Digital Clinic Header
-                    </Label>
-                    {showHeader && !preprintedStationery && (
-                      <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-600/30">
-                        Active
-                      </Badge>
-                    )}
+      {/* Main Split Workbench: Tabbed Controls Left (7 cols), Sticky Live Preview Right (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-7">
+          <Card className="border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
+            <Tabs defaultValue="visibility" className="w-full">
+              <div className="border-b border-stone-200 bg-[#FEFEFD] px-4 py-2.5">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto bg-stone-100/90 p-1">
+                  <TabsTrigger value="visibility" className="text-xs py-1.5">
+                    Visibility &amp; Style
+                  </TabsTrigger>
+                  <TabsTrigger value="margins" className="text-xs py-1.5">
+                    Margins &amp; Offsets
+                  </TabsTrigger>
+                  <TabsTrigger value="artwork" className="text-xs py-1.5">
+                    Letterhead Artwork
+                  </TabsTrigger>
+                  <TabsTrigger value="html" className="text-xs py-1.5">
+                    Custom HTML
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              <TabsContent value="visibility" className="m-0 p-4 space-y-4">
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-800">
+                    <CheckCircle2 className="h-4 w-4 text-slate-700" />
+                    Header &amp; Footer Visibility
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    Prints clinic logo, address, contact, and doctor details at the top of the prescription.
-                  </p>
-                </div>
-                <div className="flex items-center h-6">
-                  <Checkbox
-                    id="chk-header"
-                    checked={showHeader && !preprintedStationery}
-                    disabled={preprintedStationery}
-                    onCheckedChange={(checked) => setShowHeader(!!checked)}
-                  />
-                </div>
-              </div>
 
-              {/* Footer Tick Mark */}
-              <div className="flex items-start justify-between p-3 rounded-lg border border-border bg-card/60 hover:bg-muted/30 transition-colors">
-                <div className="space-y-0.5 pr-4">
-                  <div className="flex items-center gap-2">
-                    <Label htmlFor="chk-footer" className="font-medium cursor-pointer text-sm">
-                      Include Digital Clinic Footer / Signature
-                    </Label>
-                    {showFooter && (
-                      <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-600/30">
-                        Active
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Prints the treating doctor&apos;s signature box, qualification, registration number, and disclaimer.
-                  </p>
-                </div>
-                <div className="flex items-center h-6">
-                  <Checkbox
-                    id="chk-footer"
-                    checked={showFooter}
-                    onCheckedChange={(checked) => setShowFooter(!!checked)}
-                  />
-                </div>
-              </div>
-
-              {/* Pre-printed Stationery Mode */}
-              <div className="flex items-start justify-between p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 transition-colors">
-                <div className="space-y-0.5 pr-4">
-                  <div className="flex items-center gap-2">
-                    <Label htmlFor="chk-preprinted" className="font-medium cursor-pointer text-sm text-foreground">
-                      Pre-printed Letterhead Paper Mode
-                    </Label>
-                    <Badge variant="secondary" className="text-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 border-none">
-                      Stationery
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Tick if printing onto physical paper that already has clinic artwork printed on it. Suppresses digital header and reserves the top clearance margin so text doesn&apos;t collide.
-                  </p>
-                </div>
-                <div className="flex items-center h-6">
-                  <Switch
-                    id="chk-preprinted"
-                    checked={preprintedStationery}
-                    onCheckedChange={(val) => {
-                      setPreprintedStationery(val);
-                      if (val) {
-                        setShowHeader(false);
-                        if (margins.top < 45) {
-                          setMargins((m) => ({ ...m, top: 50 }));
-                        }
-                      } else {
-                        setShowHeader(true);
-                      }
-                    }}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <RxStyleSettingsCard value={rxStyle} onChange={setRxStyle} />
-
-          {/* Letterhead artwork upload — kept here so all prescription print settings live in one place */}
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-primary" /> Letterhead artwork
-                  </CardTitle>
-                  <CardDescription>
-                    Upload clinic or branch-specific letterheads. Only one letterhead is active per scope; or disable all for plain paper.
-                  </CardDescription>
-                </div>
-                {branches.length > 0 && (
-                  <Badge variant="outline" className="text-xs">
-                    {selectedBranchId === 'all'
-                      ? 'Scope: All branches'
-                      : `Scope: ${branches.find((b: any) => b.id === selectedBranchId)?.branch_name ?? 'Branch'}`}
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <DocumentTemplateUploader
-                clinicId={clinicId}
-                category="letterhead"
-                defaultBranchId={selectedBranchId}
-                onChanged={() => {
-                  queryClient.invalidateQueries({ queryKey: ['clinicActiveLetterhead'] });
-                }}
-              />
-            </CardContent>
-          </Card>
-
-          {/* Card 2: Print Margins & Offsets (Sliders) */}
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Sliders className="h-4 w-4 text-primary" />
-                    Slider Margins & Clearance Offsets
-                  </CardTitle>
-                  <CardDescription>
-                    Adjust page margins in millimetres to position content cleanly on standard A4 paper.
-                  </CardDescription>
-                </div>
-                <Button variant="ghost" size="sm" onClick={handleResetDefaults} className="h-8 gap-1 text-xs">
-                  <RotateCcw className="h-3.5 w-3.5" /> Reset
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {/* Top Margin Slider */}
-              <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/60">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold">
-                    Top Margin / Letterhead Clearance (mm)
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="number"
-                      min={0}
-                      max={120}
-                      value={margins.top}
-                      onChange={(e) => setMargins((m) => ({ ...m, top: Number(e.target.value) || 0 }))}
-                      className="h-7 w-16 text-right font-mono text-xs"
+                  {/* Header Tick Mark */}
+                  <label
+                    htmlFor="chk-header"
+                    className="flex items-start gap-3 p-3 rounded-lg border border-stone-200 bg-[#FCFCFB] hover:bg-stone-50 transition-colors cursor-pointer"
+                  >
+                    <Checkbox
+                      id="chk-header"
+                      checked={showHeader && !preprintedStationery}
+                      disabled={preprintedStationery}
+                      onCheckedChange={(checked) => setShowHeader(!!checked)}
+                      className="mt-0.5 shrink-0"
                     />
-                    <span className="text-xs text-muted-foreground">mm</span>
+                    <div className="space-y-0.5 flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm text-slate-900">
+                          Include Digital Clinic Header
+                        </span>
+                        {showHeader && !preprintedStationery && (
+                          <Badge variant="outline" className="text-[10px] text-emerald-700 border-emerald-600/30 bg-white">
+                            Active
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-stone-600">
+                        Prints clinic logo, address, contact, and doctor details at the top of the prescription.
+                      </p>
+                    </div>
+                  </label>
+
+                  {/* Footer Tick Mark */}
+                  <label
+                    htmlFor="chk-footer"
+                    className="flex items-start gap-3 p-3 rounded-lg border border-stone-200 bg-[#FCFCFB] hover:bg-stone-50 transition-colors cursor-pointer"
+                  >
+                    <Checkbox
+                      id="chk-footer"
+                      checked={showFooter}
+                      onCheckedChange={(checked) => setShowFooter(!!checked)}
+                      className="mt-0.5 shrink-0"
+                    />
+                    <div className="space-y-0.5 flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm text-slate-900">
+                          Include Digital Clinic Footer / Signature
+                        </span>
+                        {showFooter && (
+                          <Badge variant="outline" className="text-[10px] text-emerald-700 border-emerald-600/30 bg-white">
+                            Active
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-stone-600">
+                        Prints the treating doctor&apos;s signature box, qualification, registration number, and disclaimer.
+                      </p>
+                    </div>
+                  </label>
+
+                  {/* Pre-printed Stationery Mode */}
+                  <div className="flex items-center justify-between gap-4 p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 transition-colors">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Label htmlFor="chk-preprinted" className="font-medium cursor-pointer text-sm text-foreground">
+                          Pre-printed Letterhead Paper Mode
+                        </Label>
+                        <Badge variant="secondary" className="text-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 border-none">
+                          Stationery
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-stone-600">
+                        Suppresses digital header and reserves top clearance margin for physical pre-printed paper.
+                      </p>
+                    </div>
+                    <Switch
+                      id="chk-preprinted"
+                      className="shrink-0"
+                      checked={preprintedStationery}
+                      onCheckedChange={(val) => {
+                        setPreprintedStationery(val);
+                        if (val) {
+                          setShowHeader(false);
+                          if (margins.top < 45) {
+                            setMargins((m) => ({ ...m, top: 50 }));
+                          }
+                        } else {
+                          setShowHeader(true);
+                        }
+                      }}
+                    />
                   </div>
                 </div>
-                <Slider
-                  value={[margins.top]}
-                  min={0}
-                  max={100}
-                  step={1}
-                  onValueChange={([val]) => setMargins((m) => ({ ...m, top: val }))}
-                  className="py-1"
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  {preprintedStationery
-                    ? 'Clearance gap reserved so patient details start below pre-printed stationery artwork (recommended: 45–65mm).'
-                    : 'Space from the top edge of the sheet before the header starts.'}
-                </p>
-              </div>
 
-              {/* Bottom Margin Slider */}
-              <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/60">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold">
-                    Bottom Margin / Footer Space (mm)
-                  </Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="number"
+                <Separator className="bg-stone-200" />
+
+                <RxStyleSettingsCard value={rxStyle} onChange={setRxStyle} embedded />
+              </TabsContent>
+
+              <TabsContent value="margins" className="m-0 p-4 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                      <Sliders className="h-4 w-4 text-slate-700" />
+                      Slider Margins &amp; Clearance Offsets
+                    </h3>
+                    <p className="text-xs text-stone-600">
+                      Adjust A4 print margins (mm) and watch the live preview respond beside you.
+                    </p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={handleResetDefaults} className="h-8 gap-1 text-xs border-stone-200">
+                    <RotateCcw className="h-3.5 w-3.5" /> Reset
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Top Margin Slider */}
+                  <div className="space-y-1.5 p-3 rounded-lg bg-[#FCFCFB] border border-stone-200">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold">Top Margin (mm)</Label>
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          type="number"
+                          min={0}
+                          max={120}
+                          value={margins.top}
+                          onChange={(e) => setMargins((m) => ({ ...m, top: Number(e.target.value) || 0 }))}
+                          className="h-7 w-16 text-right font-mono text-xs bg-white border-stone-200"
+                        />
+                        <span className="text-xs text-stone-600">mm</span>
+                      </div>
+                    </div>
+                    <Slider
+                      value={[margins.top]}
                       min={0}
                       max={100}
-                      value={margins.bottom}
-                      onChange={(e) => setMargins((m) => ({ ...m, bottom: Number(e.target.value) || 0 }))}
-                      className="h-7 w-16 text-right font-mono text-xs"
+                      step={1}
+                      onValueChange={([val]) => setMargins((m) => ({ ...m, top: val }))}
+                      className="py-1"
                     />
-                    <span className="text-xs text-muted-foreground">mm</span>
+                    <p className="text-[11px] text-stone-600">
+                      {preprintedStationery
+                        ? 'Clearance above text on pre-printed stationery (recommended: 45–65mm).'
+                        : 'Top sheet edge before the header starts.'}
+                    </p>
+                  </div>
+
+                  {/* Bottom Margin Slider */}
+                  <div className="space-y-1.5 p-3 rounded-lg bg-[#FCFCFB] border border-stone-200">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold">Bottom Margin (mm)</Label>
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={margins.bottom}
+                          onChange={(e) => setMargins((m) => ({ ...m, bottom: Number(e.target.value) || 0 }))}
+                          className="h-7 w-16 text-right font-mono text-xs bg-white border-stone-200"
+                        />
+                        <span className="text-xs text-stone-600">mm</span>
+                      </div>
+                    </div>
+                    <Slider
+                      value={[margins.bottom]}
+                      min={0}
+                      max={90}
+                      step={1}
+                      onValueChange={([val]) => setMargins((m) => ({ ...m, bottom: val }))}
+                      className="py-1"
+                    />
+                    <p className="text-[11px] text-stone-600">Footer clearance below printed prescription content.</p>
+                  </div>
+
+                  {/* Left Margin Slider */}
+                  <div className="space-y-1.5 p-3 rounded-lg bg-[#FCFCFB] border border-stone-200">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold">Left Margin</Label>
+                      <span className="text-xs font-mono tabular-nums font-medium text-slate-800">{margins.left} mm</span>
+                    </div>
+                    <Slider
+                      value={[margins.left]}
+                      min={0}
+                      max={50}
+                      step={1}
+                      onValueChange={([val]) => setMargins((m) => ({ ...m, left: val }))}
+                      className="py-1"
+                    />
+                  </div>
+
+                  {/* Right Margin Slider */}
+                  <div className="space-y-1.5 p-3 rounded-lg bg-[#FCFCFB] border border-stone-200">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold">Right Margin</Label>
+                      <span className="text-xs font-mono tabular-nums font-medium text-slate-800">{margins.right} mm</span>
+                    </div>
+                    <Slider
+                      value={[margins.right]}
+                      min={0}
+                      max={50}
+                      step={1}
+                      onValueChange={([val]) => setMargins((m) => ({ ...m, right: val }))}
+                      className="py-1"
+                    />
+                  </div>
+
+                  {/* Artwork Vertical Offset Y (mm) Slider */}
+                  <div className="space-y-1.5 p-3 rounded-lg bg-[#FCFCFB] border border-stone-200">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold flex items-center gap-1.5">
+                        <Layers className="h-3.5 w-3.5 text-slate-700" />
+                        Artwork Vertical Offset (Y)
+                      </Label>
+                      <span className="text-xs font-mono tabular-nums font-medium text-slate-800">
+                        {margins.offset_y_mm && margins.offset_y_mm > 0 ? `+${margins.offset_y_mm}` : margins.offset_y_mm ?? 0} mm
+                      </span>
+                    </div>
+                    <Slider
+                      value={[margins.offset_y_mm ?? 0]}
+                      min={-30}
+                      max={30}
+                      step={0.5}
+                      onValueChange={([val]) => setMargins((m) => ({ ...m, offset_y_mm: val }))}
+                      className="py-1"
+                    />
+                    <p className="text-[11px] text-stone-600">Shifts background artwork up (-) or down (+).</p>
+                  </div>
+
+                  {/* Artwork Opacity Slider */}
+                  <div className="space-y-1.5 p-3 rounded-lg bg-[#FCFCFB] border border-stone-200">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold">Artwork Opacity</Label>
+                      <span className="text-xs font-mono tabular-nums font-medium text-slate-800">
+                        {Math.round((margins.opacity ?? 1) * 100)}%
+                      </span>
+                    </div>
+                    <Slider
+                      value={[Math.round((margins.opacity ?? 1) * 100)]}
+                      min={10}
+                      max={100}
+                      step={5}
+                      onValueChange={([val]) => setMargins((m) => ({ ...m, opacity: val / 100 }))}
+                      className="py-1"
+                    />
+                    <p className="text-[11px] text-stone-600">Controls active background letterhead transparency.</p>
                   </div>
                 </div>
-                <Slider
-                  value={[margins.bottom]}
-                  min={0}
-                  max={90}
-                  step={1}
-                  onValueChange={([val]) => setMargins((m) => ({ ...m, bottom: val }))}
-                  className="py-1"
+              </TabsContent>
+
+              <TabsContent value="artwork" className="m-0 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-slate-700" /> Letterhead artwork
+                    </h3>
+                    <p className="text-xs text-stone-600">
+                      Upload clinic or branch-specific letterheads. Only one letterhead is active per scope; or disable all for plain paper.
+                    </p>
+                  </div>
+                  {branches.length > 0 && (
+                    <Badge variant="outline" className="text-xs border-stone-200 bg-[#FCFCFB]">
+                      {selectedBranchId === 'all'
+                        ? 'Scope: All branches'
+                        : `Scope: ${branches.find((b: any) => b.id === selectedBranchId)?.branch_name ?? 'Branch'}`}
+                    </Badge>
+                  )}
+                </div>
+
+                <DocumentTemplateUploader
+                  clinicId={clinicId}
+                  category="letterhead"
+                  defaultBranchId={selectedBranchId}
+                  onChanged={() => {
+                    queryClient.invalidateQueries({ queryKey: ['clinicActiveLetterhead'] });
+                  }}
                 />
-              </div>
+              </TabsContent>
 
-              {/* Side Margins Grid (Left & Right) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Left Margin Slider */}
-                <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/60">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold">Left Margin</Label>
-                    <span className="text-xs font-mono tabular-nums font-medium">{margins.left} mm</span>
-                  </div>
-                  <Slider
-                    value={[margins.left]}
-                    min={0}
-                    max={50}
-                    step={1}
-                    onValueChange={([val]) => setMargins((m) => ({ ...m, left: val }))}
-                    className="py-1"
-                  />
+              <TabsContent value="html" className="m-0 p-4 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-slate-700" />
+                    Custom HTML Templates
+                  </h3>
+                  <p className="text-xs text-stone-600">
+                    Customize HTML structure and dynamic merge tags. Leave blank to use clinic branding.
+                  </p>
                 </div>
 
-                {/* Right Margin Slider */}
-                <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/60">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold">Right Margin</Label>
-                    <span className="text-xs font-mono tabular-nums font-medium">{margins.right} mm</span>
-                  </div>
-                  <Slider
-                    value={[margins.right]}
-                    min={0}
-                    max={50}
-                    step={1}
-                    onValueChange={([val]) => setMargins((m) => ({ ...m, right: val }))}
-                    className="py-1"
-                  />
+                <div className="flex flex-wrap gap-1.5">
+                  {TOKENS.map((t) => (
+                    <Badge key={t} variant="secondary" className="font-mono text-[10px] border border-stone-200 bg-[#FCFCFB]">
+                      {`{{${t}}}`}
+                    </Badge>
+                  ))}
                 </div>
-              </div>
 
-              {/* Artwork Vertical Offset Y (mm) Slider */}
-              <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/60">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-primary" />
-                    Artwork Vertical Offset (Offset Y)
-                  </Label>
-                  <span className="text-xs font-mono tabular-nums font-medium">
-                    {margins.offset_y_mm && margins.offset_y_mm > 0 ? `+${margins.offset_y_mm}` : margins.offset_y_mm ?? 0} mm
-                  </span>
-                </div>
-                <Slider
-                  value={[margins.offset_y_mm ?? 0]}
-                  min={-30}
-                  max={30}
-                  step={0.5}
-                  onValueChange={([val]) => setMargins((m) => ({ ...m, offset_y_mm: val }))}
-                  className="py-1"
-                />
-                <p className="text-[10px] text-muted-foreground">
-                  Shifts letterhead background artwork up (-) or down (+) to align precisely with pre-cut stock.
-                </p>
-              </div>
+                <Tabs defaultValue="header" className="w-full">
+                  <TabsList className="grid grid-cols-2 w-full">
+                    <TabsTrigger value="header">Header HTML</TabsTrigger>
+                    <TabsTrigger value="footer">Footer HTML</TabsTrigger>
+                  </TabsList>
 
-              {/* Artwork Opacity Slider */}
-              <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/60">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-semibold">Artwork Background Opacity</Label>
-                  <span className="text-xs font-mono tabular-nums font-medium">
-                    {Math.round((margins.opacity ?? 1) * 100)}%
-                  </span>
-                </div>
-                <Slider
-                  value={[Math.round((margins.opacity ?? 1) * 100)]}
-                  min={10}
-                  max={100}
-                  step={5}
-                  onValueChange={([val]) => setMargins((m) => ({ ...m, opacity: val / 100 }))}
-                  className="py-1"
-                />
-              </div>
-            </CardContent>
-          </Card>
+                  <TabsContent value="header" className="space-y-2.5 pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-stone-600">Header Block HTML</span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs border-stone-200"
+                        onClick={() => setHeaderHtml(defaultHeader)}
+                      >
+                        <RotateCcw className="h-3 w-3 mr-1" /> Use Default
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={headerHtml}
+                      onChange={(e) => setHeaderHtml(e.target.value)}
+                      rows={7}
+                      placeholder="Leave blank to auto-generate from clinic branding…"
+                      className="font-mono text-xs bg-white border-stone-200"
+                    />
+                  </TabsContent>
 
-          {/* Card 3: Custom Header & Footer HTML Templates */}
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary" />
-                Custom HTML Templates
-              </CardTitle>
-              <CardDescription>
-                Customize HTML structure and dynamic merge tags. Leave blank to use clinic branding.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-wrap gap-1.5 pb-2">
-                {TOKENS.map((t) => (
-                  <Badge key={t} variant="secondary" className="font-mono text-[10px]">
-                    {`{{${t}}}`}
-                  </Badge>
-                ))}
-              </div>
+                  <TabsContent value="footer" className="space-y-2.5 pt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-stone-600">Footer / Signature Block HTML</span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs border-stone-200"
+                        onClick={() => setFooterHtml(defaultFooter)}
+                      >
+                        <RotateCcw className="h-3 w-3 mr-1" /> Use Default
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={footerHtml}
+                      onChange={(e) => setFooterHtml(e.target.value)}
+                      rows={7}
+                      placeholder="Leave blank to auto-generate doctor signature block…"
+                      className="font-mono text-xs bg-white border-stone-200"
+                    />
+                  </TabsContent>
+                </Tabs>
+              </TabsContent>
+            </Tabs>
 
-              <Tabs defaultValue="header" className="w-full">
-                <TabsList className="grid grid-cols-2 w-full">
-                  <TabsTrigger value="header">Header HTML</TabsTrigger>
-                  <TabsTrigger value="footer">Footer HTML</TabsTrigger>
-                </TabsList>
-
-                <TabsContent value="header" className="space-y-3 pt-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Header Block HTML</span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => setHeaderHtml(defaultHeader)}
-                    >
-                      <RotateCcw className="h-3 w-3 mr-1" /> Use Default
-                    </Button>
-                  </div>
-                  <Textarea
-                    value={headerHtml}
-                    onChange={(e) => setHeaderHtml(e.target.value)}
-                    rows={6}
-                    placeholder="Leave blank to auto-generate from clinic branding…"
-                    className="font-mono text-xs"
-                  />
-                </TabsContent>
-
-                <TabsContent value="footer" className="space-y-3 pt-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Footer / Signature Block HTML</span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => setFooterHtml(defaultFooter)}
-                    >
-                      <RotateCcw className="h-3 w-3 mr-1" /> Use Default
-                    </Button>
-                  </div>
-                  <Textarea
-                    value={footerHtml}
-                    onChange={(e) => setFooterHtml(e.target.value)}
-                    rows={6}
-                    placeholder="Leave blank to auto-generate doctor signature block…"
-                    className="font-mono text-xs"
-                  />
-                </TabsContent>
-              </Tabs>
-            </CardContent>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-[#FEFEFD] px-5 py-3.5">
+              <p className="text-xs text-stone-600">
+                Save letterhead visibility, page margins, and prescription typography together.
+              </p>
+              <Button
+                onClick={() => saveMutation.mutate()}
+                disabled={saveMutation.isPending || !clinicId}
+                className="gap-2 bg-slate-900 hover:bg-slate-800 text-white"
+              >
+                {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
           </Card>
         </div>
 
-        {/* RIGHT COLUMN: Live A4 Preview Mode */}
-        <div className="xl:col-span-6 sticky top-4 space-y-3">
-          <Card className="border-border shadow-md">
-            <CardHeader className="pb-3 border-b">
+        {/* RIGHT COLUMN: Sticky Live A4 Preview synced cleanly across every setting tab */}
+        <div className="lg:col-span-5 lg:sticky lg:top-3">
+          <Card className="border-stone-200 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden">
+            <CardHeader className="py-3 px-4 border-b border-stone-200 bg-[#FEFEFD] space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Eye className="h-4 w-4 text-primary" />
+                  <CardTitle className="text-sm font-semibold flex items-center gap-1.5 text-slate-900">
+                    <Eye className="h-4 w-4 text-emerald-600" />
                     Live A4 Preview Mode
                   </CardTitle>
-                  <CardDescription className="text-xs">
-                    Reacts in real time to sliders and tick marks.
+                  <CardDescription className="text-xs text-stone-600">
+                    Stays pinned as you edit across all tabs.
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1.5">
-                    <Label htmlFor="toggle-guides" className="text-xs cursor-pointer text-muted-foreground">
-                      Guides
-                    </Label>
-                    <Switch
-                      id="toggle-guides"
-                      checked={showGuides}
-                      onCheckedChange={setShowGuides}
-                    />
-                  </div>
+                <div className="flex items-center gap-2 rounded-md border border-stone-200 bg-white px-2.5 py-1">
+                  <Label htmlFor="toggle-guides" className="text-xs cursor-pointer text-stone-700">
+                    Guides
+                  </Label>
+                  <Switch
+                    id="toggle-guides"
+                    checked={showGuides}
+                    onCheckedChange={setShowGuides}
+                  />
                 </div>
               </div>
 
-              {/* Status Badges */}
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                <Badge variant="outline" className="text-[10px] font-mono">
+              <div className="flex flex-wrap gap-1.5">
+                <Badge variant="outline" className="text-[10px] font-mono border-stone-200 bg-white">
                   Top: {margins.top}mm
                 </Badge>
-                <Badge variant="outline" className="text-[10px] font-mono">
+                <Badge variant="outline" className="text-[10px] font-mono border-stone-200 bg-white">
                   Sides: {margins.left}mm / {margins.right}mm
                 </Badge>
                 {margins.offset_y_mm !== 0 && (
-                  <Badge variant="outline" className="text-[10px] font-mono text-primary">
+                  <Badge variant="outline" className="text-[10px] font-mono border-stone-200 bg-white text-emerald-700">
                     Offset Y: {margins.offset_y_mm}mm
                   </Badge>
                 )}
@@ -745,7 +752,7 @@ const PrescriptionTemplateSettings: React.FC = () => {
                     Pre-printed Paper
                   </Badge>
                 ) : showHeader ? (
-                  <Badge variant="secondary" className="text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  <Badge variant="secondary" className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Header: ON
                   </Badge>
                 ) : (
@@ -759,8 +766,9 @@ const PrescriptionTemplateSettings: React.FC = () => {
               </div>
             </CardHeader>
 
-            <CardContent className="pt-4">
+            <CardContent className="p-3 bg-white">
               <LetterheadPreview
+                compactFrame
                 data={previewData}
                 artworkUrl={activeLetterhead?.url ?? null}
                 margins={margins}
