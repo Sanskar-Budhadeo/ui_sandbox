@@ -125,86 +125,221 @@ const DoctorPrescriptions: React.FC = () => {
   };
 
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const isToday = from === todayStr && to === todayStr;
+  const isLast7 = from === format(subDays(new Date(), 6), 'yyyy-MM-dd') && to === todayStr;
+  const isThisMonth = from === format(startOfMonth(new Date()), 'yyyy-MM-dd') && to === todayStr;
+  const hasFilters = Boolean(name || phone || rxNo || from || to || status !== 'all');
+
   const SortHead = ({ k, label }: { k: SortKey | 'patient'; label: string }) => (
-    <button type="button" onClick={() => toggleSort(k)} className="inline-flex items-center gap-1 hover:text-foreground">
-      {label}<ArrowUpDown className={`h-3 w-3 ${sortKey === k ? 'text-primary' : ''}`} />
+    <button
+      type="button"
+      onClick={() => toggleSort(k)}
+      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-600 hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 rounded px-1 -ml-1 py-0.5 transition-colors"
+    >
+      {label}
+      <ArrowUpDown className={`h-3 w-3 ${sortKey === k ? 'text-neutral-950' : 'text-neutral-400'}`} />
     </button>
   );
   const IconBtn = ({ label, onClick, icon: I, loading: l }: any) => (
-    <Tooltip><TooltipTrigger asChild>
-      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={onClick} disabled={!!busy} aria-label={label}>
-        {l ? <Loader2 className="h-4 w-4 animate-spin" /> : <I className="h-4 w-4" />}
-      </Button>
-    </TooltipTrigger><TooltipContent>{label}</TooltipContent></Tooltip>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-8 w-8 rounded-lg text-neutral-600 hover:bg-neutral-950 hover:text-white focus-visible:ring-2 focus-visible:ring-neutral-950 transition-all duration-150"
+          onClick={onClick}
+          disabled={!!busy}
+          aria-label={label}
+        >
+          {l ? <Loader2 className="h-4 w-4 animate-spin" /> : <I className="h-4 w-4" />}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 
   return (
-    <div className="space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="min-h-full bg-white px-4 py-5 sm:px-6 space-y-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Rx Register</h1>
-          <p className="text-sm text-muted-foreground">All prescriptions you have written at {(clinic as any)?.clinic_name || (clinic as any)?.name || 'this clinic'}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Rx Register</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            All prescriptions you have written at {(clinic as any)?.clinic_name || (clinic as any)?.name || 'this clinic'}
+          </p>
         </div>
-        <NewManualPrescriptionButton doctorId={user?.id} onCreated={load} />
+        <div className="shrink-0">
+          <NewManualPrescriptionButton doctorId={user?.id} onCreated={load} />
+        </div>
       </div>
 
-      <Card className="p-3 space-y-3">
-        <div className="grid gap-2 md:grid-cols-6">
-          <div className="relative md:col-span-2">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input className="pl-8 h-9" placeholder="Patient name" value={name} onChange={(e) => setName(e.target.value)} />
+      {/* Filters */}
+      <Card className="rounded-xl border border-neutral-200 bg-white p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div className="relative sm:col-span-2">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-neutral-400 pointer-events-none" />
+            <Input
+              className="pl-9 h-9 rounded-lg border-neutral-200 bg-[#FAF8F4]/60 focus:bg-white focus-visible:ring-neutral-950 text-sm"
+              placeholder="Patient name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
-          <Input className="h-9" placeholder="Phone number" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <Input className="h-9" placeholder="Rx number" value={rxNo} onChange={(e) => setRxNo(e.target.value)} />
-          <Input className="h-9" type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From date" />
-          <Input className="h-9" type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To date" />
+          <Input
+            className="h-9 rounded-lg border-neutral-200 bg-[#FAF8F4]/60 focus:bg-white focus-visible:ring-neutral-950 text-sm"
+            placeholder="Phone number"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <Input
+            className="h-9 rounded-lg border-neutral-200 bg-[#FAF8F4]/60 focus:bg-white focus-visible:ring-neutral-950 text-sm"
+            placeholder="Rx number"
+            value={rxNo}
+            onChange={(e) => setRxNo(e.target.value)}
+          />
+          <Input
+            className="h-9 rounded-lg border-neutral-200 bg-[#FAF8F4]/60 focus:bg-white focus-visible:ring-neutral-950 text-sm"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            aria-label="From date"
+          />
+          <Input
+            className="h-9 rounded-lg border-neutral-200 bg-[#FAF8F4]/60 focus:bg-white focus-visible:ring-neutral-950 text-sm"
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            aria-label="To date"
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" onClick={() => quick(new Date())}>Today</Button>
-          <Button size="sm" variant="outline" onClick={() => quick(subDays(new Date(), 6))}>Last 7 days</Button>
-          <Button size="sm" variant="outline" onClick={() => quick(startOfMonth(new Date()))}>This month</Button>
-          <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="h-8 w-[130px]"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="inactive">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button size="sm" variant="ghost" onClick={clear}><X className="h-4 w-4 mr-1" />Clear</Button>
-          <span className="ml-auto text-xs text-muted-foreground">{total} prescriptions</span>
+
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-neutral-100">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => quick(new Date())}
+              className={`h-8 px-3 rounded-lg text-xs font-medium transition-all duration-150 focus-visible:ring-2 focus-visible:ring-neutral-950 ${
+                isToday
+                  ? 'bg-neutral-950 text-white border-neutral-950 hover:bg-neutral-800'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950'
+              }`}
+            >
+              Today
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => quick(subDays(new Date(), 6))}
+              className={`h-8 px-3 rounded-lg text-xs font-medium transition-all duration-150 focus-visible:ring-2 focus-visible:ring-neutral-950 ${
+                isLast7
+                  ? 'bg-neutral-950 text-white border-neutral-950 hover:bg-neutral-800'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950'
+              }`}
+            >
+              Last 7 days
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => quick(startOfMonth(new Date()))}
+              className={`h-8 px-3 rounded-lg text-xs font-medium transition-all duration-150 focus-visible:ring-2 focus-visible:ring-neutral-950 ${
+                isThisMonth
+                  ? 'bg-neutral-950 text-white border-neutral-950 hover:bg-neutral-800'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950'
+              }`}
+            >
+              This month
+            </Button>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger className="h-8 w-[130px] rounded-lg border-neutral-200 bg-white text-xs font-medium focus:ring-neutral-950">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={clear}
+              disabled={!hasFilters}
+              className="h-8 px-2.5 rounded-lg text-xs text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 disabled:opacity-40"
+            >
+              <X className="h-3.5 w-3.5 mr-1" />
+              Clear
+            </Button>
+          </div>
+
+          <span className="rounded-full border border-neutral-200 bg-[#FAF8F4] px-3 py-1 text-xs font-medium text-neutral-700 tabular-nums">
+            {total} {total === 1 ? 'prescription' : 'prescriptions'}
+          </span>
         </div>
       </Card>
 
-      <Card className="overflow-hidden">
-        <div className="max-h-[calc(100vh-330px)] min-h-[240px] overflow-auto">
+      {/* Register Table (Desktop/Tablet) + Cards (Mobile) */}
+      <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        {/* Desktop Table */}
+        <div className="hidden lg:block max-h-[calc(100vh-330px)] overflow-auto">
           <Table>
-            <TableHeader className="sticky top-0 bg-card z-10">
-              <TableRow>
-                <TableHead><SortHead k="created_at" label="Date" /></TableHead>
-                <TableHead><SortHead k="prescription_number" label="Rx No." /></TableHead>
-                <TableHead><SortHead k="patient" label="Patient" /></TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Diagnosis</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+            <TableHeader className="sticky top-0 bg-[#FAF8F4] border-b border-neutral-200 z-10">
+              <TableRow className="hover:bg-transparent border-neutral-200">
+                <TableHead className="py-2.5"><SortHead k="created_at" label="Date" /></TableHead>
+                <TableHead className="py-2.5"><SortHead k="prescription_number" label="Rx No." /></TableHead>
+                <TableHead className="py-2.5"><SortHead k="patient" label="Patient" /></TableHead>
+                <TableHead className="py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Phone</TableHead>
+                <TableHead className="py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Diagnosis</TableHead>
+                <TableHead className="py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Status</TableHead>
+                <TableHead className="py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-neutral-600">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading && !rows.length ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-10"><Loader2 className="h-5 w-5 animate-spin inline" /></TableCell></TableRow>
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8">
+                    <Loader2 className="h-5 w-5 animate-spin inline text-neutral-500" />
+                  </TableCell>
+                </TableRow>
               ) : !rows.length ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-10 text-muted-foreground">No prescriptions match these filters</TableCell></TableRow>
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-sm text-neutral-500">
+                    No prescriptions match these filters
+                  </TableCell>
+                </TableRow>
               ) : rows.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="whitespace-nowrap">{format(new Date(r.created_at), 'dd MMM yyyy, p')}</TableCell>
-                  <TableCell className="font-mono text-xs">{r.prescription_number || '—'}</TableCell>
-                  <TableCell className="font-medium">{r.patient?.full_name || 'Unknown'}</TableCell>
-                  <TableCell className="text-muted-foreground">{r.patient?.phone || '—'}</TableCell>
-                  <TableCell className="max-w-[220px] truncate">{r.prescription_metadata?.diagnosis || '—'}</TableCell>
-                  <TableCell><Badge variant={r.is_active === false ? 'secondary' : 'default'}>{r.is_active === false ? 'Inactive' : 'Active'}</Badge></TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-0.5">
+                <TableRow key={r.id} className="border-neutral-100 hover:bg-[#FAF8F4]/70 transition-colors">
+                  <TableCell className="whitespace-nowrap text-sm text-neutral-700 tabular-nums py-3">
+                    {format(new Date(r.created_at), 'dd MMM yyyy, p')}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs text-neutral-600 py-3">
+                    {r.prescription_number || '—'}
+                  </TableCell>
+                  <TableCell className="font-semibold text-sm text-neutral-950 py-3">
+                    {r.patient?.full_name || 'Unknown'}
+                  </TableCell>
+                  <TableCell className="text-sm text-neutral-500 tabular-nums py-3">
+                    {r.patient?.phone || '—'}
+                  </TableCell>
+                  <TableCell className="max-w-[220px] truncate text-sm text-neutral-600 py-3">
+                    {r.prescription_metadata?.diagnosis || '—'}
+                  </TableCell>
+                  <TableCell className="py-3">
+                    <Badge
+                      variant="outline"
+                      className={
+                        r.is_active === false
+                          ? 'bg-neutral-100 text-neutral-600 border-neutral-200 font-medium text-[11px]'
+                          : 'bg-emerald-50 text-emerald-700 border-emerald-200 font-medium text-[11px]'
+                      }
+                    >
+                      {r.is_active === false ? 'Inactive' : 'Active'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="py-3">
+                    <div className="flex justify-end gap-1">
                       <IconBtn label="View" icon={Eye} onClick={() => setOpenRx(r)} />
                       <IconBtn label="Edit" icon={Pencil} onClick={() => setOpenRx(r)} />
                       <IconBtn label="Download PDF" icon={Download} loading={busy === r.id + 'pdf'} onClick={() => act(r, 'pdf')} />
@@ -217,21 +352,97 @@ const DoctorPrescriptions: React.FC = () => {
             </TableBody>
           </Table>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3 text-sm">
+
+        {/* Tablet & Mobile Card List */}
+        <div className="lg:hidden divide-y divide-neutral-100">
+          {loading && !rows.length ? (
+            <div className="text-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin inline text-neutral-500" />
+            </div>
+          ) : !rows.length ? (
+            <div className="text-center py-8 text-sm text-neutral-500 px-4">
+              No prescriptions match these filters
+            </div>
+          ) : rows.map((r) => (
+            <div key={r.id} className="p-3.5 space-y-2.5 bg-white">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-sm text-neutral-950 truncate">
+                    {r.patient?.full_name || 'Unknown'}
+                  </div>
+                  <div className="text-xs text-neutral-500 tabular-nums mt-0.5">
+                    {r.patient?.phone || '—'}
+                  </div>
+                </div>
+                <Badge
+                  variant="outline"
+                  className={
+                    r.is_active === false
+                      ? 'bg-neutral-100 text-neutral-600 border-neutral-200 font-medium text-[11px] shrink-0'
+                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 font-medium text-[11px] shrink-0'
+                  }
+                >
+                  {r.is_active === false ? 'Inactive' : 'Active'}
+                </Badge>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600 tabular-nums">
+                <span>{format(new Date(r.created_at), 'dd MMM yyyy, p')}</span>
+                <span className="font-mono">Rx: {r.prescription_number || '—'}</span>
+              </div>
+              {r.prescription_metadata?.diagnosis && (
+                <div className="text-xs text-neutral-600 truncate">
+                  Diagnosis: {r.prescription_metadata.diagnosis}
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-1 pt-2 border-t border-neutral-100">
+                <IconBtn label="View" icon={Eye} onClick={() => setOpenRx(r)} />
+                <IconBtn label="Edit" icon={Pencil} onClick={() => setOpenRx(r)} />
+                <IconBtn label="Download PDF" icon={Download} loading={busy === r.id + 'pdf'} onClick={() => act(r, 'pdf')} />
+                <IconBtn label="Print" icon={Printer} loading={busy === r.id + 'print'} onClick={() => act(r, 'print')} />
+                <IconBtn label="Send via WhatsApp" icon={MessageCircle} loading={busy === r.id + 'wa'} onClick={() => act(r, 'wa')} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Pagination Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-[#FAF8F4]/50 px-4 py-2.5 text-xs sm:text-sm">
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Rows per page</span>
+            <span className="text-neutral-500">Rows per page</span>
             <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
-              <SelectTrigger className="h-8 w-[70px]"><SelectValue /></SelectTrigger>
-              <SelectContent>{[10, 25, 50].map((n) => <SelectItem key={n} value={String(n)}>{n}</SelectItem>)}</SelectContent>
+              <SelectTrigger className="h-8 w-[70px] rounded-lg border-neutral-200 bg-white text-xs font-medium">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[10, 25, 50].map((n) => (
+                  <SelectItem key={n} value={String(n)}>{n}</SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </div>
-          <span className="text-muted-foreground">
+          <span className="text-neutral-500 tabular-nums">
             {total ? `Showing ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} of ${total}` : 'Showing 0'}
           </span>
-          <div className="flex items-center gap-1">
-            <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-            <span className="px-2">{page} / {pages}</span>
-            <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button>
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+              className="h-8 px-3 rounded-lg border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150 text-xs font-medium"
+            >
+              Previous
+            </Button>
+            <span className="px-2 text-xs font-medium text-neutral-700 tabular-nums">{page} / {pages}</span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={page >= pages}
+              onClick={() => setPage(page + 1)}
+              className="h-8 px-3 rounded-lg border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150 text-xs font-medium"
+            >
+              Next
+            </Button>
           </div>
         </div>
       </Card>
