@@ -583,14 +583,14 @@ export default function MasterProducts() {
   return (
     <Card>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="text-lg flex items-center gap-2">
               <Package className="h-5 w-5" /> Product Master
             </CardTitle>
             <CardDescription>Define your product catalog with full classification, pricing & MIS parameters.</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => setShowBulkUpload(true)}>
               <Upload className="h-4 w-4 mr-1" /> Bulk Upload
             </Button>

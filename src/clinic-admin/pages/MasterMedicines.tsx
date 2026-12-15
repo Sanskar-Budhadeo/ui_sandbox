@@ -399,14 +399,14 @@ export default function MasterMedicines() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="flex items-center gap-2">
               <Pill className="h-5 w-5" /> Medicine Masters
             </CardTitle>
             <CardDescription>Manage generic drugs, brands, clinic formulary & drug interactions</CardDescription>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="gap-1">
               <Package className="h-3 w-3" /> {genericDrugs.length} Generics
             </Badge>
@@ -423,8 +423,8 @@ export default function MasterMedicines() {
       </CardHeader>
       <CardContent className="space-y-4">
         <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v as MedicineTab); setSearchTerm(''); }}>
-          <div className="flex items-center justify-between gap-4">
-            <TabsList>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <TabsList className="flex-wrap h-auto">
               <TabsTrigger value="generic" className="gap-1">
                 <FlaskConical className="h-3.5 w-3.5" /> Generic Drugs
               </TabsTrigger>
@@ -438,7 +438,7 @@ export default function MasterMedicines() {
                 <BookOpen className="h-3.5 w-3.5" /> Interactions
               </TabsTrigger>
             </TabsList>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input

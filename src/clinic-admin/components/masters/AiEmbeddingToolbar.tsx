@@ -1,8 +1,8 @@
-import { useMemo } from 'react';
 import { AiMasterSearch } from './AiMasterSearch';
 import { GenerateEmbeddingsButton } from './GenerateEmbeddingsButton';
 import { useEmbeddingStatus } from '@/clinic-admin/hooks/useEmbeddingStatus';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { Brain, CheckCircle2 } from 'lucide-react';
 
 const TAB_TO_TABLE: Record<string, string> = {
@@ -31,24 +31,32 @@ function AiEmbeddingToolbarInner({ tableName, onAiFilterChange }: { tableName: s
   const { nullCount, readyCount, totalCount, allReady, refetch } = useEmbeddingStatus(tableName);
 
   return (
-    <div className="flex items-center gap-3 flex-wrap py-2 px-1">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-stone-200 bg-[#FCFCFB] px-3 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
       <AiMasterSearch
         tableName={tableName}
         onResultsChange={onAiFilterChange || (() => {})}
         placeholder="AI semantic search across records..."
       />
 
-      <div className="flex items-center gap-2 ml-auto">
+      <div className="flex items-center gap-2 ml-auto shrink-0">
         {totalCount > 0 && (
-          <Badge variant="outline" className="gap-1 text-xs">
+          <Badge
+            variant="outline"
+            className={cn(
+              'gap-1.5 text-xs h-7 px-2.5',
+              allReady
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-stone-200 bg-white text-stone-700',
+            )}
+          >
             {allReady ? (
               <>
-                <CheckCircle2 className="h-3 w-3 text-scoring-excellent" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 All {totalCount} AI ready
               </>
             ) : (
               <>
-                <Brain className="h-3 w-3 text-amber-500" />
+                <Brain className="h-3.5 w-3.5 text-amber-500" />
                 {readyCount}/{totalCount} indexed
               </>
             )}

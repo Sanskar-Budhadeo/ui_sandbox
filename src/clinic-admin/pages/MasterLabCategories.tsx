@@ -11,7 +11,6 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Pencil, Trash2, Search, Lock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -162,9 +161,8 @@ const MasterLabCategories = () => {
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <>
-        <ScrollArea className="w-full whitespace-nowrap rounded-md border">
-          <div style={{ minWidth: '700px' }}>
-            <Table>
+        <div className="w-full rounded-xl border border-stone-200 bg-white overflow-x-auto">
+          <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Code</TableHead>
@@ -223,10 +221,8 @@ const MasterLabCategories = () => {
                   })
                 )}
               </TableBody>
-            </Table>
-          </div>
-          <ScrollBar orientation="horizontal" />
-        </ScrollArea>
+          </Table>
+        </div>
         <DataPagination currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
         </>
       )}

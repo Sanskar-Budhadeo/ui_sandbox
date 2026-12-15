@@ -17,7 +17,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { validateNonNegativeAmounts } from '@/lib/pricing/nonNegativePricing';
@@ -254,10 +253,10 @@ const MasterLabTests: React.FC = () => {
   const { paginatedData: paginatedTests, currentPage, pageSize, totalItems, setCurrentPage, setPageSize: handlePageSizeChange } = useTablePagination(filtered);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-muted-foreground">Manage lab tests available for ordering</p>
-        <div className="flex items-center gap-2">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Manage lab tests available for ordering</p>
+        <div className="flex flex-wrap items-center gap-2">
           <BranchSelect value={selectedBranchId} onChange={() => {}} className="w-[180px]" />
           <SmartFillMissingButton clinicId={clinic?.id} kind="lab" onDone={() => void loadTests()} />
           <Button variant="outline" onClick={() => setBulkUploadOpen(true)}>
@@ -294,9 +293,8 @@ const MasterLabTests: React.FC = () => {
         </Card>
       ) : (
         <>
-        <ScrollArea className="w-full whitespace-nowrap rounded-md border">
-          <div style={{ minWidth: '1000px' }}>
-            <Table>
+        <div className="w-full rounded-xl border border-stone-200 bg-white overflow-x-auto">
+          <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Test Name</TableHead>
@@ -366,10 +364,8 @@ const MasterLabTests: React.FC = () => {
                   );
                 })}
               </TableBody>
-            </Table>
-          </div>
-          <ScrollBar orientation="horizontal" />
-        </ScrollArea>
+          </Table>
+        </div>
         <DataPagination currentPage={currentPage} totalItems={totalItems} pageSize={pageSize} onPageChange={setCurrentPage} onPageSizeChange={handlePageSizeChange} />
         </>
       )}

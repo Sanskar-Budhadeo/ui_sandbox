@@ -41,7 +41,11 @@ interface TreatmentPackage {
   reminders_config?: any;
 }
 
-export default function TreatmentPackages() {
+export interface TreatmentPackagesProps {
+  embedded?: boolean;
+}
+
+export default function TreatmentPackages({ embedded = false }: TreatmentPackagesProps = {}) {
   const { user } = useAuth();
   const { doctorProfile } = useDoctorAuth();
   const { clinic, loading: clinicLoading } = useClinic();
@@ -194,6 +198,10 @@ export default function TreatmentPackages() {
   }, [effectiveClinicId, user?.id]);
 
   useEffect(() => {
+    if (embedded) {
+      clearActions();
+      return () => clearActions();
+    }
     setActions(
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => setShowBulkUpload(true)}>
@@ -207,7 +215,7 @@ export default function TreatmentPackages() {
       </div>
     );
     return () => clearActions();
-  }, []);
+  }, [embedded, setActions, clearActions]);
 
   useEffect(() => {
     if (effectiveClinicId) {
@@ -463,15 +471,37 @@ export default function TreatmentPackages() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* KAN-63: inline actions so "Create package" is visible even when embedded (e.g. Masters hub without a page header) */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline" size="sm" onClick={() => setShowBulkUpload(true)}>
-          <FileSpreadsheet className="h-4 w-4 mr-2" /> Bulk upload
-        </Button>
-        <Button size="sm" onClick={() => handleOpenDialog()}>
-          <Plus className="h-4 w-4 mr-2" /> Create package
-        </Button>
+      <div
+        className={
+          embedded
+            ? 'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]'
+            : 'flex flex-wrap items-center justify-end gap-2'
+        }
+      >
+        {embedded && (
+          <p className="text-xs text-stone-600">
+            Configure multi-session procedure bundles, validity days, and package pricing.
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowBulkUpload(true)}
+            className={embedded ? 'h-8 border-stone-200 bg-[#FCFCFB] text-slate-700 hover:bg-stone-100' : undefined}
+          >
+            <FileSpreadsheet className="h-4 w-4 mr-2" /> Bulk upload
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => handleOpenDialog()}
+            className={embedded ? 'h-8 bg-slate-900 text-white hover:bg-slate-800' : undefined}
+          >
+            <Plus className="h-4 w-4 mr-2" /> Create package
+          </Button>
+        </div>
       </div>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-2xl">

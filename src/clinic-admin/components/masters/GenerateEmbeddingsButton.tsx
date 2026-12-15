@@ -42,7 +42,7 @@ export function GenerateEmbeddingsButton({ tableName, onComplete, nullCount }: G
       size="sm"
       onClick={handleGenerate}
       disabled={loading}
-      className="gap-1.5"
+      className="gap-1.5 h-8 border-stone-200 bg-white text-slate-700 hover:bg-stone-100"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

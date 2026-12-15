@@ -68,7 +68,11 @@ interface DoctorOption {
   specialization: string[] | null;
 }
 
-export default function ClinicAdminProcedures() {
+export interface ClinicAdminProceduresProps {
+  embedded?: boolean;
+}
+
+export default function ClinicAdminProcedures({ embedded = false }: ClinicAdminProceduresProps = {}) {
   const { clinicId } = useClinicAdminAuth();
   const { setActions, clearActions } = useClinicAdminHeaderActions();
   const { toast } = useToast();
@@ -231,8 +235,12 @@ export default function ClinicAdminProcedures() {
     setShowBulkUpload(true);
   };
 
-  // Header actions
+  // Header actions (suppressed when embedded inside Optimized Masters Hub so buttons do not duplicate)
   useEffect(() => {
+    if (embedded) {
+      clearActions();
+      return () => clearActions();
+    }
     if (!showForm) {
       setActions(
         <div className="flex flex-wrap gap-2">
@@ -252,7 +260,7 @@ export default function ClinicAdminProcedures() {
       clearActions();
     }
     return () => clearActions();
-  }, [showForm]);
+  }, [showForm, embedded, setActions, clearActions]);
 
   const getDoctorName = (doctorId: string) => doctors.find(d => d.user_id === doctorId)?.full_name || 'Unknown';
 
@@ -289,47 +297,108 @@ export default function ClinicAdminProcedures() {
   // ─── List view ─────────────────────────────────────────
   return (
     <div className="space-y-4">
-      {/* Inline Actions + Filters */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleFindDuplicates}>
-            <GitMerge className="h-4 w-4 mr-1" /> Find Duplicates
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setShowContentBulk(true)}>
-            <Upload className="h-4 w-4 mr-1" /> Bulk forms & care
-          </Button>
-          <Button variant="outline" size="sm" onClick={openBulkUpload}>
-            <Upload className="h-4 w-4 mr-1" /> Bulk Upload
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setShowBranchMap(true)}>
-            <GitMerge className="h-4 w-4 mr-1" /> Branch Mapping
-          </Button>
-          <Button size="sm" onClick={() => { setEditingProcedure(null); setShowForm(true); }}>
-            <Plus className="h-4 w-4 mr-1" /> Add Procedure
-          </Button>
+      {embedded ? (
+        <div className="rounded-xl border border-stone-200 bg-white p-3.5 space-y-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-600 pointer-events-none" />
+              <Input
+                placeholder="Search procedures..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                className="pl-9 h-9 bg-[#FCFCFB] border-stone-200"
+              />
+            </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-[165px] h-9 bg-[#FCFCFB] border-stone-200">
+                <SelectValue placeholder="Category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {uniqueCategories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={scanFilter} onValueChange={setScanFilter}>
+              <SelectTrigger className="w-[140px] h-9 bg-[#FCFCFB] border-stone-200">
+                <SelectValue placeholder="Scan" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="scan">Requires Scan</SelectItem>
+                <SelectItem value="no-scan">No Scan</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-stone-200/80">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setShowStandards(true)} className="h-8 border-stone-200 bg-[#FCFCFB] text-slate-700 hover:bg-stone-100">
+                <Plus className="h-3.5 w-3.5 mr-1" /> Load standard masters
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleFindDuplicates} className="h-8 border-stone-200 bg-[#FCFCFB] text-slate-700 hover:bg-stone-100">
+                <GitMerge className="h-3.5 w-3.5 mr-1" /> Find Duplicates
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setShowContentBulk(true)} className="h-8 border-stone-200 bg-[#FCFCFB] text-slate-700 hover:bg-stone-100">
+                <Upload className="h-3.5 w-3.5 mr-1" /> Bulk forms & care
+              </Button>
+              <Button variant="outline" size="sm" onClick={openBulkUpload} className="h-8 border-stone-200 bg-[#FCFCFB] text-slate-700 hover:bg-stone-100">
+                <Upload className="h-3.5 w-3.5 mr-1" /> Bulk Upload
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setShowBranchMap(true)} className="h-8 border-stone-200 bg-[#FCFCFB] text-slate-700 hover:bg-stone-100">
+                <GitMerge className="h-3.5 w-3.5 mr-1" /> Branch Mapping
+              </Button>
+            </div>
+
+            <Button size="sm" onClick={() => { setEditingProcedure(null); setShowForm(true); }} className="h-8 px-3 bg-slate-900 text-white hover:bg-slate-800">
+              <Plus className="h-4 w-4 mr-1" /> Add Procedure
+            </Button>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search procedures..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-9" />
-        </div>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Category" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {uniqueCategories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={scanFilter} onValueChange={setScanFilter}>
-          <SelectTrigger className="w-[140px]"><SelectValue placeholder="Scan" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="scan">Requires Scan</SelectItem>
-            <SelectItem value="no-scan">No Scan</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      ) : (
+        <>
+          {/* Inline Actions + Filters */}
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={handleFindDuplicates}>
+                <GitMerge className="h-4 w-4 mr-1" /> Find Duplicates
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setShowContentBulk(true)}>
+                <Upload className="h-4 w-4 mr-1" /> Bulk forms & care
+              </Button>
+              <Button variant="outline" size="sm" onClick={openBulkUpload}>
+                <Upload className="h-4 w-4 mr-1" /> Bulk Upload
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setShowBranchMap(true)}>
+                <GitMerge className="h-4 w-4 mr-1" /> Branch Mapping
+              </Button>
+              <Button size="sm" onClick={() => { setEditingProcedure(null); setShowForm(true); }}>
+                <Plus className="h-4 w-4 mr-1" /> Add Procedure
+              </Button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <div className="relative flex-1 min-w-[200px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Search procedures..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-9" />
+            </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-[160px]"><SelectValue placeholder="Category" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                {uniqueCategories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={scanFilter} onValueChange={setScanFilter}>
+              <SelectTrigger className="w-[140px]"><SelectValue placeholder="Scan" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="scan">Requires Scan</SelectItem>
+                <SelectItem value="no-scan">No Scan</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </>
+      )}
 
       {/* Stats */}
       <div className="flex gap-4 text-sm text-muted-foreground">
@@ -380,7 +449,7 @@ export default function ClinicAdminProcedures() {
           <Table>
             <TableHeader>
               <TableRow>
-                <SortableTableHead column="procedure_name" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort} className="min-w-[180px]">Name</SortableTableHead>
+                <SortableTableHead column="procedure_name" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort} className="min-w-[140px]">Name</SortableTableHead>
                 <SortableTableHead column="procedure_category" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>Category</SortableTableHead>
                 <SortableTableHead column="doctor_id" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort}>Doctor</SortableTableHead>
                 <SortableTableHead column="duration_minutes" sortColumn={sortColumn} sortDirection={sortDirection} onSort={handleSort} className="text-right">Duration</SortableTableHead>

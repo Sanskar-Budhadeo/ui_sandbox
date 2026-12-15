@@ -1196,3 +1196,23 @@ html[data-modal-open] :is(.overflow-y-auto, .overflow-auto, .overflow-y-scroll, 
   background-color: rgb(5 150 105);
   border-color: rgb(5 150 105);
 }
+
+/* Compact table spacing inside Optimized Masters Hub to eliminate excess column gaps & horizontal scroll */
+.masters-compact-tables table {
+  width: 100%;
+}
+.masters-compact-tables th,
+.masters-compact-tables td {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+.masters-compact-tables th:first-child,
+.masters-compact-tables td:first-child {
+  padding-left: 0.875rem;
+}
+.masters-compact-tables th:last-child,
+.masters-compact-tables td:last-child {
+  padding-right: 0.875rem;
+}
