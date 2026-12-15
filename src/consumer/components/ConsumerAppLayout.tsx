@@ -204,20 +204,22 @@ export const ConsumerAppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   // Mobile devices: always use bottom navigation
   if (isMobile) {
-    if (location.pathname === "/dashboard") {
+    // Redesigned mobile routes render their own shell (frosted header, floating dock, etc.)
+    // /dashboard has MobileDashboardRedesign; /scan has its own scanner chrome.
+    const isRedesignedMobileRoute =
+      location.pathname === "/dashboard" ||
+      location.pathname === "/scan" ||
+      location.pathname.startsWith("/scan/");
+
+    if (isRedesignedMobileRoute) {
       return <>{children}</>;
     }
-    // Dashboard renders its own frosted header + floating pill dock.
-    const isRedesignedMobileDashboard = location.pathname === "/dashboard";
 
     // Pages that render their own header should not get the default MobileHeader.
-    const hasOwnHeader =
-      isRedesignedMobileDashboard ||
-      /\/diet\/(meal|label)\/[^/]+$/.test(location.pathname);
+    const hasOwnHeader = /\/diet\/(meal|label)\/[^/]+$/.test(location.pathname);
 
     // Pages that should hide the bottom tab bar (own action bar / own dock).
     const hideBottomNav =
-      isRedesignedMobileDashboard ||
       /^\/(skin-analysis|hair-analysis|cosmetic-analysis|medicine-analysis|hair-product-analysis|analysis-report)\//.test(
         location.pathname
       );
