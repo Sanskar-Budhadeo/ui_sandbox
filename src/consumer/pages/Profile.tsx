@@ -1,6 +1,5 @@
 import { PushOptInCard } from '@/components/notifications/PushOptInCard';
 /* eslint-disable no-restricted-syntax -- standalone screen with no portal header; its own title is intentional */
-import { cn } from "@/lib/utils";
 import { ProfileForm } from "@/components/profile/ProfileForm";
 
 import { ProfilePhotoUpload } from "@/components/profile/ProfilePhotoUpload";
@@ -40,6 +39,7 @@ import { MobileCard, MobileCardRow, MobileList } from "@/components/ui/mobile-ca
 import { ProfileHubCard } from "@/consumer/components/profile/ProfileHubCard";
 import { ProfileIdentityHeader } from "@/consumer/components/profile/ProfileIdentityHeader";
 import { ProfileSectionShell } from "@/consumer/components/profile/ProfileSectionShell";
+import { MobileProfileRedesign } from "@/consumer/components/profile/MobileProfileRedesign";
 
 const Profile = () => {
   const { user, signOut, loading: authLoading } = useAuth();
@@ -398,185 +398,99 @@ const Profile = () => {
   return (
     <>
       {/* ===================== MOBILE ===================== */}
-      <div className={cn("bg-muted/30 lg:hidden", mobileSection === null ? "min-h-0 overflow-y-auto pb-24" : "w-full pb-24")}>
-        <div>
-          <div className="px-4 py-2 sm:px-5 sm:py-3">
-
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="space-y-3"
-            >
-
-              {mobileSection === null ? (
-                <>
-                  {/* Identity card with embedded stats */}
-                  <ProfileIdentityHeader
-                    user={user}
-                    profile={fullProfile}
-                    fullName={profileData?.full_name || ''}
-                    completeness={profileCompleteness()}
-                    onCompleteProfile={() => setMobileSection('personal')}
-                    onOpenSettings={() => setMobileSection('security')}
-                    stats={{
-                      totalScans: analysisStats.totalScans,
-                      recentScans: analysisStats.recentScans,
-                      completionRate: analysisStats.completionRate,
-                      improvement: (() => {
-                        if (analysisStats.totalScans === 0) return '0%';
-                        const base = Math.min(analysisStats.completionRate / 10, 15);
-                        const bonus = Math.min(analysisStats.recentScans * 2, 10);
-                        return `${Math.round(base + bonus)}%`;
-                      })(),
-                    }}
-                    onPhotoUpdate={() => {
-                      if (user) {
-                        supabase
-                          .from('profiles')
-                          .select('*')
-                          .eq('id', user.id)
-                          .single()
-                          .then(({ data }) => {
-                            if (data) setFullProfile(data as Profile);
-                          });
-                      }
-                    }}
-                  />
-
-                  {/* Hub grid — 6 tiles, 2 cols x 3 rows */}
-                  <div className="grid grid-cols-2 gap-2.5">
-
-                    <ProfileHubCard
-                      icon={User}
-                      label="Personal Info"
-                      description="Manage account"
-                      accentClass="bg-foreground"
-                      iconTextClass="text-background"
-                      onClick={() => setMobileSection('personal')}
-                    />
-                    <ProfileHubCard
-                      icon={Sparkles}
-                      label="Skin & Hair"
-                      description="Diagnostics"
-                      accentClass="bg-scoring-excellent"
-                      iconTextClass="text-white"
-                      onClick={() => setMobileSection('skinhair')}
-                    />
-                    <ProfileHubCard
-                      icon={Wallet}
-                      label="Billing & Wallet"
-                      description="Journeys, invoices"
-                      accentClass="bg-scoring-poor"
-                      iconTextClass="text-white"
-                      onClick={() => setMobileSection('plans')}
-                    />
-                    <ProfileHubCard
-                      icon={CreditCard}
-                      label="Subscription"
-                      description="Membership plans"
-                      accentClass="bg-foreground"
-                      iconTextClass="text-background"
-                      onClick={() => navigate('/subscription')}
-                    />
-
-
-                    <ProfileHubCard
-                      icon={Shield}
-                      label="Security"
-                      description="Protection"
-                      accentClass="bg-category-cosmetic"
-                      iconTextClass="text-white"
-                      onClick={() => setMobileSection('security')}
-                    />
-                    <ProfileHubCard
-                      icon={LifeBuoy}
-                      label="Support"
-                      description="Help center"
-                      accentClass="bg-primary"
-                      iconTextClass="text-primary-foreground"
-                      highlight
-                      onClick={() => setMobileSection('support')}
-                    />
-                    <ProfileHubCard
-                      icon={FileText}
-                      label="Legal"
-                      description="Policies"
-                      accentClass="bg-muted-foreground"
-                      iconTextClass="text-background"
-                      onClick={() => setMobileSection('legal')}
-                    />
-                  </div>
-
-                  <div className="mt-4 space-y-3"><LanguageSettingsCard /><PushOptInCard variant="toggle" /></div>
-
-                  {/* Sign out */}
-                  <button
-                    onClick={() => setConfirmLogout(true)}
-                    className="mb-28 w-full flex items-center justify-center gap-2 h-12 text-sm font-semibold text-destructive border border-destructive/30 bg-destructive/5 hover:bg-destructive/10 rounded-xl transition-colors"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Log out
-                  </button>
-                  <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Log out of MediKno?</AlertDialogTitle>
-                        <AlertDialogDescription>You'll need to sign in again to see your reports.</AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => signOut()} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Log out</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </>
-              ) : (
-                <ProfileSectionShell
-                  title={
-                    sectionNav.find((s) => s.id === mobileSection)?.label || ''
-                  }
-                  onBack={() => setMobileSection(null)}
+      <div className="lg:hidden">
+        {!mobileSection ? (
+          <MobileProfileRedesign
+            userId={user.id}
+            displayName={fullProfile?.full_name || profileData?.full_name || "User"}
+            email={
+              profileData?.email && !profileData.email.endsWith("@phone.medikno.in")
+                ? profileData.email
+                : undefined
+            }
+            avatarUrl={fullProfile?.avatar_url}
+            completeness={profileCompleteness()}
+            planLabel={planLabel}
+            onPhotoUpdate={async () => {
+              const { data } = await supabase
+                .from("profiles")
+                .select("*")
+                .eq("id", user.id)
+                .single();
+              if (data) setFullProfile(data as Profile);
+            }}
+            onOpenSection={(section) => setMobileSection(section)}
+            onRequestLogout={() => setConfirmLogout(true)}
+          />
+        ) : (
+          <div className="bg-muted/30 w-full pb-24">
+            <div>
+              <div className="px-4 py-2 sm:px-5 sm:py-3">
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className="space-y-3"
                 >
-                  {mobileSection === 'personal' && (
-                    <MobileCard>
-                      <ProfileForm
-                        defaultValues={profileData}
-                        onSubmit={handleFormSubmit}
-                        loading={loading}
-                      />
-                    </MobileCard>
-                  )}
+                  <ProfileSectionShell
+                    title={
+                      sectionNav.find((s) => s.id === mobileSection)?.label || ''
+                    }
+                    onBack={() => setMobileSection(null)}
+                  >
+                    {mobileSection === 'personal' && (
+                      <MobileCard>
+                        <ProfileForm
+                          defaultValues={profileData}
+                          onSubmit={handleFormSubmit}
+                          loading={loading}
+                        />
+                      </MobileCard>
+                    )}
 
-                  {mobileSection === 'skinhair' && (
-                    <div className="grid grid-cols-1 gap-3">
-                      <SkinAssessmentSection
-                        profile={fullProfile}
-                        onSkinDataChange={handleSkinDataChange}
-                        isLoading={loading}
-                      />
-                      <HairAssessmentSection
-                        profile={fullProfile}
-                        onHairDataChange={handleSkinDataChange}
-                        isLoading={loading}
-                      />
-                    </div>
-                  )}
+                    {mobileSection === 'skinhair' && (
+                      <div className="grid grid-cols-1 gap-3">
+                        <SkinAssessmentSection
+                          profile={fullProfile}
+                          onSkinDataChange={handleSkinDataChange}
+                          isLoading={loading}
+                        />
+                        <HairAssessmentSection
+                          profile={fullProfile}
+                          onHairDataChange={handleSkinDataChange}
+                          isLoading={loading}
+                        />
+                      </div>
+                    )}
 
-                  {mobileSection === 'plans' && (
-                    <PlansBillingTab subscriptionPlans={subscriptionPlans} currentPlanId={currentPlanId} />
-                  )}
+                    {mobileSection === 'plans' && (
+                      <PlansBillingTab subscriptionPlans={subscriptionPlans} currentPlanId={currentPlanId} />
+                    )}
 
-                  {mobileSection === 'security' && <SecurityTab user={user} compact />}
+                    {mobileSection === 'security' && <SecurityTab user={user} compact />}
 
-                  {mobileSection === 'support' && <SupportTab user={user} />}
+                    {mobileSection === 'support' && <SupportTab user={user} />}
 
-                  {mobileSection === 'legal' && <LegalSupportTab />}
-                </ProfileSectionShell>
-              )}
-            </motion.div>
+                    {mobileSection === 'legal' && <LegalSupportTab />}
+                  </ProfileSectionShell>
+                </motion.div>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        <AlertDialog open={confirmLogout} onOpenChange={setConfirmLogout}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Log out of MediKno?</AlertDialogTitle>
+              <AlertDialogDescription>You'll need to sign in again to see your reports.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => signOut()} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Log out</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
 
