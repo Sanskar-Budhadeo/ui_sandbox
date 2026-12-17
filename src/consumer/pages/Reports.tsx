@@ -23,6 +23,7 @@ import { PullToRefresh } from "@/components/mobile/PullToRefresh";
 import { QuickStatsBar } from "@/components/mobile/QuickStatsBar";
 import { CategoryPillSelector } from "@/components/mobile/CategoryPillSelector";
 import { AnimatedListItem } from "@/components/mobile/AnimatedListItem";
+import { MobileReportsRedesign } from "@/consumer/components/reports/MobileReportsRedesign";
 import { cn } from "@/lib/utils";
 
 type SortKey = "newest" | "oldest" | "score-desc" | "score-asc" | "name-asc" | "name-desc";
@@ -460,235 +461,31 @@ const Reports = () => {
 
   // Mobile View - Redesigned with Soft & Friendly Theme
   if (isMobile) {
-    const avgScore = reports && reports.length > 0 
-      ? Math.round(reports.reduce((acc, r) => acc + r.score, 0) / reports.length) 
-      : 0;
-    const categoryCount = reports ? new Set(reports.map(r => r.category)).size : 0;
-
-    const quickStats = [
-      { icon: <BarChart3 className="h-4 w-4" />, value: reports?.length || 0, label: 'Reports', color: 'text-primary' },
-      { icon: <Star className="h-4 w-4" />, value: avgScore, label: 'Avg Score', color: 'text-scoring-average' },
-      { icon: <TrendingUp className="h-4 w-4" />, value: categoryCount, label: 'Types', color: 'text-category-skin' }
-    ];
-
-    const categoryOptions = categories.map(cat => ({
-      value: cat.value,
-      label: cat.label,
-      emoji: cat.emoji,
-      activeColor: cat.activeColor
-    }));
-
-    return (
-      <MobilePageTemplate loading={isLoading} noPadding>
-        <PullToRefresh onRefresh={async () => { await refetch(); }}>
-          {/* Sticky header: summary stats + search + filters */}
-          <div
-            className="sticky z-40 bg-card/90 backdrop-blur-xl border-b border-border/50"
-            style={{
-              top: 0,
-              paddingTop: 'env(safe-area-inset-top)',
-            }}
-          >
-            {reports && reports.length > 0 && (
-              <QuickStatsBar stats={quickStats} />
-            )}
-            <div className="p-3 space-y-3">
-
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2"
-            >
-              <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                <Input
-                  placeholder="Search your reports..."
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="pl-10 pr-9 h-11 rounded-xl border-border/50 bg-muted/40 focus:bg-card transition-colors shadow-sm"
-                />
-                {searchTerm && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchTerm("")}
-                    aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Sort — compact, icon-led to match the desktop control */}
-              <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
-                <SelectTrigger
-                  aria-label="Sort reports"
-                  className="h-11 w-11 px-0 rounded-xl border-border/50 bg-muted/40 shadow-sm shrink-0 justify-center [&>svg:last-child]:hidden"
-                >
-                  <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  {SORT_OPTIONS.map(opt => (
-                    <SelectItem key={opt.value} value={opt.value} className="text-[13px]">
-                      {opt.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </motion.div>
-
-            {/* Soft Pill Filters */}
-            <CategoryPillSelector
-              options={categoryOptions}
-              selected={selectedCategory}
-              onChange={setSelectedCategory}
-              compact
-            />
-            {rangeChips}
-
-            {hasActiveFilters && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <X className="h-3 w-3" />
-                  Clear filters
-                </button>
-              </div>
-            )}
-            </div>
-          </div>
-
-
-
-          {/* Reports List with Time Grouping and Staggered Animation */}
-          <div className="p-3 pb-28">
-            <AnimatePresence mode="wait">
-              {filteredReports.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                >
-                  <MobileEmptyState
-                    icon={<FileText />}
-                    title={searchTerm || selectedCategory !== "all" ? "No matching reports" : "Start Your Health Journey"}
-                    description={searchTerm || selectedCategory !== "all" ? "Try adjusting your search or filters" : "Create your first analysis to see detailed health insights"}
-                    action={
-                      <motion.div whileTap={{ scale: 0.95 }}>
-                        <Button 
-                          onClick={() => navigate('/scan')} 
-                          className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl px-6 py-2.5 shadow-lg shadow-primary/20"
-                        >
-                          Start Analysis
-                        </Button>
-                      </motion.div>
-                    }
-                  />
-                </motion.div>
-              ) : (
-                <motion.div 
-                  className="space-y-5"
-                  initial="hidden"
-                  animate="visible"
-                  variants={{
-                    hidden: { opacity: 0 },
-                    visible: { opacity: 1, transition: { staggerChildren: 0.05 } }
-                  }}
-                >
-                  {/* Today's Reports */}
-                  {groupedReports.today.length > 0 && (
-                    <div className="space-y-2">
-                      <MobileSectionHeader title="Today" />
-                      {groupedReports.today.map((report, index) => (
-                        <AnimatedListItem key={`${report.type}-${report.id}`} index={index}>
-                          <ReportCard 
-                            report={report} 
-                            onClick={handleReportClick} 
-                            viewMode="mobile" 
-                            index={index} 
-                          />
-                        </AnimatedListItem>
-                      ))}
-                    </div>
-                  )}
-                  
-                  {/* This Week's Reports */}
-                  {groupedReports.thisWeek.length > 0 && (
-                    <div className="space-y-2">
-                      <MobileSectionHeader title="This Week" />
-                      {groupedReports.thisWeek.map((report, index) => (
-                        <AnimatedListItem 
-                          key={`${report.type}-${report.id}`} 
-                          index={index + groupedReports.today.length}
-                        >
-                          <ReportCard 
-                            report={report} 
-                            onClick={handleReportClick} 
-                            viewMode="mobile" 
-                            index={index + groupedReports.today.length} 
-                          />
-                        </AnimatedListItem>
-                      ))}
-                    </div>
-                  )}
-                  
-                  {/* Earlier Reports */}
-                  {groupedReports.earlier.length > 0 && (
-                    <div className="space-y-2">
-                      <MobileSectionHeader title="Earlier" />
-                      {groupedReports.earlier.map((report, index) => (
-                        <AnimatedListItem 
-                          key={`${report.type}-${report.id}`} 
-                          index={index + groupedReports.today.length + groupedReports.thisWeek.length}
-                        >
-                          <ReportCard 
-                            report={report} 
-                            onClick={handleReportClick} 
-                            viewMode="mobile" 
-                            index={index + groupedReports.today.length + groupedReports.thisWeek.length} 
-                          />
-                        </AnimatedListItem>
-                      ))}
-                    </div>
-                  )}
-                  
-                  {/* Infinite scroll trigger */}
-                  {mobileDisplayCount < filteredReports.length && (
-                    <div ref={observerTarget} className="py-4 flex justify-center">
-                      {isLoadingMore && (
-                        <motion.div 
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="flex items-center gap-2 text-muted-foreground"
-                        >
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <span className="text-sm">Loading more...</span>
-                        </motion.div>
-                      )}
-                    </div>
-                  )}
-                  
-                  {/* End of list indicator */}
-                  {mobileDisplayCount >= filteredReports.length && filteredReports.length > mobileReportsPerLoad && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="py-6 text-center"
-                    >
-                      <p className="text-sm text-muted-foreground">✨ You've seen all your reports</p>
-                    </motion.div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </PullToRefresh>
-      </MobilePageTemplate>
-    );
-  }
+  return (
+    <MobileReportsRedesign
+      reports={reports}
+      filteredReports={filteredReports}
+      displayReports={displayReports}
+      isLoading={isLoading}
+      searchTerm={searchTerm}
+      onSearchChange={setSearchTerm}
+      selectedCategory={selectedCategory}
+      onCategoryChange={setSelectedCategory}
+      sortBy={sortBy}
+      onSortChange={setSortBy}
+      range={range}
+      onRangeChange={setRange}
+      hasActiveFilters={hasActiveFilters}
+      onClearFilters={clearFilters}
+      onReportClick={handleReportClick}
+      onRefresh={async () => {
+        await refetch();
+      }}
+      hasMore={displayReports.length < filteredReports.length}
+      loadMoreRef={observerTarget}
+    />
+  );
+}
 
   // Desktop view
   const desktopAvgScore = reports && reports.length > 0
