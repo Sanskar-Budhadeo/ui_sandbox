@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { DietTabBar } from "@/consumer/components/diet/DietTabBar";
 import { cn } from "@/lib/utils";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileOptimizeDietRedesign } from "@/consumer/components/diet/MobileOptimizeDietRedesign";
 
 interface OptimizeResult {
   weight_loss: {
@@ -35,6 +37,7 @@ const OptimizeDiet = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
+  const { isMobile } = useMobileDetection();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<OptimizeResult | null>(null);
   const [stats, setStats] = useState<any>(null);
@@ -60,6 +63,18 @@ const OptimizeDiet = () => {
       setLoading(false);
     }
   };
+
+  if (isMobile) {
+    return (
+      <MobileOptimizeDietRedesign
+        loading={loading}
+        result={result}
+        stats={stats}
+        emptyMsg={emptyMsg}
+        onRun={run}
+      />
+    );
+  }
 
   const verdict = result ? VERDICT_META[result.weight_loss.verdict] || VERDICT_META.stalled : null;
   const VIcon = verdict?.icon;

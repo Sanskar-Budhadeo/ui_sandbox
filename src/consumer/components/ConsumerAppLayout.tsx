@@ -208,13 +208,17 @@ export const ConsumerAppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     // /dashboard has MobileDashboardRedesign; /scan has its own scanner chrome.
     const isRedesignedMobileRoute =
       location.pathname === "/dashboard" ||
-      location.pathname === "/scan" ||
-      location.pathname.startsWith("/scan/") ||
-      location.pathname === "/reports" ||
-      location.pathname === "/diet" ||
+    location.pathname === "/scan" ||
+    location.pathname.startsWith("/scan/") ||
+    location.pathname === "/reports" ||
+    location.pathname === "/profile" ||
+    location.pathname === "/diet" ||
     location.pathname === "/diet/family-meal" ||
-    location.pathname === "/diet/blood-test";
-      location.pathname === "/profile";
+    location.pathname === "/diet/blood-test" ||
+    location.pathname === "/diet/insights" ||
+    location.pathname === "/diet/labels" ||
+    location.pathname === "/diet/history" ||
+    location.pathname === "/diet/optimize";
 
     if (isRedesignedMobileRoute) {
       return <>{children}</>;

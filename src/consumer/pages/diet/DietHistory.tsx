@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { format, isToday, isYesterday } from "date-fns";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileDietHistoryRedesign } from "@/consumer/components/diet/MobileDietHistoryRedesign";
 
 const dayLabel = (d: Date) => {
   if (isToday(d)) return "Today";
@@ -15,6 +17,7 @@ const dayLabel = (d: Date) => {
 const DietHistory = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isMobile } = useMobileDetection();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -46,6 +49,10 @@ const DietHistory = () => {
     }
     return Array.from(map.values());
   }, [rows]);
+
+  if (isMobile) {
+    return <MobileDietHistoryRedesign grouped={grouped} loading={loading} />;
+  }
 
   return (
     <div className="w-full bg-background pb-24">
