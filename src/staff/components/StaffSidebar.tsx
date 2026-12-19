@@ -1,8 +1,6 @@
-import { rolesForStaffRouteKey } from '@/shared/lib/roles/staffRoleScreens';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useStaffAuth } from '../hooks/useStaffAuth';
-import { useClinicBranding } from '@/hooks/useClinicBranding';
-import { getPermissions, getRoleLabel } from '../utils/permissions';
+import { LogOut } from 'lucide-react';
+
 import {
   Sidebar,
   SidebarContent,
@@ -11,132 +9,127 @@ import {
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
-  SidebarMenuButton,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {
-  Users,
-  Calendar,
-  Activity,
-  FlaskConical,
-  ScanLine,
-  ClipboardList,
-  Pill,
-  Receipt,
-  Settings,
-  LogOut,
-  Building2,
-  BookOpen,
-  Headphones,
-  ListChecks,
-  ClipboardSignature,
-  MessageCircle,
-  Layers,
-  Clock,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { MEDIKNO_LOGO_URL } from '@/lib/constants';
+import { useClinicBranding } from '@/hooks/useClinicBranding';
 import { useRouteAccess } from '@/hooks/useRouteAccess';
-import { staffPortalRoutes } from '@/config/portalRouteCatalog';
+import { MEDIKNO_LOGO_URL } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+import { useStaffAuth } from '../hooks/useStaffAuth';
+import { getVisibleStaffNavigation, StaffNavItem } from '../lib/staffNavigation';
+import { getRoleLabel } from '../utils/permissions';
 
-const staffKeyByHref = new Map(staffPortalRoutes.map((r) => [r.href, r.key]));
+/** Shared role-grouped Emerald Noir nav list for both the desktop rail and mobile drawer. */
+export function StaffNavDrawerList({
+  collapsed = false,
+  onItemNavigate,
+}: {
+  collapsed?: boolean;
+  onItemNavigate?: () => void;
+}) {
+  const { staffProfile } = useStaffAuth();
+  const { isRouteEnabled } = useRouteAccess(staffProfile?.staff_role);
 
-const stationItems = [
-  { path: '/staff/front-desk', label: 'Front Desk', icon: Users, permission: 'canCheckInPatients' },
-  { path: '/staff/support', label: 'Customer Support', icon: Headphones, permission: 'canViewSupportDashboard' },
-  { path: '/staff/whatsapp-inbox', label: 'WhatsApp Hub', icon: MessageCircle },
-  { path: '/staff/paramedic', label: 'Paramedic', icon: Activity, permission: 'canRecordVitals' },
-  { path: '/staff/nurse', label: 'Vitals Station', icon: Activity, permission: 'canEditCaseSheets' },
-  { path: '/staff/lab', label: 'Lab Portal', icon: FlaskConical, permission: 'canViewLabOrders' },
-  { path: '/staff/pharmacy', label: 'Pharmacy', icon: Pill, permission: 'canDispenseMedications' },
-  { path: '/staff/billing', label: 'Billing', icon: Receipt, permission: 'canViewInvoices' },
-  { path: '/staff/marketing', label: 'Marketing & CRM', icon: Users, permission: 'canViewMarketingDashboard' },
-  { path: '/staff/counsellor', label: 'Counsellor Station', icon: Users, permission: 'canViewAIReport' },
-  { path: '/staff/branch-admin', label: 'Branch Admin', icon: Building2, permission: 'canManageStaff' },
-];
+  if (!staffProfile) return null;
 
-const quickActionItems = [
-  { path: '/staff/calendar', label: 'Calendar', icon: Calendar },
-  { path: '/staff/follow-ups', label: 'Follow-up Calendar', icon: Calendar },
-  { path: '/staff/overview', label: 'Dashboard', icon: Activity },
-  { path: '/staff/quick-register', label: 'Quick Register', icon: Users },
-  { path: '/staff/tasks', label: 'Daily Tasks', icon: Activity },
-  { path: '/staff/task-board', label: 'Task Board', icon: ListChecks },
-  { path: '/staff/team-chat', label: 'Team Chat & Reminders', icon: MessageCircle },
-  { path: '/staff/handover', label: 'Shift Handover', icon: ClipboardSignature },
-  { path: '/staff/casesheet-scan', label: 'Scan Case Sheet', icon: ScanLine },
-  { path: '/staff/case-sheets', label: 'Case Sheets', icon: ClipboardList },
-  // KAN-133: Direct clinical access links for therapists and nurses
-  { path: '/staff/patients', label: 'Patients', icon: Users },
-  { path: '/staff/dermasheet', label: 'DermaSheet', icon: Layers },
-  { path: '/staff/my-attendance', label: 'My Attendance', icon: Clock },
-];
+  const { quick, stations, utilities, docs } = getVisibleStaffNavigation(
+    staffProfile.staff_role,
+    isRouteEnabled,
+  );
 
-const utilityItems = [
-  { path: '/staff/cash-register/open', label: 'Open Cash Register', icon: Receipt, roles: ['billing_staff', 'branch_admin'] },
-  { path: '/staff/cash-register/close', label: 'Close & Reconcile', icon: Receipt, roles: ['billing_staff', 'branch_admin'] },
-  { path: '/staff/petty-cash', label: 'Petty Cash', icon: Receipt, roles: ['billing_staff', 'branch_admin'] },
-  { path: '/staff/cash-register/audit', label: 'Cash Audit Log', icon: Receipt, roles: ['billing_staff', 'branch_admin'] },
-  { path: '/staff/wallet-topup', label: 'Wallet Top-up', icon: Receipt },
-  { path: '/staff/redeem', label: 'Redemption', icon: Receipt },
-];
+  const sections: Array<{ title: string; dotColor: string; items: StaffNavItem[] }> = [
+    { title: 'Quick Actions', dotColor: 'bg-emerald-400', items: quick },
+    { title: 'Your Station', dotColor: 'bg-cyan-400', items: stations },
+    { title: 'Utilities', dotColor: 'bg-amber-400', items: utilities },
+    { title: 'Docs', dotColor: 'bg-white/50', items: docs },
+  ].filter((sec) => sec.items.length > 0);
 
-const groupColors: Record<string, string> = {
-  quick: 'bg-primary',
-  stations: 'bg-[hsl(var(--sidebar-group-stations))]',
-  utilities: 'bg-[hsl(var(--sidebar-group-utilities))]',
-  docs: 'bg-[hsl(var(--sidebar-group-docs))]',
-};
-
-const activeClasses: Record<string, string> = {
-  quick: 'sidebar-item-active-quick',
-  stations: 'sidebar-item-active-stations',
-  utilities: 'sidebar-item-active-utilities',
-  docs: 'sidebar-item-active-docs',
-};
+  return (
+    <>
+      {sections.map((section) => (
+        <SidebarGroup key={section.title} className="mb-1">
+          {!collapsed && (
+            <SidebarGroupLabel className="px-2.5 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">
+              <div className="flex items-center gap-2">
+                <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', section.dotColor)} />
+                <span>{section.title}</span>
+              </div>
+            </SidebarGroupLabel>
+          )}
+          <SidebarGroupContent>
+            <SidebarMenu className="space-y-1">
+              {section.items.map((item) => (
+                <SidebarMenuItem key={item.path}>
+                  {collapsed ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <NavLink
+                          to={item.path}
+                          onClick={onItemNavigate}
+                          aria-label={item.label}
+                          className={({ isActive }) =>
+                            cn(
+                              'mx-auto flex min-h-[44px] w-11 items-center justify-center rounded-xl transition-colors',
+                              isActive
+                                ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40'
+                                : 'text-white/65 hover:bg-white/10 hover:text-white',
+                            )
+                          }
+                        >
+                          <item.icon className="h-4 w-4 shrink-0" />
+                        </NavLink>
+                      </TooltipTrigger>
+                      <TooltipContent side="right" className="font-medium text-xs bg-[#0a0a0a] text-white border-emerald-500/30">
+                        {item.label}
+                      </TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    <NavLink
+                      to={item.path}
+                      onClick={onItemNavigate}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex min-h-[48px] lg:min-h-[40px] items-center gap-2.5 rounded-xl px-3 text-xs font-medium transition-colors',
+                          isActive
+                            ? 'bg-emerald-500/15 text-emerald-300 border-l-2 border-emerald-400 font-semibold'
+                            : 'text-white/75 hover:bg-white/10 hover:text-white',
+                        )
+                      }
+                    >
+                      <item.icon className="h-4 w-4 shrink-0 text-emerald-400" />
+                      <span className="truncate">{item.label}</span>
+                    </NavLink>
+                  )}
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </>
+  );
+}
 
 export const StaffSidebar = () => {
   const { staffProfile, logout } = useStaffAuth();
   const { collapsed, setCollapsed } = useSidebar();
   const navigate = useNavigate();
   const { branding } = useClinicBranding(staffProfile?.clinic_id);
-  // Call hooks unconditionally (Rules of Hooks); tolerate missing profile.
-  const { isRouteEnabled } = useRouteAccess(staffProfile?.staff_role);
 
   if (!staffProfile) return null;
-
-  const permissions = getPermissions(staffProfile.staff_role as any);
-  const isItemEnabled = (path: string) => {
-    const k = staffKeyByHref.get(path);
-    return !k || isRouteEnabled(k);
-  };
-  const visibleStationItems = stationItems
-    .filter((item) => (permissions as any)[item.permission])
-    .filter((item) => isItemEnabled(item.path));
-  // Hide links the role's page guard would bounce back to the calendar (e.g. Wallet Top-up for a therapist).
-  const roleCanOpen = (path: string) => {
-    const def = staffPortalRoutes.find((r) => r.href === path);
-    if (!def) return true;
-    const allowed = rolesForStaffRouteKey(def.key);
-    return allowed.length === 0 || allowed.includes(staffProfile.staff_role as any);
-  };
-  const visibleQuickItems = quickActionItems.filter((i) => isItemEnabled(i.path) && roleCanOpen(i.path));
-  const visibleUtilityItems = utilityItems
-    .filter((i) => !(i as any).roles || (i as any).roles.includes(staffProfile.staff_role))
-    .filter((i) => isItemEnabled(i.path) && roleCanOpen(i.path));
 
   const handleLogout = async () => {
     try {
       await logout();
-    } catch (error) {
+    } catch {
       console.warn('Sign out request failed, clearing local session');
       localStorage.clear();
       sessionStorage.clear();
@@ -146,166 +139,90 @@ export const StaffSidebar = () => {
     }
   };
 
-  const renderItems = (
-    items: Array<{ path: string; label: string; icon: any }>,
-    group: string
-  ) => (
-    <SidebarMenu>
-      {items.map((item) => (
-        <SidebarMenuItem key={item.path}>
-          <SidebarMenuButton asChild>
-            {collapsed ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <NavLink
-                    to={item.path}
-                    className={({ isActive }) => cn(
-                      'sidebar-item-modern justify-center !px-0',
-                      isActive && activeClasses[group]
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                  </NavLink>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="font-medium text-xs">
-                  {item.label}
-                </TooltipContent>
-              </Tooltip>
-            ) : (
-              <NavLink
-                to={item.path}
-                className={({ isActive }) => cn(
-                  'sidebar-item-modern',
-                  isActive && activeClasses[group]
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                <span>{item.label}</span>
-              </NavLink>
-            )}
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
-    </SidebarMenu>
-  );
-
-  const GroupLabel = ({ label, group }: { label: string; group: string }) => (
-    <SidebarGroupLabel>
-      <div className="flex items-center gap-2">
-        <div className={cn("sidebar-group-dot", groupColors[group])} />
-        <span>{label}</span>
-      </div>
-    </SidebarGroupLabel>
-  );
-
   return (
     <TooltipProvider delayDuration={0}>
       <Sidebar
-        className="sidebar-modern"
+        className={cn(
+          'hidden md:flex bg-[#0a0a0a] text-white border-r border-emerald-500/20',
+          collapsed ? 'w-16' : 'w-64',
+        )}
         onMouseEnter={() => collapsed && setCollapsed(false)}
         onMouseLeave={() => setCollapsed(true)}
       >
-        <SidebarContent className="px-2 py-3">
+        <SidebarContent className="flex flex-col px-2 py-3">
           {/* Header */}
-          <div className="flex items-center gap-2 px-2 mb-4">
-            <div className="w-7 h-7 rounded-lg overflow-hidden bg-primary/10 p-0.5 flex-shrink-0 flex items-center justify-center">
+          <div className={cn('flex items-center gap-2.5 px-1.5 mb-3', collapsed && 'justify-center')}>
+            <div className="h-9 w-9 rounded-xl overflow-hidden bg-white/10 border border-emerald-500/30 p-1 flex-shrink-0 flex items-center justify-center">
               <img
                 src={branding.logoUrl || MEDIKNO_LOGO_URL}
                 alt={branding.name || 'Clinic'}
                 className="w-full h-full object-contain"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = MEDIKNO_LOGO_URL;
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallbackApplied) {
+                    img.dataset.fallbackApplied = '1';
+                    img.src = MEDIKNO_LOGO_URL;
+                  }
                 }}
               />
             </div>
             {!collapsed && (
               <div className="min-w-0">
-                <span className="text-xs font-bold text-foreground tracking-tight truncate block" title={branding.name || 'Clinic'}>
-                  {branding.name || 'Medikno'}
+                <span className="text-xs font-bold text-white tracking-tight truncate block" title={branding.name || 'Clinic'}>
+                  {branding.name || 'MediKno'}
                 </span>
-                <div className="text-[9px] text-muted-foreground uppercase tracking-widest">Staff Portal</div>
+                <div className="text-[10px] text-emerald-400 font-semibold uppercase tracking-[0.18em]">
+                  Staff Portal
+                </div>
               </div>
             )}
           </div>
 
           {/* Role Badge */}
-          {!collapsed && (
-            <div className="px-2 mb-3">
-              <Badge variant="outline" className="text-[10px] w-full justify-center">
+          {!collapsed ? (
+            <div className="px-1.5 mb-2">
+              <Badge
+                variant="outline"
+                className="w-full justify-center border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-[10px] py-1"
+              >
                 {getRoleLabel(staffProfile.staff_role as any)}
               </Badge>
             </div>
-          )}
-          {collapsed && (
+          ) : (
             <div className="flex justify-center mb-2">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="w-2 h-2 rounded-full bg-primary" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-500/15" />
                 </TooltipTrigger>
-                <TooltipContent side="right" className="text-xs">
+                <TooltipContent side="right" className="text-xs bg-[#0a0a0a] text-white border-emerald-500/30">
                   {getRoleLabel(staffProfile.staff_role as any)}
                 </TooltipContent>
               </Tooltip>
             </div>
           )}
 
-          {/* Quick Actions */}
-          {visibleQuickItems.length > 0 && (
-            <SidebarGroup>
-              <GroupLabel label="Quick Actions" group="quick" />
-              <SidebarGroupContent>
-                {renderItems(visibleQuickItems, 'quick')}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {/* Role-Based Stations */}
-          {visibleStationItems.length > 0 && (
-            <SidebarGroup>
-              <GroupLabel label="Your Station" group="stations" />
-              <SidebarGroupContent>
-                {renderItems(visibleStationItems, 'stations')}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {/* Utilities */}
-          {visibleUtilityItems.length > 0 && (
-            <SidebarGroup>
-              <GroupLabel label="Utilities" group="utilities" />
-              <SidebarGroupContent>
-                {renderItems(visibleUtilityItems, 'utilities')}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {/* Documentation */}
-          {isItemEnabled('/staff/user-guide') && (
-            <SidebarGroup>
-              <GroupLabel label="Docs" group="docs" />
-              <SidebarGroupContent>
-                {renderItems([{ path: '/staff/user-guide', label: 'User Guide', icon: BookOpen }], 'docs')}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-
-          {/* Spacer */}
-          <div className="flex-1" />
+          <div className="flex-1 overflow-y-auto space-y-1">
+            <StaffNavDrawerList collapsed={collapsed} />
+          </div>
 
           {/* User info + Logout */}
-          <div className="border-t border-border/50 pt-3 mt-3">
+          <div className="border-t border-white/10 pt-3 mt-3">
             {!collapsed && (
-              <p className="text-[10px] text-muted-foreground truncate px-2 mb-2">
+              <p className="text-[11px] text-white/60 truncate px-2.5 mb-2">
                 {staffProfile.full_name}
               </p>
             )}
             <Button
               variant="ghost"
-              className="sidebar-item-modern w-full justify-start !text-destructive hover:!bg-destructive/10"
+              aria-label="Logout"
+              className={cn(
+                'min-h-[44px] w-full rounded-xl text-rose-300 hover:bg-rose-500/15 hover:text-rose-200',
+                collapsed ? 'justify-center px-0' : 'justify-start px-3',
+              )}
               onClick={handleLogout}
             >
-              <LogOut className="h-4 w-4" />
-              {!collapsed && <span>Logout</span>}
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!collapsed && <span className="ml-2 text-xs font-medium">Logout</span>}
             </Button>
           </div>
         </SidebarContent>
