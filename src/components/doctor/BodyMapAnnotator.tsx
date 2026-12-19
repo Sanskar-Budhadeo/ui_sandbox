@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,18 +6,34 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Trash2, Edit, Check, X, Info } from 'lucide-react';
-import { 
-  useBodyMapAnnotations, 
+import {
+  MapPin,
+  Trash2,
+  Edit,
+  Check,
+  Info,
+  PenTool,
+  Maximize2,
+  Minimize2,
+  ZoomIn,
+  ZoomOut,
+  Undo2,
+  Eraser,
+  MousePointerClick,
+  Save,
+} from 'lucide-react';
+import {
+  useBodyMapAnnotations,
   CreateAnnotationInput,
-  ANNOTATION_TYPES, 
-  SEVERITY_LEVELS, 
+  ANNOTATION_TYPES,
+  SEVERITY_LEVELS,
 } from '@/hooks/useBodyMapAnnotations';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HumanBodyFigure, areaLabel, type BodyView } from './HumanBodyFigure';
 import { toggleBodyMark, type PendingBodyMark } from '@/lib/bodyMapSelection';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface BodyMapAnnotatorProps {
   patientId: string;
@@ -30,7 +46,20 @@ interface BodyMapAnnotatorProps {
   fresh?: boolean;
   instanceKey?: string | number;
   onAnnotationBatchSaved?: (summary: string) => void;
+  /** Optional persisted stylus drawing data URLs keyed by body view ('front' | 'back' | 'face'). */
+  sketches?: Partial<Record<BodyView, string>>;
+  /** Callback when a stylus sketch is saved for a body view. */
+  onSaveSketch?: (view: BodyView, dataUrl: string | null) => void;
 }
+
+const PEN_COLORS = [
+  { id: 'lesion', label: 'Lesion Red', color: '#ef4444' },
+  { id: 'inflammation', label: 'Inflammation Amber', color: '#f59e0b' },
+  { id: 'treated', label: 'Target Emerald', color: '#10b981' },
+  { id: 'marking', label: 'Diagnostic Blue', color: '#3b82f6' },
+];
+
+const PEN_WIDTHS = [2, 4, 7];
 
 export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
   patientId,
@@ -42,6 +71,8 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
   fresh = false,
   instanceKey,
   onAnnotationBatchSaved,
+  sketches,
+  onSaveSketch,
 }) => {
   const [view, setView] = useState<BodyView>('front');
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
@@ -50,6 +81,18 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
   const [editingRegion, setEditingRegion] = useState<string | null>(null);
   const [resolvedDoctorId, setResolvedDoctorId] = useState(doctorId || '');
   const [sessionAnnotationIds, setSessionAnnotationIds] = useState<Set<string>>(() => new Set());
+
+  // Stylus / Apple Pencil drawing & Full-Bleed Canvas controls
+  const [inputMode, setInputMode] = useState<'pin' | 'draw'>('pin');
+  const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].color);
+  const [penWidth, setPenWidth] = useState<number>(3);
+  const [zoom, setZoom] = useState<number>(1);
+  const [fullBleed, setFullBleed] = useState<boolean>(false);
+  const [sketchDrafts, setSketchDrafts] = useState<Partial<Record<BodyView, string>>>({});
+  const [historyByView, setHistoryByView] = useState<Partial<Record<BodyView, string[]>>>({});
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const isDrawingRef = useRef(false);
+  const lastPtRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (fresh) {
@@ -79,9 +122,9 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
     }
   }, [doctorId]);
 
-  const { 
+  const {
     annotations,
-    createAnnotation, 
+    createAnnotation,
     updateAnnotation,
     deleteAnnotation,
   } = useBodyMapAnnotations(patientId);
@@ -89,6 +132,111 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
   const visibleAnnotations = fresh
     ? annotations.filter((a: any) => sessionAnnotationIds.has(a.id))
     : annotations;
+
+  // Hydrate canvas from persisted sketch or draft when view/fullBleed changes
+  const activeSketch = sketchDrafts[view] !== undefined ? sketchDrafts[view] : sketches?.[view];
+
+  const drawDataUrlToCanvas = useCallback((url: string | undefined) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!url) return;
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    };
+    img.src = url;
+  }, []);
+
+  useEffect(() => {
+    drawDataUrlToCanvas(activeSketch);
+  }, [view, fullBleed, activeSketch, drawDataUrlToCanvas]);
+
+  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / (rect.width || 1);
+    const scaleY = canvas.height / (rect.height || 1);
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+    };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (inputMode !== 'draw') return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const snapshot = canvas.toDataURL('image/png');
+    setHistoryByView((prev) => ({
+      ...prev,
+      [view]: [...(prev[view] || []).slice(-14), snapshot],
+    }));
+    isDrawingRef.current = true;
+    lastPtRef.current = getCanvasPoint(e);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (inputMode !== 'draw' || !isDrawingRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx || !lastPtRef.current) return;
+    const pt = getCanvasPoint(e);
+    const pressureFactor =
+      e.pointerType === 'pen' && e.pressure > 0 ? Math.max(0.55, Math.min(1.6, e.pressure * 1.4)) : 1;
+    ctx.strokeStyle = penColor;
+    ctx.lineWidth = penWidth * pressureFactor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lastPtRef.current.x, lastPtRef.current.y);
+    ctx.lineTo(pt.x, pt.y);
+    ctx.stroke();
+    lastPtRef.current = pt;
+  };
+
+  const finishStroke = () => {
+    if (!isDrawingRef.current) return;
+    isDrawingRef.current = false;
+    lastPtRef.current = null;
+    const canvas = canvasRef.current;
+    if (canvas) {
+      const url = canvas.toDataURL('image/png');
+      setSketchDrafts((prev) => ({ ...prev, [view]: url }));
+    }
+  };
+
+  const handleUndoStroke = () => {
+    const stack = historyByView[view] || [];
+    if (!stack.length) return;
+    const prevSnapshot = stack[stack.length - 1];
+    setHistoryByView((prev) => ({ ...prev, [view]: stack.slice(0, -1) }));
+    setSketchDrafts((prev) => ({ ...prev, [view]: prevSnapshot }));
+    drawDataUrlToCanvas(prevSnapshot);
+  };
+
+  const handleClearCanvas = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    setSketchDrafts((prev) => ({ ...prev, [view]: '' }));
+    onSaveSketch?.(view, null);
+  };
+
+  const handleCommitSketch = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const url = canvas.toDataURL('image/png');
+    setSketchDrafts((prev) => ({ ...prev, [view]: url }));
+    onSaveSketch?.(view, url);
+    toast.success(`Stylus annotation saved for ${view} view`);
+  };
 
   const handleAreaClick = (areaId: string, x: number, y: number) => {
     const regionKey = `${view}:${areaId}`;
@@ -102,61 +250,38 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
     setSelectedArea(areaId);
     onRegionChangeProp?.(regionKey);
 
-    if (editingAnnotation) {
-      setEditingAnnotation(null);
-      setEditingRegion(null);
-    }
+    setEditingAnnotation(null);
+    setEditingRegion(null);
 
-    setPendingMarks((marks) => {
-      const next = toggleBodyMark(marks, {
-        body_region: regionKey,
-        x_coordinate: x,
-        y_coordinate: y,
-      });
+    const nextPending = toggleBodyMark(pendingMarks, { body_region: regionKey, x_coordinate: x, y_coordinate: y });
+    setPendingMarks(nextPending);
+    if (!nextPending.length) setSelectedArea(null);
 
-      // Update prefilled label if user hasn't typed a custom one
-      const labels = next.map((m) => areaLabel(m.body_region)).filter(Boolean);
-      const prevLabelsStr = marks.map((m) => areaLabel(m.body_region)).join(', ');
-      setFormData((prev) => ({
-        ...prev,
-        label:
-          prev.label === '' || prev.label === prevLabelsStr || marks.some((m) => prev.label === areaLabel(m.body_region))
-            ? labels.join(', ')
-            : prev.label,
-      }));
-
-      return next;
-    });
+    setFormData((prev) => ({
+      ...prev,
+      label: '',
+      description: '',
+    }));
   };
 
   const handleSaveAnnotation = async () => {
-    const currentAreaLabels = pendingMarks.map((m) => areaLabel(m.body_region)).filter(Boolean);
-    const defaultLabel = currentAreaLabels.join(', ') || 'Marked area';
-    const labelToSave = formData.label.trim() || defaultLabel;
-
+    if (!patientId) return;
+    const effectiveDocId = resolvedDoctorId || doctorId;
     const annotationType = ANNOTATION_TYPES.find((t) => t.value === formData.annotation_type);
-    let effectiveDocId = resolvedDoctorId;
-    if (!effectiveDocId) {
-      const { data } = await supabase.auth.getUser();
-      effectiveDocId = data?.user?.id || '';
-    }
 
     if (editingAnnotation) {
-      try {
-        await updateAnnotation.mutateAsync({
-          id: editingAnnotation,
-          annotation_type: formData.annotation_type,
-          label: labelToSave,
-          description: formData.description?.trim() || null,
-          severity: formData.severity || null,
-          color: formData.color || annotationType?.color || null,
-        });
-        setEditingAnnotation(null);
-        setEditingRegion(null);
-      } catch {
-        return;
-      }
-    } else if (pendingMarks.length) {
+      await updateAnnotation.mutateAsync({
+        id: editingAnnotation,
+        annotation_type: formData.annotation_type,
+        label: formData.label.trim() || (editingRegion ? areaLabel(editingRegion) : 'Marked area'),
+        description: formData.description?.trim() || undefined,
+        severity: formData.severity || undefined,
+        color: formData.color || annotationType?.color,
+      });
+      setEditingAnnotation(null);
+      setEditingRegion(null);
+      setSelectedArea(null);
+    } else if (pendingMarks.length > 0) {
       const inputs: CreateAnnotationInput[] = pendingMarks.map((mark) => ({
         patient_id: patientId,
         doctor_id: effectiveDocId,
@@ -265,57 +390,274 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
 
   const currentAreaLabels = pendingMarks.map((m) => areaLabel(m.body_region)).filter(Boolean);
   const defaultLabel = editingAnnotation
-    ? (editingRegion ? areaLabel(editingRegion) : 'Marked area')
-    : (currentAreaLabels.join(', ') || 'Marked area');
+    ? editingRegion
+      ? areaLabel(editingRegion)
+      : 'Marked area'
+    : currentAreaLabels.join(', ') || 'Marked area';
 
-  const highlightedAreas = editingRegion && editingRegion.startsWith(`${view}:`)
-    ? [editingRegion.split(':')[1]]
-    : pendingMarks.filter((m) => m.body_region.startsWith(`${view}:`)).map((m) => m.body_region.split(':')[1]);
+  const highlightedAreas =
+    editingRegion && editingRegion.startsWith(`${view}:`)
+      ? [editingRegion.split(':')[1]]
+      : pendingMarks
+          .filter((m) => m.body_region.startsWith(`${view}:`))
+          .map((m) => m.body_region.split(':')[1]);
+
+  const stylusToolbar = (
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2',
+        fullBleed
+          ? 'bg-white/5 border-emerald-500/25 text-white'
+          : 'bg-muted/35 border-border/70',
+      )}
+    >
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          size="sm"
+          variant={inputMode === 'pin' ? 'default' : 'ghost'}
+          onClick={() => setInputMode('pin')}
+          className={cn(
+            'min-h-[40px] lg:min-h-[32px] text-xs gap-1.5 rounded-lg',
+            inputMode === 'pin' && 'bg-[#0a0a0a] text-emerald-400 border border-emerald-500/35 hover:bg-[#171717]',
+          )}
+        >
+          <MousePointerClick className="h-3.5 w-3.5" />
+          Pin Lesion
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant={inputMode === 'draw' ? 'default' : 'ghost'}
+          onClick={() => setInputMode('draw')}
+          className={cn(
+            'min-h-[40px] lg:min-h-[32px] text-xs gap-1.5 rounded-lg',
+            inputMode === 'draw' && 'bg-emerald-600 text-white hover:bg-emerald-700',
+          )}
+        >
+          <PenTool className="h-3.5 w-3.5" />
+          Stylus Draw
+        </Button>
+      </div>
+
+      {inputMode === 'draw' && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {PEN_COLORS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setPenColor(c.color)}
+              title={c.label}
+              aria-label={c.label}
+              className={cn(
+                'h-7 w-7 rounded-full border-2 transition-transform',
+                penColor === c.color ? 'scale-110 border-white ring-2 ring-emerald-500' : 'border-transparent opacity-80',
+              )}
+              style={{ backgroundColor: c.color }}
+            />
+          ))}
+          <div className="flex items-center gap-1 ml-1 pl-1.5 border-l border-border/50">
+            {PEN_WIDTHS.map((w) => (
+              <button
+                key={w}
+                type="button"
+                onClick={() => setPenWidth(w)}
+                title={`${w}px stroke`}
+                className={cn(
+                  'h-7 w-7 rounded-md flex items-center justify-center text-[10px] border',
+                  penWidth === w
+                    ? 'border-emerald-500 bg-emerald-500/15 font-bold'
+                    : 'border-transparent opacity-75 hover:opacity-100',
+                )}
+              >
+                <span
+                  className="rounded-full bg-current"
+                  style={{ width: `${w + 3}px`, height: `${w + 3}px` }}
+                />
+              </button>
+            ))}
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={handleUndoStroke}
+            disabled={!(historyByView[view]?.length)}
+            className="h-8 px-2 text-xs"
+            title="Undo stroke"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={handleClearCanvas}
+            className="h-8 px-2 text-xs"
+            title="Clear ink"
+          >
+            <Eraser className="h-3.5 w-3.5" />
+          </Button>
+          {onSaveSketch && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleCommitSketch}
+              className="h-8 px-2.5 text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
+            >
+              <Save className="h-3.5 w-3.5" />
+              Save Ink
+            </Button>
+          )}
+        </div>
+      )}
+
+      <div className="flex items-center gap-1 ml-auto">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+          disabled={zoom <= 1}
+          className="h-8 w-8 p-0"
+          aria-label="Zoom out"
+        >
+          <ZoomOut className="h-3.5 w-3.5" />
+        </Button>
+        <span className="text-[11px] font-mono tabular-nums min-w-[32px] text-center">
+          {zoom}x
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => setZoom((z) => Math.min(4, Number((z + 0.5).toFixed(1))))}
+          disabled={zoom >= 4}
+          className="h-8 w-8 p-0"
+          aria-label="Zoom in"
+        >
+          <ZoomIn className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => setFullBleed((v) => !v)}
+          className={cn(
+            'min-h-[40px] lg:min-h-[32px] px-2.5 text-xs gap-1.5 rounded-lg ml-1',
+            fullBleed && 'bg-emerald-500 text-[#0a0a0a] border-emerald-400 hover:bg-emerald-400',
+          )}
+          title={fullBleed ? 'Exit Full-Bleed Stylus Canvas' : 'Expand Full-Bleed iPad Stylus Canvas'}
+        >
+          {fullBleed ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          <span className="hidden sm:inline">{fullBleed ? 'Exit Full-Bleed' : 'iPad Canvas'}</span>
+        </Button>
+      </div>
+    </div>
+  );
+
+  const canvasViewport = (
+    <div
+      className={cn(
+        'relative overflow-auto rounded-xl border',
+        fullBleed
+          ? 'bg-neutral-950 border-emerald-500/30 flex-1 min-h-[440px] flex items-center justify-center p-4'
+          : 'bg-background/50 border-border/60 p-2',
+      )}
+    >
+      <div
+        className={cn(
+          'relative mx-auto select-none transition-transform origin-center',
+          fullBleed ? 'w-full max-w-[480px]' : 'max-w-[320px] w-full',
+        )}
+        style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
+      >
+        <HumanBodyFigure
+          view={view}
+          selectedArea={selectedArea}
+          highlighted={highlightedAreas}
+          marks={viewMarks}
+          onAreaClick={inputMode === 'pin' ? handleAreaClick : undefined}
+          onMarkClick={
+            inputMode === 'pin'
+              ? (id) => {
+                  handleDeleteAnnotation(id);
+                }
+              : undefined
+          }
+        />
+        <canvas
+          ref={canvasRef}
+          width={400}
+          height={view === 'face' ? 480 : 760}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishStroke}
+          onPointerCancel={finishStroke}
+          onPointerLeave={finishStroke}
+          style={{ touchAction: inputMode === 'draw' ? 'none' : 'auto' }}
+          className={cn(
+            'absolute inset-0 w-full h-full',
+            inputMode === 'draw' ? 'cursor-crosshair pointer-events-auto z-10' : 'pointer-events-none z-0',
+          )}
+        />
+      </div>
+    </div>
+  );
 
   return (
-    <div className={cn('space-y-4', compact && 'space-y-2')}>
-      <Tabs
-        value={view}
-        onValueChange={(v) => {
-          setView(v as BodyView);
-          setSelectedArea(null);
-        }}
-      >
-        <TabsList className="grid grid-cols-3 w-full max-w-sm">
-          <TabsTrigger value="front">Front</TabsTrigger>
-          <TabsTrigger value="back">Back</TabsTrigger>
-          <TabsTrigger value="face">Face &amp; head</TabsTrigger>
-        </TabsList>
-      </Tabs>
+    <div
+      className={cn(
+        'space-y-4',
+        compact && 'space-y-2',
+        fullBleed &&
+          'fixed inset-0 z-50 bg-[#0a0a0a] text-white p-3 sm:p-5 flex flex-col overflow-hidden space-y-3',
+      )}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+        <Tabs
+          value={view}
+          onValueChange={(v) => {
+            setView(v as BodyView);
+            setSelectedArea(null);
+          }}
+        >
+          <TabsList className="grid grid-cols-3 w-full sm:w-[320px] min-h-[44px] lg:min-h-[36px]">
+            <TabsTrigger value="front" className="min-h-[36px]">Front</TabsTrigger>
+            <TabsTrigger value="back" className="min-h-[36px]">Back</TabsTrigger>
+            <TabsTrigger value="face" className="min-h-[36px]">Face &amp; head</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-      <div className="grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] min-w-0">
-        {/* Left Column: Body Figure */}
-        <Card>
-          <CardContent className="p-3">
-            <div className="mx-auto max-w-[320px]">
-              <HumanBodyFigure
-                view={view}
-                selectedArea={selectedArea}
-                highlighted={highlightedAreas}
-                marks={viewMarks}
-                onAreaClick={handleAreaClick}
-                onMarkClick={(id) => {
-                  handleDeleteAnnotation(id);
-                }}
-              />
-            </div>
-            <p className="text-center text-xs text-muted-foreground mt-2">
-              {selectedArea
-                ? `Selected: ${areaLabel(`${view}:${selectedArea}`)}`
-                : 'Tap any region on the figure to select and mark findings'}
+        {!compact && <div className="flex-1">{stylusToolbar}</div>}
+      </div>
+
+      {compact && stylusToolbar}
+
+      <div
+        className={cn(
+          'grid gap-4 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)] min-w-0',
+          fullBleed && 'flex-1 min-h-0 md:grid-cols-[minmax(0,1fr)_minmax(0,360px)]',
+        )}
+      >
+        {/* Left Column: Body Figure + Stylus Canvas */}
+        <Card className={cn(fullBleed && 'bg-neutral-900/90 border-emerald-500/25 flex flex-col min-h-0')}>
+          <CardContent className={cn('p-3', fullBleed && 'flex-1 min-h-0 flex flex-col')}>
+            {canvasViewport}
+            <p className={cn('text-center text-xs mt-2', fullBleed ? 'text-white/70' : 'text-muted-foreground')}>
+              {inputMode === 'draw'
+                ? 'Apple Pencil & touch drawing active — draw directly on anatomical regions'
+                : selectedArea
+                  ? `Selected: ${areaLabel(`${view}:${selectedArea}`)}`
+                  : 'Tap any region on the figure to select and mark findings'}
               {view !== 'face' && " · Figure faces you: your left is the patient's right"}
             </p>
-            <div className="flex justify-center gap-2 mt-3">
+            <div className="flex justify-center gap-2 mt-3 shrink-0">
               <Button
                 size="sm"
                 disabled={!pendingMarks.length}
                 onClick={handleSaveAnnotation}
-                className="gap-1.5"
+                className="gap-1.5 min-h-[44px] lg:min-h-[34px] bg-emerald-600 hover:bg-emerald-700 text-white"
               >
                 <Check className="h-3.5 w-3.5" />
                 Mark {pendingMarks.length || ''} area{pendingMarks.length === 1 ? '' : 's'}
@@ -325,6 +667,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                 variant="outline"
                 disabled={!pendingMarks.length && !editingAnnotation}
                 onClick={handleCancelForm}
+                className="min-h-[44px] lg:min-h-[34px]"
               >
                 Clear
               </Button>
@@ -333,13 +676,18 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
         </Card>
 
         {/* Right Column: Finding Details & Marked Areas List */}
-        <Card className="flex flex-col h-full min-h-[380px] max-h-[580px] min-w-0 overflow-hidden">
+        <Card
+          className={cn(
+            'flex flex-col h-full min-h-[380px] max-h-[580px] min-w-0 overflow-hidden',
+            fullBleed && 'max-h-none bg-card text-foreground border-emerald-500/25',
+          )}
+        >
           {/* Active Inline Form (No modal dialog, never freezes the screen) */}
           {isFormActive && (
             <div className="p-4 space-y-3.5 border-b bg-muted/20 shrink-0 max-h-[65%] overflow-y-auto overflow-x-hidden">
               <div className="flex items-start justify-between gap-2 min-w-0">
                 <div className="flex items-start gap-2 min-w-0 flex-1">
-                  <span className="flex h-6 w-6 shrink-0 rounded-full bg-primary/10 text-primary items-center justify-center">
+                  <span className="flex h-6 w-6 shrink-0 rounded-full bg-emerald-500/15 text-emerald-600 items-center justify-center">
                     <MapPin className="h-3.5 w-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -375,7 +723,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                       }));
                     }}
                   >
-                    <SelectTrigger className="h-8 text-xs bg-background">
+                    <SelectTrigger className="h-9 text-xs bg-background">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="z-[250]">
@@ -403,7 +751,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                       setFormData((prev) => ({ ...prev, severity: v === 'none' ? '' : v }))
                     }
                   >
-                    <SelectTrigger className="h-8 text-xs bg-background">
+                    <SelectTrigger className="h-9 text-xs bg-background">
                       <SelectValue placeholder="Optional" />
                     </SelectTrigger>
                     <SelectContent className="z-[250]">
@@ -433,7 +781,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                   <span className="text-[10px] text-muted-foreground">Auto-prefilled from selection</span>
                 </div>
                 <Input
-                  className="h-8 text-xs bg-background"
+                  className="h-9 text-xs bg-background"
                   value={formData.label}
                   onChange={(e) => setFormData((prev) => ({ ...prev, label: e.target.value }))}
                   placeholder={defaultLabel}
@@ -457,14 +805,14 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 text-xs"
+                  className="min-h-[40px] lg:min-h-[32px] text-xs"
                   onClick={handleCancelForm}
                 >
                   Cancel
                 </Button>
                 <Button
                   size="sm"
-                  className="h-8 text-xs gap-1.5"
+                  className="min-h-[40px] lg:min-h-[32px] text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
                   onClick={handleSaveAnnotation}
                   disabled={createAnnotation.isPending || updateAnnotation.isPending}
                 >
@@ -482,7 +830,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
             <CardHeader className="py-2.5 px-4 border-b bg-muted/10 shrink-0">
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 min-w-0 truncate">
-                  <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                   Marked areas
                 </CardTitle>
                 <Badge variant={allMarked.length > 0 ? 'default' : 'secondary'} className="text-xs font-mono shrink-0">
@@ -494,7 +842,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
             <CardContent className="p-0 flex-1 min-h-0 min-w-0 flex flex-col justify-start overflow-hidden">
               {allMarked.length === 0 && !isFormActive ? (
                 <div className="p-6 flex flex-col items-center justify-center text-center space-y-3 my-auto">
-                  <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                  <div className="w-11 h-11 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600">
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div className="space-y-1 max-w-xs">
@@ -505,7 +853,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                   </div>
                   <div className="rounded-md border bg-muted/30 p-2.5 text-left w-full max-w-sm text-[11px] text-muted-foreground space-y-1">
                     <p className="font-semibold text-foreground flex items-center gap-1 text-[11px]">
-                      <Info className="h-3 w-3 text-primary" />
+                      <Info className="h-3 w-3 text-emerald-600" />
                       How Marked Areas Work:
                     </p>
                     <ul className="list-disc pl-4 space-y-0.5">
@@ -532,7 +880,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                           key={annotation.id}
                           className={cn(
                             'flex items-start justify-between gap-2 p-3 min-w-0 w-full hover:bg-muted/50 transition-colors',
-                            isCurrentEditing && 'bg-primary/5 border-l-2 border-l-primary',
+                            isCurrentEditing && 'bg-emerald-500/5 border-l-2 border-l-emerald-500',
                           )}
                         >
                           <button
@@ -584,7 +932,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                              className="h-8 w-8 text-muted-foreground hover:text-foreground"
                               onClick={() => handleEditAnnotation(annotation)}
                               title="Edit this mark"
                               aria-label="Edit this mark"
@@ -594,7 +942,7 @@ export const BodyMapAnnotator: React.FC<BodyMapAnnotatorProps> = ({
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive"
                               onClick={() => handleDeleteAnnotation(annotation.id)}
                               title="Remove this mark"
                               aria-label="Remove this mark"

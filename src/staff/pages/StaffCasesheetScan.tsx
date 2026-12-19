@@ -15,15 +15,15 @@ export default function StaffCasesheetScan() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-muted-foreground">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading your clinic…
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-600" /> Loading your clinic…
       </div>
     );
   }
 
   if (!staffProfile?.clinic_id) {
     return (
-      <Card className="card-minimal">
-        <CardContent className="py-10 text-center text-body-sm text-muted-foreground">
+      <Card className="rounded-2xl border-border/80 bg-card">
+        <CardContent className="py-12 text-center text-sm text-muted-foreground">
           Your staff account is not linked to a clinic yet, so scans cannot be filed.
           Ask your clinic admin to assign you to a branch.
         </CardContent>
@@ -35,7 +35,7 @@ export default function StaffCasesheetScan() {
     <CasesheetScanImport
       clinicId={staffProfile.clinic_id}
       userId={user?.id ?? null}
-      patientProfileBasePath="/staff/patients"
+      patientProfileBasePath="/staff/patient-profile"
     />
   );
 }

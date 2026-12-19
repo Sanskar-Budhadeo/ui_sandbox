@@ -1,19 +1,18 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Activity, Sparkles, X } from 'lucide-react';
 import { PatientDocumentsPanel } from './PatientDocumentsPanel';
 import { CaseSheetEditor, CaseSheetEditorRef } from './CaseSheetEditor';
 import { ContextualMediKnoAI } from './ContextualMediKnoAI';
+import { PatientJourneyTab } from './PatientJourneyTab';
 import { DermaSheetHeaderActions } from './DermaSheetHeaderActions';
 import { KeyboardShortcutsPanel } from './KeyboardShortcutsPanel';
 import { ConsultationScribeOverlay } from './ConsultationScribeOverlay';
 import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
-import { FolderOpen, Bot, Pin, PinOff, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { differenceInYears } from 'date-fns';
 import { toast } from 'sonner';
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
-import { useMobileDetection } from '@/hooks/useMobileDetection';
-import { usePanelLock } from '@/doctor/hooks/usePanelLock';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 interface DermaSheetProps {
   patientId: string;
@@ -26,6 +25,13 @@ interface DermaSheetProps {
   appointmentId?: string;
   onClose?: () => void;
   onHeaderActionsReady?: (actions: React.ReactNode) => void;
+  onGoHome?: () => void;
+  onGoProfile?: () => void;
+  onOpenHistory?: () => void;
+  onOpenIntake?: () => void;
+  onOpenPackageConsents?: () => void;
+  onPrintLatestRx?: () => void;
+  printingRx?: boolean;
 }
 
 export interface CaseSheetData {
@@ -80,11 +86,6 @@ export interface PatientInfo {
   avatar_url?: string;
 }
 
-const COLLAPSE_DELAY = 200;
-const EXPANDED_LEFT = 340;
-const EXPANDED_RIGHT = 320;
-const COLLAPSED_WIDTH = 48;
-
 export const DermaSheet: React.FC<DermaSheetProps> = ({
   patientId,
   doctorId,
@@ -95,66 +96,50 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
   procedureSessionId,
   appointmentId,
   onClose,
-  onHeaderActionsReady
+  onHeaderActionsReady,
+  onGoHome,
+  onGoProfile,
+  onOpenHistory,
+  onOpenIntake,
+  onOpenPackageConsents,
+  onPrintLatestRx,
+  printingRx,
 }) => {
-  const { isMobile } = useMobileDetection();
-  const [leftExpanded, setLeftExpanded] = useState(false);
-  const [rightExpanded, setRightExpanded] = useState(false);
-  const [leftPinned, setLeftPinned] = useState(false);
-  const [rightPinned, setRightPinned] = useState(false);
-  const [previousPanelState, setPreviousPanelState] = useState<{ left: boolean; right: boolean } | null>(null);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [rightPanelOpen, setRightPanelOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true,
+  );
+  const [rightPanelTab, setRightPanelTab] = useState<'journey' | 'ai'>('journey');
+  const [mobileCockpitOpen, setMobileCockpitOpen] = useState(false);
+  const [billingActive, setBillingActive] = useState(false);
+
   const [patientInfo, setPatientInfo] = useState<PatientInfo | null>(null);
   const [caseSheetData, setCaseSheetData] = useState<CaseSheetData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [procedureInfo, setProcedureInfo] = useState<{ id: string; name: string; category: string } | null>(null);
-  const [billingActive, setBillingActive] = useState(false);
+  const [procedureInfo, setProcedureInfo] = useState<{
+    id: string;
+    name: string;
+    category: string;
+  } | null>(null);
 
-  // Mobile overlay states
-  const [mobileLeftOpen, setMobileLeftOpen] = useState(false);
-  const [mobileRightOpen, setMobileRightOpen] = useState(false);
-  
-  // State for header actions
+  // Header & modal states
   const [showQuickRx, setShowQuickRx] = useState(false);
   const [showLabOrder, setShowLabOrder] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saving] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [recordingDuration, setRecordingDuration] = useState(0);
+  const [recordingDuration] = useState(0);
   const [showShortcutsPanel, setShowShortcutsPanel] = useState(false);
   const [showConsultationScribe, setShowConsultationScribe] = useState(false);
   const [createdByDoctorName, setCreatedByDoctorName] = useState<string | null>(null);
-  
+
   const caseSheetEditorRef = useRef<CaseSheetEditorRef>(null);
-  const leftLeaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const rightLeaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const { locked: panelsLocked } = usePanelLock();
-
-  // Hover handlers with delay (suppressed when panels are locked)
-  const handleLeftEnter = () => {
-    if (billingActive || isMobile || panelsLocked) return;
-    if (leftLeaveTimer.current) { clearTimeout(leftLeaveTimer.current); leftLeaveTimer.current = null; }
-    setLeftExpanded(true);
-  };
-  const handleLeftLeave = () => {
-    if (leftPinned || isMobile || panelsLocked) return;
-    leftLeaveTimer.current = setTimeout(() => setLeftExpanded(false), COLLAPSE_DELAY);
-  };
-  const handleRightEnter = () => {
-    if (billingActive || isMobile || panelsLocked) return;
-    if (rightLeaveTimer.current) { clearTimeout(rightLeaveTimer.current); rightLeaveTimer.current = null; }
-    setRightExpanded(true);
-  };
-  const handleRightLeave = () => {
-    if (rightPinned || isMobile || panelsLocked) return;
-    rightLeaveTimer.current = setTimeout(() => setRightExpanded(false), COLLAPSE_DELAY);
-  };
 
   // Keyboard shortcuts handler
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       const isTyping = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
-      
+
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key === 's') {
         e.preventDefault();
         caseSheetEditorRef.current?.save();
@@ -170,22 +155,36 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
         return;
       }
       if (isTyping && !(e.ctrlKey || e.metaKey)) return;
-      if ((e.ctrlKey || e.metaKey) && e.key === 'r') { e.preventDefault(); setShowQuickRx(true); return; }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'l') { e.preventDefault(); setShowLabOrder(true); return; }
-      if ((e.ctrlKey || e.metaKey) && e.key === 'm') { e.preventDefault(); setShowConsultationScribe(true); return; }
-      if (e.key === '?' && !isTyping) { e.preventDefault(); setShowShortcutsPanel(prev => !prev); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'r') {
+        e.preventDefault();
+        setShowQuickRx(true);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'l') {
+        e.preventDefault();
+        setShowLabOrder(true);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'm') {
+        e.preventDefault();
+        setShowConsultationScribe(true);
+        return;
+      }
+      if (e.key === '?' && !isTyping) {
+        e.preventDefault();
+        setShowShortcutsPanel((prev) => !prev);
+        return;
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [caseSheetData?.status]);
 
-  const patientAge = patientInfo?.birth_date 
+  const patientAge = patientInfo?.birth_date
     ? differenceInYears(new Date(), new Date(patientInfo.birth_date))
     : null;
 
-  useEffect(() => { loadData(); }, [patientId, caseSheetId]);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       const { data: patient } = await supabase
@@ -193,7 +192,16 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
         .select('id, full_name, email, phone, gender, birth_date, allergies, medical_conditions, avatar_url')
         .eq('id', patientId)
         .single();
-      if (patient) setPatientInfo(patient as PatientInfo);
+      if (patient) {
+        setPatientInfo(patient as PatientInfo);
+      } else if (import.meta.env.VITE_SUPABASE_URL === 'https://sandbox.local') {
+        setPatientInfo({
+          id: patientId,
+          full_name: 'Harshvardhan R Kamble',
+          gender: 'Male',
+          birth_date: '1994-05-12',
+        });
+      }
 
       if (caseSheetId) {
         const { data: caseSheet, error: sheetError } = await supabase
@@ -241,11 +249,16 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
           if (!Array.isArray(merged.medications_prescribed)) merged.medications_prescribed = [];
           if (!Array.isArray(merged.investigations_ordered)) merged.investigations_ordered = [];
           if (!Array.isArray(merged.ai_recommendations)) merged.ai_recommendations = [];
-          if (!merged.review_of_systems || typeof merged.review_of_systems !== 'object') merged.review_of_systems = {};
-          if (!merged.vital_signs || typeof merged.vital_signs !== 'object') merged.vital_signs = {};
-          if (!merged.dermatological_findings || typeof merged.dermatological_findings !== 'object') merged.dermatological_findings = {};
-          if (!merged.scoring_instruments || typeof merged.scoring_instruments !== 'object') merged.scoring_instruments = {};
-          if (!merged.ai_report_summary || typeof merged.ai_report_summary !== 'object') merged.ai_report_summary = {};
+          if (!merged.review_of_systems || typeof merged.review_of_systems !== 'object')
+            merged.review_of_systems = {};
+          if (!merged.vital_signs || typeof merged.vital_signs !== 'object')
+            merged.vital_signs = {};
+          if (!merged.dermatological_findings || typeof merged.dermatological_findings !== 'object')
+            merged.dermatological_findings = {};
+          if (!merged.scoring_instruments || typeof merged.scoring_instruments !== 'object')
+            merged.scoring_instruments = {};
+          if (!merged.ai_report_summary || typeof merged.ai_report_summary !== 'object')
+            merged.ai_report_summary = {};
           setCaseSheetData(merged);
           const sheetDoctorId = (caseSheet as any).doctor_id;
           if (sheetDoctorId) {
@@ -261,14 +274,33 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
         }
       } else {
         const newCaseSheet: Partial<CaseSheetData> = {
-          visit_type: 'new_consultation', chief_complaint: '', history_of_present_illness: '',
-          past_medical_history: '', family_history: '', social_history: '',
-          review_of_systems: {}, vital_signs: {}, general_examination: '', skin_examination: '',
-          dermatological_findings: {}, primary_diagnosis: '', differential_diagnoses: [], icd_codes: [],
-          severity_assessment: '', scoring_instruments: {}, procedures_planned: [],
-          medications_prescribed: [], investigations_ordered: [], patient_education: '',
-          follow_up_date: null, follow_up_instructions: '', ai_report_summary: {},
-          ai_diagnosis_summary: '', ai_recommendations: [], status: 'in_progress'
+          visit_type: 'new_consultation',
+          chief_complaint: '',
+          history_of_present_illness: '',
+          past_medical_history: '',
+          family_history: '',
+          social_history: '',
+          review_of_systems: {},
+          vital_signs: {},
+          general_examination: '',
+          skin_examination: '',
+          dermatological_findings: {},
+          primary_diagnosis: '',
+          differential_diagnoses: [],
+          icd_codes: [],
+          severity_assessment: '',
+          scoring_instruments: {},
+          treatment_plan: '',
+          procedures_planned: [],
+          medications_prescribed: [],
+          investigations_ordered: [],
+          patient_education: '',
+          follow_up_date: null,
+          follow_up_instructions: '',
+          ai_report_summary: {},
+          ai_diagnosis_summary: '',
+          ai_recommendations: [],
+          status: 'in_progress',
         };
         setCaseSheetData(newCaseSheet as CaseSheetData);
       }
@@ -289,7 +321,11 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
     } finally {
       setLoading(false);
     }
-  };
+  }, [patientId, caseSheetId, procedureSessionId]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const handleCaseSheetUpdate = (updates: Partial<CaseSheetData>) => {
     if (caseSheetData) setCaseSheetData({ ...caseSheetData, ...updates });
@@ -300,7 +336,7 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
   };
 
   const handleImportCaseSheet = (data: any) => {
-    setCaseSheetData(prev => ({
+    setCaseSheetData((prev) => ({
       ...prev!,
       past_medical_history: data.past_medical_history || prev?.past_medical_history || '',
       family_history: data.family_history || prev?.family_history || '',
@@ -309,29 +345,57 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
     }));
   };
 
-  const handleConsultationScribeApply = useCallback(async (fields: Partial<CaseSheetData>, transcript: string) => {
-    const prev: any = caseSheetData;
-    const merged: any = { ...fields };
-    let clashing: string[] = [];
-    if (prev) {
-      clashing = Object.keys(fields).filter((k) => {
-        const old = prev[k]; const neu = (fields as any)[k];
-        return typeof old === 'string' && old.trim() && typeof neu === 'string' && old.trim() !== neu.trim();
+  const handleConsultationScribeApply = useCallback(
+    async (fields: Partial<CaseSheetData>, transcript: string) => {
+      const prev: any = caseSheetData;
+      const merged: any = { ...fields };
+      let clashing: string[] = [];
+      if (prev) {
+        clashing = Object.keys(fields).filter((k) => {
+          const old = prev[k];
+          const neu = (fields as any)[k];
+          return (
+            typeof old === 'string' &&
+            old.trim() &&
+            typeof neu === 'string' &&
+            old.trim() !== neu.trim()
+          );
+        });
+        if (
+          clashing.length &&
+          window.confirm(
+            `Existing scribe data detected in ${clashing.length} field(s).\n\nOK = Append the new notes below the previous notes\nCancel = Overwrite the previous notes`,
+          )
+        ) {
+          clashing.forEach((k) => {
+            merged[k] = `${prev[k]}\n${(fields as any)[k]}`;
+          });
+        }
+      }
+      const oldTx = prev?.scribe_transcript;
+      setCaseSheetData((p) =>
+        p
+          ? {
+              ...p,
+              ...merged,
+              scribe_transcript:
+                clashing.length && oldTx ? `${oldTx}\n\n${transcript}` : transcript,
+            }
+          : p,
+      );
+      await new Promise<void>((resolve) => {
+        setTimeout(async () => {
+          try {
+            await caseSheetEditorRef.current?.save();
+          } catch (e) {
+            console.error(e);
+          }
+          resolve();
+        }, 80);
       });
-      if (clashing.length && window.confirm(
-        `Existing scribe data detected in ${clashing.length} field(s).\n\nOK = Append the new notes below the previous notes\nCancel = Overwrite the previous notes`
-      )) clashing.forEach((k) => { merged[k] = `${prev[k]}\n${(fields as any)[k]}`; });
-    }
-    const oldTx = prev?.scribe_transcript;
-    setCaseSheetData(p => p ? { ...p, ...merged, scribe_transcript: clashing.length && oldTx ? `${oldTx}\n\n${transcript}` : transcript } : p);
-    // Persist on next tick so the editor sees the merged state before saving
-    await new Promise<void>((resolve) => {
-      setTimeout(async () => {
-        try { await caseSheetEditorRef.current?.save(); } catch (e) { console.error(e); }
-        resolve();
-      }, 80);
-    });
-  }, [caseSheetData]);
+    },
+    [caseSheetData],
+  );
 
   const handlePrescriptionDetected = useCallback((prescription: any) => {
     if (!prescription?.detected) return;
@@ -341,28 +405,23 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
       toast.info('Prescription detected. Opening Quick Rx...');
     }
     if (prescription.diagnosis) {
-      setCaseSheetData(prev => prev ? { ...prev, primary_diagnosis: prescription.diagnosis } : prev);
+      setCaseSheetData((prev) =>
+        prev ? { ...prev, primary_diagnosis: prescription.diagnosis } : prev,
+      );
     }
     setShowQuickRx(true);
   }, []);
 
-  const handleActiveTabChange = (tab: string) => {
+  const handleActiveTabChange = useCallback((tab: string) => {
     if (tab === 'billing') {
-      setPreviousPanelState({ left: leftExpanded, right: rightExpanded });
-      setLeftExpanded(false);
-      setRightExpanded(false);
-      setLeftPinned(false);
-      setRightPinned(false);
+      setDocsOpen(false);
+      setRightPanelOpen(false);
+      setMobileCockpitOpen(false);
       setBillingActive(true);
     } else {
-      if (billingActive && previousPanelState) {
-        setLeftExpanded(previousPanelState.left);
-        setRightExpanded(previousPanelState.right);
-        setPreviousPanelState(null);
-      }
       setBillingActive(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (patientInfo && caseSheetData && onHeaderActionsReady) {
@@ -380,191 +439,42 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
           onShowLabOrder={() => setShowLabOrder(true)}
           onShowQuickRx={() => setShowQuickRx(true)}
           onCancelRecording={() => setIsRecording(false)}
-          onSave={() => {}}
-          onSign={() => {}}
+          onSave={() => {
+            void caseSheetEditorRef.current?.save();
+          }}
+          onSign={() => {
+            void caseSheetEditorRef.current?.sign();
+          }}
           onStartConsultationScribe={() => setShowConsultationScribe(true)}
-        />
+        />,
       );
     }
-  }, [patientInfo, caseSheetData, patientAge, isRecording, recordingDuration, saving, onHeaderActionsReady, createdByDoctorName, procedureInfo]);
+  }, [
+    patientInfo,
+    caseSheetData,
+    patientAge,
+    isRecording,
+    recordingDuration,
+    saving,
+    onHeaderActionsReady,
+    createdByDoctorName,
+    procedureInfo,
+  ]);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-teal-700" />
       </div>
     );
   }
 
-  // ─── MOBILE LAYOUT ────────────────────────────────────────────────
-  if (isMobile) {
-    return (
-      <div className="h-full flex flex-col bg-background relative">
-        {/* Mobile header buttons for side panels */}
-        <div className="flex items-center gap-2 px-3 py-2 border-b bg-muted/20">
-          <Button variant="outline" size="sm" onClick={() => setMobileLeftOpen(true)} className="gap-1.5">
-            <FolderOpen className="h-4 w-4" /> Docs
-          </Button>
-          <div className="flex-1" />
-          <Button variant="outline" size="sm" onClick={() => setMobileRightOpen(true)} className="gap-1.5">
-            <Bot className="h-4 w-4" /> AI
-          </Button>
-        </div>
-
-        {/* Center editor */}
-        <div className="flex-1 overflow-auto">
-          {caseSheetData && patientInfo && (
-            <CaseSheetEditor
-              ref={caseSheetEditorRef}
-              patientInfo={patientInfo}
-              caseSheet={caseSheetData}
-              createdByDoctorName={createdByDoctorName}
-              doctorId={doctorId}
-              patientId={patientId}
-              tokenId={tokenId}
-              sessionId={sessionId}
-              clinicId={clinicId}
-              procedureSessionId={procedureSessionId}
-              appointmentId={appointmentId}
-              procedureId={procedureInfo?.id}
-              procedureName={procedureInfo?.name}
-              procedureCategory={procedureInfo?.category}
-              onUpdate={handleCaseSheetUpdate}
-              onClose={onClose}
-              showQuickRx={showQuickRx}
-              setShowQuickRx={setShowQuickRx}
-              showLabOrder={showLabOrder}
-              setShowLabOrder={setShowLabOrder}
-              onActiveTabChange={handleActiveTabChange}
-              onStartConsultationScribe={() => setShowConsultationScribe(true)}
-            />
-          )}
-        </div>
-
-        {/* Mobile slide-over: Left */}
-        {mobileLeftOpen && (
-          <div className="fixed inset-0 z-modal flex">
-            <div className="absolute inset-0 bg-black/40" onClick={() => setMobileLeftOpen(false)} />
-            <div className="relative w-[85vw] max-w-[360px] h-full bg-background shadow-2xl animate-in slide-in-from-left duration-300">
-              <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-10" onClick={() => setMobileLeftOpen(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-              <PatientDocumentsPanel
-                patientId={patientId}
-                doctorId={doctorId}
-                sessionId={sessionId}
-                caseSheetId={caseSheetData?.id}
-                onCollapse={() => setMobileLeftOpen(false)}
-                onImportCaseSheet={handleImportCaseSheet}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Mobile slide-over: Right */}
-        {mobileRightOpen && (
-          <div className="fixed inset-0 z-sheet flex justify-end">
-            <div className="absolute inset-0 bg-black/40" onClick={() => setMobileRightOpen(false)} />
-            <div className="relative w-[85vw] max-w-[380px] h-full bg-background shadow-2xl animate-in slide-in-from-right duration-300">
-              <Button variant="ghost" size="icon" className="absolute top-2 left-2 z-10" onClick={() => setMobileRightOpen(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-              <ContextualMediKnoAI
-                patientInfo={patientInfo}
-                caseSheet={caseSheetData}
-                onSuggestion={handleAISuggestion}
-                onCollapse={() => setMobileRightOpen(false)}
-              />
-            </div>
-          </div>
-        )}
-
-        {patientInfo && (
-          <ConsultationScribeOverlay
-            isOpen={showConsultationScribe}
-            onClose={() => setShowConsultationScribe(false)}
-            patientContext={{ age: patientAge, gender: patientInfo.gender, allergies: patientInfo.allergies, medical_conditions: patientInfo.medical_conditions }}
-            onApply={handleConsultationScribeApply}
-            onPrescriptionDetected={handlePrescriptionDetected}
-            patientId={patientId}
-            doctorId={doctorId}
-            clinicId={clinicId}
-            caseSheetId={caseSheetData?.id || caseSheetId}
-            sessionId={sessionId}
-            appointmentId={appointmentId}
-          />
-        )}
-        <KeyboardShortcutsPanel isOpen={showShortcutsPanel} onToggle={() => setShowShortcutsPanel(prev => !prev)} />
-      </div>
-    );
-  }
-
-  // ─── DESKTOP LAYOUT — Hover-to-expand side panels ─────────────────
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider delayDuration={150}>
       <div className="h-full min-h-0 min-w-0 flex flex-col bg-background">
         <div className="flex-1 min-h-0 min-w-0 flex overflow-hidden">
-          {/* Left Panel - Patient Documents */}
-          <div
-            onMouseEnter={handleLeftEnter}
-            onMouseLeave={handleLeftLeave}
-            style={{ width: leftExpanded ? EXPANDED_LEFT : COLLAPSED_WIDTH }}
-            className={cn(
-              'h-full flex-shrink-0 transition-[width] duration-300 ease-in-out relative group/left overflow-hidden',
-              'border-r border-border/40',
-              leftExpanded
-                ? 'bg-background/95 backdrop-blur-sm shadow-[4px_0_24px_-4px_rgba(0,0,0,0.08)]'
-                : 'bg-gradient-to-b from-muted/30 via-muted/10 to-muted/30'
-            )}
-          >
-            {leftExpanded ? (
-              <div className="h-full flex flex-col animate-in fade-in duration-200">
-                <div className="absolute top-2 right-2 z-10">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 opacity-60 hover:opacity-100" onClick={() => setLeftPinned(!leftPinned)}>
-                        {leftPinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">{leftPinned ? 'Unpin panel' : 'Pin panel open'}</TooltipContent>
-                  </Tooltip>
-                </div>
-                <PatientDocumentsPanel
-                  patientId={patientId}
-                  doctorId={doctorId}
-                  sessionId={sessionId}
-                  caseSheetId={caseSheetData?.id}
-                  onCollapse={() => { setLeftExpanded(false); setLeftPinned(false); }}
-                  onImportCaseSheet={handleImportCaseSheet}
-                />
-              </div>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className="h-full w-full flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors relative overflow-hidden group"
-                    onClick={() => setLeftExpanded(true)}
-                  >
-                    {/* Animated gradient pulse */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative z-10 flex flex-col items-center gap-3">
-                      <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                        <FolderOpen className="h-4 w-4 text-primary/70" />
-                      </div>
-                      <span className="text-[10px] font-medium text-muted-foreground tracking-wider uppercase"
-                        style={{ writingMode: 'vertical-lr', textOrientation: 'mixed' }}>
-                        Documents
-                      </span>
-                    </div>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right">Patient Documents</TooltipContent>
-              </Tooltip>
-            )}
-          </div>
-
-          {/* Center Panel - Case Sheet Editor */}
-          <div className="flex-1 h-full overflow-auto min-w-0">
+          {/* Main Redesigned Workspace */}
+          <div className="flex-1 min-w-0 h-full overflow-hidden">
             {caseSheetData && patientInfo && (
               <CaseSheetEditor
                 ref={caseSheetEditorRef}
@@ -589,76 +499,181 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
                 setShowLabOrder={setShowLabOrder}
                 onActiveTabChange={handleActiveTabChange}
                 onStartConsultationScribe={() => setShowConsultationScribe(true)}
+                onGoHome={onGoHome}
+                onGoProfile={onGoProfile}
+                onOpenHistory={onOpenHistory}
+                onOpenIntake={onOpenIntake}
+                onOpenPackageConsents={onOpenPackageConsents}
+                onPrintLatestRx={onPrintLatestRx}
+                printingRx={printingRx}
+                aiOpen={rightPanelOpen}
+                onToggleAI={() => {
+                  if (billingActive) return;
+                  if (typeof window !== 'undefined' && window.innerWidth >= 1280) {
+                    setRightPanelOpen((prev) => !prev);
+                  } else {
+                    setMobileCockpitOpen((prev) => !prev);
+                  }
+                }}
+                docsOpen={docsOpen}
+                onToggleDocs={() => {
+                  if (!billingActive) setDocsOpen((prev) => !prev);
+                }}
+                onToggleShortcuts={() => setShowShortcutsPanel((prev) => !prev)}
               />
             )}
           </div>
 
-          {/* Right Panel - AI CDSS */}
-          <div
-            onMouseEnter={handleRightEnter}
-            onMouseLeave={handleRightLeave}
-            style={{ width: rightExpanded ? EXPANDED_RIGHT : COLLAPSED_WIDTH }}
-            className={cn(
-              'h-full flex-shrink-0 transition-[width] duration-300 ease-in-out relative group/right overflow-hidden',
-              'border-l border-border/40',
-              rightExpanded
-                ? 'bg-background/95 backdrop-blur-sm shadow-[-4px_0_24px_-4px_rgba(0,0,0,0.08)]'
-                : 'bg-gradient-to-b from-muted/30 via-muted/10 to-muted/30'
-            )}
-          >
-            {rightExpanded ? (
-              <div className="h-full flex flex-col animate-in fade-in duration-200">
-                <div className="absolute top-2 left-2 z-10">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-6 w-6 opacity-60 hover:opacity-100" onClick={() => setRightPinned(!rightPinned)}>
-                        {rightPinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="left">{rightPinned ? 'Unpin panel' : 'Pin panel open'}</TooltipContent>
-                  </Tooltip>
-                </div>
-                <ContextualMediKnoAI
-                  patientInfo={patientInfo}
-                  caseSheet={caseSheetData}
-                  onSuggestion={handleAISuggestion}
-                  onCollapse={() => { setRightExpanded(false); setRightPinned(false); }}
-                />
-              </div>
-            ) : (
-              <Tooltip>
-                <TooltipTrigger asChild>
+          {/* Docked 3rd Column on Desktop (1280px+): Journey | MediKno AI Cockpit */}
+          {rightPanelOpen && !billingActive && patientInfo && caseSheetData && (
+            <aside
+              aria-label="Patient Journey and AI Cockpit"
+              className="hidden xl:flex w-[340px] 2xl:w-[370px] shrink-0 h-full border-l border-border/70 bg-card flex-col overflow-hidden"
+            >
+              <div className="shrink-0 h-11 px-2.5 bg-[#0a0a0a] border-b border-emerald-500/20 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10">
                   <button
-                    className="h-full w-full flex flex-col items-center justify-center gap-3 cursor-pointer transition-colors relative overflow-hidden group"
-                    onClick={() => setRightExpanded(true)}
+                    type="button"
+                    onClick={() => setRightPanelTab('journey')}
+                    className={cn(
+                      'px-2.5 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors',
+                      rightPanelTab === 'journey'
+                        ? 'bg-emerald-500 text-[#0a0a0a] font-semibold'
+                        : 'text-white/75 hover:text-white',
+                    )}
                   >
-                    {/* Animated gradient pulse */}
-                    <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <div className="relative z-10 flex flex-col items-center gap-3">
-                      <div className="relative h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                        <Bot className="h-4 w-4 text-primary/70" />
-                        {/* Notification dot for AI suggestions */}
-                        <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-scoring-excellent animate-pulse" />
-                      </div>
-                      <span className="text-[10px] font-medium text-muted-foreground tracking-wider uppercase"
-                        style={{ writingMode: 'vertical-lr', textOrientation: 'mixed' }}>
-                        AI CDSS
-                      </span>
-                    </div>
+                    <Activity className="h-3.5 w-3.5" />
+                    Journey
                   </button>
-                </TooltipTrigger>
-                <TooltipContent side="left">MediKno AI Assistant</TooltipContent>
-              </Tooltip>
-            )}
-          </div>
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab('ai')}
+                    className={cn(
+                      'px-2.5 py-1 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-colors',
+                      rightPanelTab === 'ai'
+                        ? 'bg-emerald-500 text-[#0a0a0a] font-semibold'
+                        : 'text-white/75 hover:text-white',
+                    )}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    MediKno AI
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRightPanelOpen(false)}
+                  aria-label="Collapse Journey and AI panel"
+                  className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <div className="flex-1 min-h-0 overflow-hidden">
+                {rightPanelTab === 'journey' ? (
+                  <div className="h-full overflow-y-auto p-3">
+                    <PatientJourneyTab patientId={patientId} doctorId={doctorId} />
+                  </div>
+                ) : (
+                  <ContextualMediKnoAI
+                    patientInfo={patientInfo}
+                    caseSheet={caseSheetData}
+                    onSuggestion={handleAISuggestion}
+                    onCollapse={() => setRightPanelOpen(false)}
+                  />
+                )}
+              </div>
+            </aside>
+          )}
         </div>
+
+        {/* Journey & AI Drawer for < xl screens (iPad / Mobile) */}
+        <Sheet
+          open={mobileCockpitOpen}
+          onOpenChange={(open) => {
+            if (!open) setMobileCockpitOpen(false);
+          }}
+        >
+          <SheetContent side="right" className="xl:hidden w-[94vw] sm:max-w-[420px] p-0 flex flex-col">
+            <SheetHeader className="px-4 py-3 bg-[#0a0a0a] text-white border-b border-emerald-500/20 text-left">
+              <SheetTitle className="sr-only">Patient Journey &amp; MediKno AI</SheetTitle>
+              <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10 w-fit">
+                <button
+                  type="button"
+                  onClick={() => setRightPanelTab('journey')}
+                  className={cn(
+                    'min-h-[38px] px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors',
+                    rightPanelTab === 'journey'
+                      ? 'bg-emerald-500 text-[#0a0a0a] font-semibold'
+                      : 'text-white/75 hover:text-white',
+                  )}
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  Journey
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightPanelTab('ai')}
+                  className={cn(
+                    'min-h-[38px] px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors',
+                    rightPanelTab === 'ai'
+                      ? 'bg-emerald-500 text-[#0a0a0a] font-semibold'
+                      : 'text-white/75 hover:text-white',
+                  )}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  MediKno AI
+                </button>
+              </div>
+            </SheetHeader>
+            <div className="flex-1 min-h-0 overflow-hidden">
+              {patientInfo && caseSheetData && rightPanelTab === 'journey' ? (
+                <div className="h-full overflow-y-auto p-3">
+                  <PatientJourneyTab patientId={patientId} doctorId={doctorId} />
+                </div>
+              ) : (
+                patientInfo &&
+                caseSheetData && (
+                  <ContextualMediKnoAI
+                    patientInfo={patientInfo}
+                    caseSheet={caseSheetData}
+                    onSuggestion={handleAISuggestion}
+                    onCollapse={() => setMobileCockpitOpen(false)}
+                  />
+                )
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        {/* Patient Records Drawer (on-demand across all viewports) */}
+        <Sheet open={docsOpen} onOpenChange={setDocsOpen}>
+          <SheetContent side="right" className="w-[92vw] sm:max-w-[400px] p-0 flex flex-col">
+            <SheetHeader className="sr-only">
+              <SheetTitle>Patient Records</SheetTitle>
+            </SheetHeader>
+            <PatientDocumentsPanel
+              patientId={patientId}
+              doctorId={doctorId}
+              sessionId={sessionId}
+              caseSheetId={caseSheetData?.id}
+              onCollapse={() => setDocsOpen(false)}
+              onImportCaseSheet={handleImportCaseSheet}
+            />
+          </SheetContent>
+        </Sheet>
 
         {/* Consultation Voice Scribe Overlay */}
         {patientInfo && (
           <ConsultationScribeOverlay
             isOpen={showConsultationScribe}
             onClose={() => setShowConsultationScribe(false)}
-            patientContext={{ age: patientAge, gender: patientInfo.gender, allergies: patientInfo.allergies, medical_conditions: patientInfo.medical_conditions }}
+            patientContext={{
+              age: patientAge,
+              gender: patientInfo.gender,
+              allergies: patientInfo.allergies,
+              medical_conditions: patientInfo.medical_conditions,
+            }}
             onApply={handleConsultationScribeApply}
             onPrescriptionDetected={handlePrescriptionDetected}
             patientId={patientId}
@@ -670,8 +685,11 @@ export const DermaSheet: React.FC<DermaSheetProps> = ({
           />
         )}
 
-        {/* Floating Keyboard Shortcuts Panel */}
-        <KeyboardShortcutsPanel isOpen={showShortcutsPanel} onToggle={() => setShowShortcutsPanel(prev => !prev)} />
+        <KeyboardShortcutsPanel
+          isOpen={showShortcutsPanel}
+          onToggle={() => setShowShortcutsPanel((prev) => !prev)}
+          hideTrigger
+        />
       </div>
     </TooltipProvider>
   );

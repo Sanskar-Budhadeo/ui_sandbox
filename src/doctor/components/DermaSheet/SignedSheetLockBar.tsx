@@ -4,7 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { Lock, ShieldCheck, Loader2, Unlock } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,7 +30,11 @@ interface SignedSheetLockBarProps {
  * Editing requires the treating doctor to re-confirm their portal password.
  */
 export const SignedSheetLockBar: React.FC<SignedSheetLockBarProps> = ({
-  signedBy, signedAt, treatingDoctorId, signedByName, onUnlocked,
+  signedBy,
+  signedAt,
+  treatingDoctorId,
+  signedByName,
+  onUnlocked,
 }) => {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
@@ -45,7 +54,6 @@ export const SignedSheetLockBar: React.FC<SignedSheetLockBarProps> = ({
         return;
       }
 
-      // Only the treating doctor (or the doctor who signed it) may reopen the sheet.
       const allowed =
         (!treatingDoctorId && !signedBy) ||
         user.id === treatingDoctorId ||
@@ -73,15 +81,19 @@ export const SignedSheetLockBar: React.FC<SignedSheetLockBarProps> = ({
 
   const signedOn = signedAt
     ? new Date(signedAt).toLocaleString([], {
-        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
       })
     : null;
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-b bg-muted/40 px-4 py-2 text-xs">
-        <ShieldCheck className="h-4 w-4 text-scoring-excellent shrink-0" />
-        <span className="font-medium">Signed case sheet — read only</span>
+      <div className="flex flex-wrap items-center gap-2 border-b border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-xs">
+        <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <span className="font-semibold text-foreground">Signed case sheet — read only</span>
         {signedByName && (
           <span className="text-muted-foreground">
             Signed by <span className="font-medium text-foreground">{signedByName}</span>
@@ -92,19 +104,26 @@ export const SignedSheetLockBar: React.FC<SignedSheetLockBarProps> = ({
           <span className="text-muted-foreground">Signed on {signedOn}</span>
         )}
         <Button
-          size="sm" variant="outline"
-          className="ml-auto h-7 gap-1.5 text-xs"
+          size="sm"
+          variant="outline"
+          className="ml-auto min-h-[40px] lg:min-h-[30px] gap-1.5 text-xs bg-background border-emerald-500/35 hover:border-emerald-500"
           onClick={() => setOpen(true)}
         >
-          <Lock className="h-3 w-3" /> Unlock to edit
+          <Lock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> Unlock to edit
         </Button>
       </div>
 
-      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setPassword(''); }}>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setPassword('');
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Unlock className="h-4 w-4 text-primary" /> Unlock signed case sheet
+              <Unlock className="h-4 w-4 text-emerald-600" /> Unlock signed case sheet
             </DialogTitle>
             <DialogDescription>
               This case sheet is already signed{signedByName ? ` by ${signedByName}` : ''}. Confirm your
@@ -112,27 +131,40 @@ export const SignedSheetLockBar: React.FC<SignedSheetLockBarProps> = ({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="unlock-password" className="text-xs">Doctor password / PIN</Label>
+            <Label htmlFor="unlock-password" className="text-xs">
+              Doctor password / PIN
+            </Label>
             <Input
               id="unlock-password"
               type="password"
               autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') void handleVerify(); }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void handleVerify();
+              }}
               placeholder="Enter your password"
-              className="h-10"
+              className="h-11"
             />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)} disabled={verifying}>Cancel</Button>
-            <Button onClick={() => void handleVerify()} disabled={verifying} className="gap-1.5">
-              {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Unlock className="h-4 w-4" />}
+            <Button variant="ghost" onClick={() => setOpen(false)} disabled={verifying}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => void handleVerify()}
+              disabled={verifying}
+              className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
+              {verifying ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Unlock className="h-4 w-4" />
+              )}
               {verifying ? 'Verifying…' : 'Unlock'}
             </Button>
           </DialogFooter>
         </DialogContent>
-
       </Dialog>
     </>
   );

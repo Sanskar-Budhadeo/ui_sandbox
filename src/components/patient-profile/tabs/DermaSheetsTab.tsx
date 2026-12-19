@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { format } from 'date-fns';
-import { Pin as PinIcon } from 'lucide-react';
 import {
   ChevronRight,
   ChevronDown,
@@ -27,7 +26,6 @@ import {
   Syringe,
   FlaskConical,
   Search,
-  Activity,
   ArrowUpRight,
 } from 'lucide-react';
 import { useClinic } from '@/hooks/useClinic';
@@ -110,7 +108,6 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
     },
   });
 
-  // Save / sign / view activity across all of this patient's case sheets.
   const { data: events = [] } = useQuery({
     queryKey: ['patient-case-sheet-events', patientId, clinic?.id],
     enabled: !!clinic?.id,
@@ -130,12 +127,19 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
     return map;
   }, [events]);
 
-
   const openSheet = (sheetId: string) => {
-    navigate(`${caseSheetBase}/${patientId}?caseSheetId=${sheetId}&sheetId=${sheetId}${appointmentId ? `&appointmentId=${appointmentId}` : ''}`);
+    navigate(
+      `${caseSheetBase}/${patientId}?caseSheetId=${sheetId}&sheetId=${sheetId}${
+        appointmentId ? `&appointmentId=${appointmentId}` : ''
+      }`,
+    );
   };
 
-  const sheets = data || [];
+  const openNewSheet = () => {
+    navigate(`${caseSheetBase}/${patientId}${appointmentId ? `?appointmentId=${appointmentId}` : ''}`);
+  };
+
+  const sheets = useMemo(() => data || [], [data]);
   const pendingReview = jobs.filter((j: any) => j.status === 'ready_for_review').length;
 
   const filteredSheets = useMemo(() => {
@@ -155,133 +159,175 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
   }, [sheets, searchQuery, sourceFilter]);
 
   return (
-    <div className="w-full space-y-4">
-      {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border/70 rounded-xl p-4 shadow-sm">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-            <Stethoscope className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base font-semibold text-foreground">
-                DermaSheets & Consultations
-              </h3>
-              <Badge variant="secondary" className="font-medium text-xs">
+    <div className="w-full max-w-full space-y-5">
+      {/* Emerald Noir Header */}
+      <div className="relative overflow-hidden rounded-2xl bg-[#0a0a0a] border border-emerald-500/20 p-4 sm:p-5 text-white shadow-lg">
+        <div className="pointer-events-none absolute -top-12 -right-10 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-lg font-semibold tracking-tight text-white">
+                DermaSheets &amp; Consultations
+              </h2>
+              <Badge
+                variant="outline"
+                className="font-semibold text-xs bg-emerald-500/15 text-emerald-300 border-emerald-500/35 tabular-nums"
+              >
                 {sheets.length}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Clinical SOAP case sheets, historical paper imports, and examination records
+            <p className="text-xs sm:text-sm text-white/65">
+              Clinical SOAP case sheets, examination records, and historical paper imports.
             </p>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
-          <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)} className="gap-1.5 h-9">
-            <Upload className="h-4 w-4" />
-            <span>Import historical</span>
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => navigate(`${caseSheetBase}/${patientId}${appointmentId ? `?appointmentId=${appointmentId}` : ''}`)}
-            className="gap-1.5 h-9"
-          >
-            <Plus className="h-4 w-4" />
-            <span>New DermaSheet</span>
-          </Button>
+          <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setUploadOpen(true)}
+              className="min-h-[48px] lg:min-h-[38px] px-4 gap-2 text-xs font-medium border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white rounded-xl"
+            >
+              <Upload className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Import Historical</span>
+            </Button>
+            <Button
+              size="sm"
+              onClick={openNewSheet}
+              className="min-h-[48px] lg:min-h-[38px] px-4 gap-2 text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-[#0a0a0a] rounded-xl shadow-xs"
+            >
+              <Plus className="h-4 w-4" />
+              <span>New DermaSheet</span>
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Pinned latest consultation */}
+      {/* Latest Consultation Highlight */}
       {sheets[0] && (() => {
         const s: any = sheets[0];
         const when = s.visit_date || s.created_at;
         return (
-          <Card className="p-4 border-primary/40 bg-accent/40">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-              <div className="min-w-0 space-y-1.5">
+          <div className="rounded-2xl border border-emerald-500/30 border-l-4 border-l-emerald-500 bg-card p-4 sm:p-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0 space-y-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <PinIcon className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-semibold uppercase tracking-wide text-primary">Latest consultation</span>
-                  <span className="text-xs text-muted-foreground">{when ? format(new Date(when), 'dd MMM yyyy') : ''}</span>
-                  {s.status && <Badge variant="outline" className="text-[10px] capitalize">{String(s.status).replace(/_/g, ' ')}</Badge>}
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                    Latest Consultation
+                  </span>
+                  {when && (
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      · {format(new Date(when), 'dd MMM yyyy')}
+                    </span>
+                  )}
+                  {s.status && (
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] capitalize font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+                    >
+                      {String(s.status).replace(/_/g, ' ')}
+                    </Badge>
+                  )}
                 </div>
-                <p className="text-sm text-foreground">
-                  <span className="text-muted-foreground">Complaint: </span>{s.chief_complaint || '—'}
-                </p>
-                <p className="text-sm text-foreground">
-                  <span className="text-muted-foreground">Diagnosis: </span>{s.primary_diagnosis || '—'}
-                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 text-sm">
+                  <p className="text-foreground truncate">
+                    <span className="text-muted-foreground">Complaint: </span>
+                    <span className="font-medium">{s.chief_complaint || '—'}</span>
+                  </p>
+                  <p className="text-foreground truncate">
+                    <span className="text-muted-foreground">Diagnosis: </span>
+                    <span className="font-medium">{s.primary_diagnosis || '—'}</span>
+                  </p>
+                </div>
               </div>
-              <Button size="sm" onClick={() => openSheet(s.id)} className="shrink-0">Open full case sheet</Button>
+              <Button
+                size="sm"
+                onClick={() => openSheet(s.id)}
+                className="shrink-0 min-h-[48px] lg:min-h-[36px] px-4 text-xs font-semibold bg-[#0a0a0a] hover:bg-emerald-700 text-white rounded-xl"
+              >
+                Open Case Sheet
+                <ArrowUpRight className="h-3.5 w-3.5 ml-1.5 text-emerald-400" />
+              </Button>
             </div>
-          </Card>
+          </div>
         );
       })()}
 
-      {/* Filter and Search Bar (when multiple sheets exist) */}
+      {/* Filter & Search Bar */}
       {sheets.length > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:w-80">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search diagnosis, complaint, plan..."
-              className="pl-8 h-8 text-xs bg-background"
+              className="pl-9 min-h-[44px] lg:min-h-[38px] text-xs bg-card border-border/80 rounded-xl"
             />
           </div>
-          <div className="flex items-center gap-1.5 w-full sm:w-auto">
-            <Button
-              size="sm"
-              variant={sourceFilter === 'all' ? 'secondary' : 'ghost'}
-              className="h-7 text-xs px-2.5"
-              onClick={() => setSourceFilter('all')}
-            >
-              All ({sheets.length})
-            </Button>
-            <Button
-              size="sm"
-              variant={sourceFilter === 'historical' ? 'secondary' : 'ghost'}
-              className="h-7 text-xs px-2.5"
-              onClick={() => setSourceFilter('historical')}
-            >
-              Historical ({sheets.filter((s: any) => s.source === 'historical_import').length})
-            </Button>
-            <Button
-              size="sm"
-              variant={sourceFilter === 'consultation' ? 'secondary' : 'ghost'}
-              className="h-7 text-xs px-2.5"
-              onClick={() => setSourceFilter('consultation')}
-            >
-              Consultations ({sheets.filter((s: any) => s.source !== 'historical_import').length})
-            </Button>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {([
+              { key: 'all', label: `All (${sheets.length})` },
+              {
+                key: 'consultation',
+                label: `Consultations (${sheets.filter((s: any) => s.source !== 'historical_import').length})`,
+              },
+              {
+                key: 'historical',
+                label: `Historical (${sheets.filter((s: any) => s.source === 'historical_import').length})`,
+              },
+            ] as const).map((item) => {
+              const active = sourceFilter === item.key;
+              return (
+                <Button
+                  key={item.key}
+                  size="sm"
+                  variant={active ? 'secondary' : 'ghost'}
+                  className={
+                    active
+                      ? 'min-h-[44px] lg:min-h-[34px] text-xs px-3.5 font-semibold bg-[#0a0a0a] text-emerald-400 border border-emerald-500/35 rounded-xl'
+                      : 'min-h-[44px] lg:min-h-[34px] text-xs px-3.5 text-muted-foreground hover:text-foreground rounded-xl'
+                  }
+                  onClick={() => setSourceFilter(item.key)}
+                >
+                  {item.label}
+                </Button>
+              );
+            })}
           </div>
         </div>
       )}
 
-      {/* Historical imports strip */}
+      {/* Historical Imports Strip */}
       {jobs.length > 0 && (
         <Collapsible open={importsOpen} onOpenChange={setImportsOpen}>
-          <Card className="overflow-hidden border border-border/80">
-            <CollapsibleTrigger className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-muted/50 transition-colors">
+          <Card className="overflow-hidden border border-border/80 rounded-xl shadow-none">
+            <CollapsibleTrigger className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/40 transition-colors">
               <div className="flex items-center gap-2 min-w-0">
                 <Upload className="h-4 w-4 text-muted-foreground shrink-0" />
                 <span className="text-sm font-medium text-foreground">Historical import processing</span>
-                <Badge variant="secondary" className="font-normal text-xs">{jobs.length}</Badge>
+                <Badge variant="secondary" className="font-normal text-xs">
+                  {jobs.length}
+                </Badge>
                 {pendingReview > 0 && (
-                  <Badge className="font-medium text-xs bg-amber-500 text-white">{pendingReview} to review</Badge>
+                  <Badge className="font-medium text-xs bg-amber-500 text-white">
+                    {pendingReview} to review
+                  </Badge>
                 )}
               </div>
-              {importsOpen
-                ? <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-                : <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />}
+              {importsOpen ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+              )}
             </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="divide-y divide-border border-t border-border">
                 {jobs.map((job: any) => (
-                  <div key={job.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/20">
+                  <div
+                    key={job.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-muted/20"
+                  >
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-foreground flex items-center gap-2 flex-wrap">
                         {format(new Date(job.created_at), 'dd MMM yyyy, HH:mm')}
@@ -298,13 +344,23 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
                       </p>
                     </div>
                     {job.status === 'ready_for_review' ? (
-                      <Button size="sm" variant="outline" onClick={() => setReviewJobId(job.id)} className="h-8 text-xs">
-                        <ClipboardCheck className="h-3.5 w-3.5 mr-1.5" /> Review & Import
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setReviewJobId(job.id)}
+                        className="h-8 text-xs"
+                      >
+                        <ClipboardCheck className="h-3.5 w-3.5 mr-1.5" /> Review &amp; Import
                       </Button>
                     ) : ['queued', 'running'].includes(job.status) ? (
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : (
-                      <Button size="sm" variant="ghost" onClick={() => setReviewJobId(job.id)} className="h-8 text-xs">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setReviewJobId(job.id)}
+                        className="h-8 text-xs"
+                      >
                         View Details
                       </Button>
                     )}
@@ -330,30 +386,63 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
         patientId={patientId}
       />
 
-      {/* Sheets List */}
+      {/* Sheets List or Empty State */}
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground py-16 justify-center">
-          <Loader2 className="h-5 w-5 animate-spin text-primary" /> Loading DermaSheets...
+          <Loader2 className="h-5 w-5 animate-spin text-emerald-700" /> Loading DermaSheets...
         </div>
       ) : filteredSheets.length === 0 ? (
-        <Card className="p-12 text-center border-dashed">
-          <FileText className="h-10 w-10 mx-auto mb-3 text-muted-foreground opacity-40" />
-          <p className="text-sm font-medium text-foreground mb-1">
-            {searchQuery ? 'No case sheets match your search' : 'No case sheets recorded yet'}
+        <div className="rounded-xl border border-dashed border-border/90 bg-card px-6 py-14 text-center">
+          <div className="mx-auto mb-4 h-12 w-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/60 flex items-center justify-center">
+            <Stethoscope className="h-6 w-6 text-emerald-700 dark:text-emerald-400" />
+          </div>
+          <h3 className="text-base font-semibold text-foreground">
+            {searchQuery ? 'No matching case sheets' : 'No DermaSheets recorded yet'}
+          </h3>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mt-1.5 mb-6">
+            {searchQuery
+              ? 'Try adjusting your search terms or switching the source filter.'
+              : 'Start a structured clinical SOAP case sheet for this patient, or import scanned paper records.'}
           </p>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            {searchQuery ? 'Try clearing your search query or switching filters.' : 'Create a new consultation DermaSheet or import paper records.'}
-          </p>
-        </Card>
+          {!searchQuery && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Button
+                size="sm"
+                onClick={openNewSheet}
+                className="min-h-[48px] lg:min-h-[38px] px-4 gap-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                New DermaSheet
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setUploadOpen(true)}
+                className="min-h-[48px] lg:min-h-[38px] px-4 gap-2 text-xs font-medium border-border/80 rounded-xl"
+              >
+                <Upload className="h-3.5 w-3.5 text-muted-foreground" />
+                Import Historical
+              </Button>
+            </div>
+          )}
+        </div>
       ) : (
-        <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 w-full">
+        <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3 w-full">
           {filteredSheets.map((sheet: any) => {
             const isHistorical = sheet.source === 'historical_import';
             const isSigned = sheet.status === 'signed';
-            const medsCount = Array.isArray(sheet.medications_prescribed) ? sheet.medications_prescribed.length : 0;
-            const procsCount = Array.isArray(sheet.procedures_planned) ? sheet.procedures_planned.length : 0;
-            const labsCount = Array.isArray(sheet.investigations_ordered) ? sheet.investigations_ordered.length : 0;
-            const diffDx: string[] = Array.isArray(sheet.differential_diagnoses) ? sheet.differential_diagnoses : [];
+            const medsCount = Array.isArray(sheet.medications_prescribed)
+              ? sheet.medications_prescribed.length
+              : 0;
+            const procsCount = Array.isArray(sheet.procedures_planned)
+              ? sheet.procedures_planned.length
+              : 0;
+            const labsCount = Array.isArray(sheet.investigations_ordered)
+              ? sheet.investigations_ordered.length
+              : 0;
+            const diffDx: string[] = Array.isArray(sheet.differential_diagnoses)
+              ? sheet.differential_diagnoses
+              : [];
             const activity = activityBySheet.get(sheet.id);
 
             return (
@@ -363,62 +452,71 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
                 tabIndex={0}
                 onClick={() => openSheet(sheet.id)}
                 onKeyDown={(e) => e.key === 'Enter' && openSheet(sheet.id)}
-                className="group relative flex flex-col justify-between overflow-hidden border border-border/80 bg-card hover:border-primary/50 hover:shadow-md transition-all duration-200 cursor-pointer rounded-xl p-5"
+                className="group flex flex-col justify-between border border-border/80 bg-card hover:border-emerald-600/50 hover:shadow-sm transition-all duration-150 cursor-pointer rounded-xl p-5"
               >
                 <div>
-                  {/* Top Bar: Date, Token, Status/Source */}
+                  {/* Card Top Bar */}
                   <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/60">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-foreground text-sm tabular-nums">
-                        <Calendar className="h-3.5 w-3.5 text-primary" />
+                        <Calendar className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                         {format(new Date(sheet.visit_date || sheet.created_at), 'dd MMM yyyy')}
                       </span>
                       {sheet.token_id && (
                         <span className="text-[11px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                          Linked to visit
+                          Visit linked
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {isHistorical ? (
-                        <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20 text-[11px] font-medium gap-1 py-0.5">
+                        <Badge
+                          variant="outline"
+                          className="bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 text-[11px] font-medium gap-1"
+                        >
                           <History className="h-3 w-3" /> Historical
                         </Badge>
                       ) : isSigned ? (
-                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[11px] font-medium gap-1 py-0.5">
+                        <Badge
+                          variant="outline"
+                          className="bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 text-[11px] font-medium gap-1"
+                        >
                           <CheckCircle2 className="h-3 w-3" /> Signed
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20 text-[11px] font-medium gap-1 py-0.5">
-                          <Clock className="h-3 w-3" /> {sheet.status ? String(sheet.status).replace(/_/g, ' ') : 'Consultation'}
+                        <Badge
+                          variant="outline"
+                          className="bg-muted/50 text-muted-foreground border-border/80 text-[11px] font-medium gap-1 capitalize"
+                        >
+                          <Clock className="h-3 w-3" />
+                          {sheet.status ? String(sheet.status).replace(/_/g, ' ') : 'Draft'}
                         </Badge>
                       )}
-                      <div className="h-6 w-6 rounded-full bg-muted/60 flex items-center justify-center text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground transition-colors ml-1">
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </div>
                     </div>
                   </div>
 
                   {/* Chief Complaint & Diagnosis */}
-                  <div className="pt-3 space-y-2">
-                    <div className="flex items-start gap-2">
-                      <Activity className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <div className="min-w-0 flex-1">
-                        <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block mb-0.5">Chief Complaint</span>
-                        <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-                          {sheet.chief_complaint || 'General Dermatological Consultation'}
-                        </p>
-                      </div>
+                  <div className="pt-3.5 space-y-2.5">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground block mb-0.5">
+                        Chief Complaint
+                      </span>
+                      <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
+                        {sheet.chief_complaint || 'General Dermatological Consultation'}
+                      </p>
                     </div>
 
                     {sheet.primary_diagnosis && (
-                      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
-                          <Stethoscope className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate max-w-[260px]">{sheet.primary_diagnosis}</span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-900 border border-emerald-200/70 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-800/60">
+                          <Stethoscope className="h-3 w-3 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                          <span className="truncate max-w-[220px]">{sheet.primary_diagnosis}</span>
                         </span>
                         {diffDx.slice(0, 2).map((dx, i) => (
-                          <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-muted text-muted-foreground">
+                          <span
+                            key={i}
+                            className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-muted text-muted-foreground"
+                          >
                             {dx}
                           </span>
                         ))}
@@ -426,45 +524,48 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
                     )}
                   </div>
 
-                  {/* Structured Clinical Findings Grid */}
-                  {(sheet.history_of_present_illness || sheet.skin_examination || sheet.severity_assessment || sheet.treatment_plan) && (
-                    <div className="mt-3.5 pt-3.5 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {/* Clinical Findings Preview */}
+                  {(sheet.history_of_present_illness ||
+                    sheet.skin_examination ||
+                    sheet.severity_assessment ||
+                    sheet.treatment_plan) && (
+                    <div className="mt-3.5 pt-3 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                       {sheet.history_of_present_illness && (
-                        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/40">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block mb-1">
-                            History (HPI)
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground block">
+                            History
                           </span>
-                          <p className="text-xs text-foreground/90 line-clamp-2 leading-relaxed">
+                          <p className="text-foreground/85 line-clamp-2 mt-0.5">
                             {sheet.history_of_present_illness}
                           </p>
                         </div>
                       )}
                       {sheet.skin_examination && (
-                        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/40">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block mb-1">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground block">
                             Examination
                           </span>
-                          <p className="text-xs text-foreground/90 line-clamp-2 leading-relaxed">
+                          <p className="text-foreground/85 line-clamp-2 mt-0.5">
                             {sheet.skin_examination}
                           </p>
                         </div>
                       )}
                       {sheet.severity_assessment && (
-                        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/40">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block mb-1">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground block">
                             Severity
                           </span>
-                          <span className="inline-block text-xs font-medium capitalize px-2 py-0.5 rounded bg-background border border-border text-foreground">
+                          <p className="text-foreground font-medium capitalize mt-0.5">
                             {sheet.severity_assessment}
-                          </span>
+                          </p>
                         </div>
                       )}
                       {sheet.treatment_plan && (
-                        <div className="p-2.5 rounded-lg bg-muted/30 border border-border/40">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground block mb-1">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground block">
                             Treatment Plan
                           </span>
-                          <p className="text-xs text-foreground/90 line-clamp-2 leading-relaxed">
+                          <p className="text-foreground/85 line-clamp-2 mt-0.5">
                             {sheet.treatment_plan}
                           </p>
                         </div>
@@ -474,64 +575,60 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
                 </div>
 
                 {/* Footer Strip */}
-                <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {medsCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-muted px-2 py-0.5 rounded">
-                        <Pill className="h-3 w-3 text-primary" /> {medsCount} {medsCount === 1 ? 'Med' : 'Meds'}
-                      </span>
-                    )}
-                    {procsCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-muted px-2 py-0.5 rounded">
-                        <Syringe className="h-3 w-3 text-indigo-500" /> {procsCount} {procsCount === 1 ? 'Proc' : 'Procs'}
-                      </span>
-                    )}
-                    {labsCount > 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-muted px-2 py-0.5 rounded">
-                        <FlaskConical className="h-3 w-3 text-amber-500" /> {labsCount} {labsCount === 1 ? 'Lab' : 'Labs'}
-                      </span>
-                    )}
-                    {!medsCount && !procsCount && !labsCount && (
-                      <span className="text-[11px] text-muted-foreground">Click to view SOAP notes</span>
-                    )}
+                <div className="mt-4 pt-3 border-t border-border/60 space-y-2">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {medsCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-muted/70 px-2 py-0.5 rounded">
+                          <Pill className="h-3 w-3 text-emerald-700" /> {medsCount}{' '}
+                          {medsCount === 1 ? 'Med' : 'Meds'}
+                        </span>
+                      )}
+                      {procsCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-muted/70 px-2 py-0.5 rounded">
+                          <Syringe className="h-3 w-3 text-muted-foreground" /> {procsCount}{' '}
+                          {procsCount === 1 ? 'Proc' : 'Procs'}
+                        </span>
+                      )}
+                      {labsCount > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-muted/70 px-2 py-0.5 rounded">
+                          <FlaskConical className="h-3 w-3 text-muted-foreground" /> {labsCount}{' '}
+                          {labsCount === 1 ? 'Lab' : 'Labs'}
+                        </span>
+                      )}
+                      {!medsCount && !procsCount && !labsCount && (
+                        <span className="text-[11px] text-muted-foreground">View SOAP notes</span>
+                      )}
+                    </div>
+                    <span className="text-emerald-700 dark:text-emerald-400 font-medium text-xs inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                      Open <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
                   </div>
-                  <span className="text-primary font-medium text-xs flex items-center gap-0.5 group-hover:underline">
-                    Open Case Sheet →
-                  </span>
-                </div>
 
-                {/* Activity trail */}
-                <div className="mt-2.5 pt-2.5 border-t border-dashed border-border/60 flex items-end justify-between gap-2">
-                  <div className="text-[11px] text-muted-foreground space-y-0.5 min-w-0">
-                    {(activity?.lastSaved || sheet.updated_at) && (
-                      <div>
-                        Last saved {format(new Date(activity?.lastSaved || sheet.updated_at), 'dd MMM yyyy, HH:mm')}
-                      </div>
-                    )}
-                    {(activity?.lastSigned || sheet.signed_at) && (
-                      <div className="text-emerald-600">
-                        Signed {format(new Date(activity?.lastSigned || sheet.signed_at), 'dd MMM yyyy, HH:mm')}
-                      </div>
-                    )}
-                    {activity?.lastViewed && (
-                      <div>Last viewed {format(new Date(activity.lastViewed), 'dd MMM yyyy, HH:mm')}</div>
-                    )}
+                  {/* Activity Trail */}
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground pt-1">
+                    <span className="truncate">
+                      {(activity?.lastSaved || sheet.updated_at) &&
+                        `Saved ${format(new Date(activity?.lastSaved || sheet.updated_at), 'dd MMM, HH:mm')}`}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2 text-[11px] gap-1 shrink-0 text-muted-foreground hover:text-foreground"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHistorySheet({
+                          id: sheet.id,
+                          label:
+                            sheet.case_sheet_number ||
+                            format(new Date(sheet.visit_date || sheet.created_at), 'dd MMM yyyy'),
+                        });
+                      }}
+                    >
+                      <History className="h-3 w-3" />
+                      History{activity?.count ? ` (${activity.count})` : ''}
+                    </Button>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 px-2 text-[11px] gap-1 shrink-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setHistorySheet({
-                        id: sheet.id,
-                        label: sheet.case_sheet_number || format(new Date(sheet.visit_date || sheet.created_at), 'dd MMM yyyy'),
-                      });
-                    }}
-                  >
-                    <History className="h-3 w-3" />
-                    History{activity?.count ? ` (${activity.count})` : ''}
-                  </Button>
                 </div>
               </Card>
             );
@@ -550,4 +647,3 @@ const DermaSheetsTab: React.FC<Props> = ({ patientId, appointmentId }) => {
 };
 
 export default DermaSheetsTab;
-

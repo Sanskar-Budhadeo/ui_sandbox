@@ -243,8 +243,8 @@ export const ProcedureTab: React.FC<ProcedureTabProps> = ({
   }
 
   return (
-    <div className="max-h-[75vh] overflow-y-auto overscroll-contain min-h-0">
-      <div className="p-4 space-y-6">
+    <div className="min-h-0">
+      <div className="p-4 sm:p-5 space-y-5">
         {/* Procedure Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -434,7 +434,7 @@ export const ProcedureTab: React.FC<ProcedureTabProps> = ({
           <CardHeader className="py-3">
             <CardTitle className="text-sm">Pre-Procedure Notes</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label className="text-xs">Skin Preparation</Label>
               <VoiceTextarea
@@ -536,7 +536,7 @@ export const ProcedureTab: React.FC<ProcedureTabProps> = ({
             <CardTitle className="text-sm">Post-Procedure</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label className="text-xs">Immediate Outcome</Label>
                 <VoiceTextarea

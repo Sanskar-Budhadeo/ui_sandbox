@@ -21,36 +21,42 @@ const shortcuts: ShortcutItem[] = [
 interface KeyboardShortcutsPanelProps {
   isOpen: boolean;
   onToggle: () => void;
+  hideTrigger?: boolean;
 }
 
 export const KeyboardShortcutsPanel: React.FC<KeyboardShortcutsPanelProps> = ({
   isOpen,
   onToggle,
+  hideTrigger = false,
 }) => {
   return (
     <>
-      {/* Toggle Button - Fixed position in corner */}
-      <Button
-        variant="outline"
-        size="icon"
-        className="fixed bottom-4 right-4 z-50 h-10 w-10 rounded-full shadow-lg bg-background border-2 hover:bg-accent"
-        onClick={onToggle}
-        title="Keyboard Shortcuts (?)"
-      >
-        {isOpen ? <X className="h-4 w-4" /> : <HelpCircle className="h-4 w-4" />}
-      </Button>
+      {!hideTrigger && (
+        <Button
+          variant="outline"
+          size="icon"
+          className="fixed bottom-4 right-4 z-50 h-9 w-9 rounded-full shadow-sm bg-background border hover:bg-accent"
+          onClick={onToggle}
+          title="Keyboard Shortcuts (?)"
+        >
+          {isOpen ? <X className="h-4 w-4" /> : <HelpCircle className="h-4 w-4" />}
+        </Button>
+      )}
 
-      {/* Shortcuts Panel */}
       {isOpen && (
-        <Card className="fixed bottom-16 right-4 z-nav w-72 shadow-xl border-2 bg-background">
-          <CardHeader className="py-3 flex flex-row items-center gap-2 border-b">
-            <Keyboard className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm font-medium">Keyboard Shortcuts</CardTitle>
+        <Card className="fixed bottom-16 right-4 z-nav w-72 shadow-lg border border-border/80 bg-background">
+          <CardHeader className="py-3 flex flex-row items-center justify-between border-b border-border/60">
+            <div className="flex items-center gap-2">
+              <Keyboard className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+              <CardTitle className="text-sm font-medium">Keyboard Shortcuts</CardTitle>
+            </div>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onToggle}>
+              <X className="h-3.5 w-3.5" />
+            </Button>
           </CardHeader>
           <CardContent className="py-3 space-y-4">
-            {/* Actions */}
             <div>
-              <div className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              <div className="text-[11px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">
                 Actions
               </div>
               <div className="space-y-1">
@@ -62,9 +68,8 @@ export const KeyboardShortcutsPanel: React.FC<KeyboardShortcutsPanelProps> = ({
               </div>
             </div>
 
-            {/* Voice */}
             <div>
-              <div className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              <div className="text-[11px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">
                 Voice
               </div>
               <div className="space-y-1">
@@ -76,9 +81,8 @@ export const KeyboardShortcutsPanel: React.FC<KeyboardShortcutsPanelProps> = ({
               </div>
             </div>
 
-            {/* Navigation */}
             <div>
-              <div className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+              <div className="text-[11px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">
                 Navigation
               </div>
               <div className="space-y-1">
@@ -90,8 +94,7 @@ export const KeyboardShortcutsPanel: React.FC<KeyboardShortcutsPanelProps> = ({
               </div>
             </div>
 
-            {/* Platform hint */}
-            <div className="pt-2 border-t">
+            <div className="pt-2 border-t border-border/60">
               <p className="text-[10px] text-muted-foreground text-center">
                 Use ⌘ instead of Ctrl on Mac
               </p>
@@ -104,7 +107,7 @@ export const KeyboardShortcutsPanel: React.FC<KeyboardShortcutsPanelProps> = ({
 };
 
 const ShortcutRow: React.FC<{ shortcut: ShortcutItem }> = ({ shortcut }) => (
-  <div className="flex items-center justify-between py-1.5 px-1 rounded hover:bg-muted/50">
+  <div className="flex items-center justify-between py-1 px-1 rounded hover:bg-muted/50">
     <span className="text-xs text-foreground">{shortcut.description}</span>
     <div className="flex gap-0.5">
       {shortcut.keys.map((key, i) => (

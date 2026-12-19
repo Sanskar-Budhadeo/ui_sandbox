@@ -1,112 +1,100 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { ConsentTab } from './ConsentTab';
-import { ClinicTemplatesTab } from './ClinicTemplatesTab';
-import { ClinicQuestionnairesTab } from './ClinicQuestionnairesTab';
-import UploadedFilesTab from '@/components/patient-profile/tabs/UploadedFilesTab';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { differenceInYears } from 'date-fns';
+import { toast } from 'sonner';
+import {
+  Activity,
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  FileSignature,
+  FileText,
+  FlaskConical,
+  Heart,
+  HeartPulse,
+  Layers,
+  Mic,
+  Pill,
+  Plus,
+  Save,
+  Scale,
+  ScanLine,
+  Sparkles,
+  Thermometer,
+  Wind,
+} from 'lucide-react';
 
-import { ScoringInstrumentPicker } from './scoring/ScoringInstrumentPicker';
 import { supabase } from '@/integrations/supabase/client';
 import { mapIntakeToSoap } from '@/doctor/utils/intakeToSoap';
 import { logCaseSheetEvent, logCaseSheetView } from '@/doctor/lib/caseSheetEvents';
+import { useVoiceCaseSheet, ScribeSection } from '@/doctor/hooks/useVoiceCaseSheet';
+import { usePanelLock } from '@/doctor/hooks/usePanelLock';
+import { useDocumentUpload } from '@/doctor/hooks/useDocumentUpload';
+import {
+  useBcaReportsByCaseSheet,
+  useUpdateBcaReport,
+  type BcaReportRow,
+} from '@/doctor/hooks/useBcaReports';
+import { useClinicWatermarkSettings } from '@/hooks/useClinicWatermarkSettings';
+import { getDocLanguage, translateElement } from '@/lib/translation/documentTranslate';
+import { bcaSource } from '@/lib/storage/bcaSource';
+import { cn } from '@/lib/utils';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { RailTabItem } from './VerticalSoapRail';
-import { BottomSoapNav } from './BottomSoapNav';
-import { SignedSheetLockBar } from './SignedSheetLockBar';
-
-import { AnimatedTabContent } from './AnimatedTabContent';
+import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { toast } from 'sonner';
-import { DocLanguageSelect } from '@/components/shared/DocLanguageSelect';
-import { getDocLanguage, translateElement } from '@/lib/translation/documentTranslate';
-import { WhatsAppShareButton } from './WhatsAppShareButton';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ManualReportShareModal } from '@/components/reports/ManualReportShareModal';
-import { WatermarkLayer } from '@/lib/print/watermark';
-import { useClinicWatermarkSettings } from '@/hooks/useClinicWatermarkSettings';
-import { 
-  Mic, 
-  MicOff,
-  Save, 
-  FileText, 
-  Pill, 
-  Calendar,
-  Stethoscope,
-  ClipboardList,
-  Heart,
-  AlertTriangle,
-  Sparkles,
-  Check,
-  Loader2,
-  Square,
-  FlaskConical,
-  Scissors,
-  Camera,
-  Receipt,
-  Users,
-  ScanLine,
-  Activity,
-  Thermometer,
-  HeartPulse,
-  Wind,
-  Download,
-  Printer,
-  Paperclip,
-  Scale,
-  ShieldCheck,
-  Lock,
-  Unlock,
-  FolderOpen,
-  MessageCircle,
-  X,
-} from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { SECTION_TEMPLATES } from './sectionTemplates';
-import { SectionAttachments, SectionAttachmentCount, sectionAttachmentsQueryKey } from './SectionAttachments';
-import { SectionDropZone } from './SectionDropZone';
-import { BcaReportCard } from './BcaReportCard';
-import { BcaHistoryDialog } from './BcaHistoryDialog';
+import { BodyMapAnnotator } from '@/components/doctor/BodyMapAnnotator';
+import { PatientBillingSheet } from '@/components/billing/PatientBillingSheet';
+import UploadedFilesTab from '@/components/patient-profile/tabs/UploadedFilesTab';
+
+import { LabOrderDialog, LabResultsViewer, useLabOrderCounts } from '@/doctor/components/lab';
+import { PatientTreatmentPlans } from '@/doctor/components/treatment-plans';
+import {
+  useEducationAutoTrigger,
+  EducationAutoTriggerBanner,
+} from '@/doctor/components/education/EducationAutoTrigger';
+import { QuickPrescriptionDialog } from '@/doctor/components/QuickPrescriptionDialog';
 import { BcaUploadDialog } from '@/doctor/components/shared/BcaUploadDialog';
 import { QuickVitalsDialog } from '@/doctor/components/shared/QuickVitalsDialog';
+
+import { CaseSheetData, PatientInfo } from './index';
+import { DermaSheetTopBar } from './DermaSheetTopBar';
+import { DermaSheetSidebar, type SectionStatusMeta } from './DermaSheetSidebar';
+import { SignedSheetLockBar } from './SignedSheetLockBar';
+import { ClinicalSectionHeader } from './sections/ClinicalSectionHeader';
+import { ClinicalFieldGroup } from './sections/ClinicalFieldGroup';
+import { PatientOverviewSection } from './sections/PatientOverviewSection';
+import { sectionAttachmentsQueryKey } from './SectionAttachments';
 import {
-  useBcaReportsByCaseSheet, useUpdateBcaReport, type BcaReportRow,
-} from '@/doctor/hooks/useBcaReports';
-import { useQueryClient } from '@tanstack/react-query';
+  DEFAULT_SUBTAB,
+  DERMA_SECTIONS,
+  resolveTabAlias,
+  toLegacyTabKey,
+  type DermaSectionId,
+} from './dermaSheetSections';
+
+import { BcaReportCard } from './BcaReportCard';
+import { BcaHistoryDialog } from './BcaHistoryDialog';
+import { ScoringInstrumentPicker } from './scoring/ScoringInstrumentPicker';
 import { ProcedureTab } from './ProcedureTab';
 import { PrescriptionPhotoUpload } from './PrescriptionPhotoUpload';
 import { DocumentCaptureDialog } from './DocumentCaptureDialog';
-import { useDocumentUpload } from '@/doctor/hooks/useDocumentUpload';
-import { bcaSource } from '@/lib/storage/bcaSource';
-import { CaseSheetData, PatientInfo } from './index';
 import { CaseSheetPrintView, PrintLabOrder, PrintPrescription } from './CaseSheetPrintView';
-import { QuickPrescriptionDialog } from '@/doctor/components/QuickPrescriptionDialog';
 import { RxTab } from './RxTab';
 import { AIReportSummary } from './AIReportSummary';
-import { PreVisitAIIntakePanel } from './PreVisitAIIntakePanel';
-import { SubmittedIntakeSummary } from './SubmittedIntakeSummary';
 import { PreconsultPhotosPanel } from './PreconsultPhotosPanel';
-import { useVoiceCaseSheet, ScribeSection } from '@/doctor/hooks/useVoiceCaseSheet';
-import { usePanelLock } from '@/doctor/hooks/usePanelLock';
-import { differenceInYears } from 'date-fns';
-import { LabOrderDialog, LabResultsViewer, useLabOrderCounts } from '@/doctor/components/lab';
-import { PatientTreatmentPlans } from '@/doctor/components/treatment-plans';
-import { CollapsibleSection } from '@/components/ui/CollapsibleSection';
-import { MapPin as MapPinIcon } from 'lucide-react';
-import { BodyMapAnnotator } from '@/components/doctor/BodyMapAnnotator';
-import { ClipboardList as TreatmentIcon } from 'lucide-react';
-import { PatientBillingSheet } from '@/components/billing/PatientBillingSheet';
-import { CounsellingContentSection } from './CounsellingContentSection';
 import { InlineCounsellingTool } from './InlineCounsellingTool';
+import { CounsellingContentSection } from './CounsellingContentSection';
+import { ConsentTab } from './ConsentTab';
+import { ClinicTemplatesTab } from './ClinicTemplatesTab';
+import { ClinicQuestionnairesTab } from './ClinicQuestionnairesTab';
 import { DigitalTwinDialog } from './DigitalTwinDialog';
-import { useEducationAutoTrigger, EducationAutoTriggerBanner } from '@/doctor/components/education/EducationAutoTrigger';
-import { cn } from '@/lib/utils';
-import { motion } from 'framer-motion';
 
 interface CaseSheetEditorProps {
   patientInfo: PatientInfo;
@@ -130,6 +118,19 @@ interface CaseSheetEditorProps {
   setShowLabOrder?: (show: boolean) => void;
   onActiveTabChange?: (tab: string) => void;
   onStartConsultationScribe?: () => void;
+  // Optional portal shell callbacks from DermaSheetView / DermaSheet
+  onGoHome?: () => void;
+  onGoProfile?: () => void;
+  onOpenHistory?: () => void;
+  onOpenIntake?: () => void;
+  onOpenPackageConsents?: () => void;
+  onPrintLatestRx?: () => void;
+  printingRx?: boolean;
+  aiOpen?: boolean;
+  onToggleAI?: () => void;
+  docsOpen?: boolean;
+  onToggleDocs?: () => void;
+  onToggleShortcuts?: () => void;
 }
 
 export interface CaseSheetEditorRef {
@@ -138,27 +139,7 @@ export interface CaseSheetEditorRef {
   toggleVoiceScribe: () => void;
 }
 
-/** Accented section card wrapper */
-const SectionCard: React.FC<{ children: React.ReactNode; className?: string; accentColor?: string }> = ({ children, className, accentColor = 'border-primary/30' }) => (
-  <div className={cn(
-    'relative rounded-lg border bg-card/50 backdrop-blur-[2px] p-4 transition-all duration-200',
-    'border-l-[3px]',
-    accentColor,
-    className
-  )}>
-    {children}
-  </div>
-);
-
-/** Accented label */
-const AccentLabel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-  <Label className={cn('border-l-2 border-primary/40 pl-2 text-sm font-medium', className)}>
-    {children}
-  </Label>
-);
-
-/** Vital sign input with icon */
-const VitalInput: React.FC<{
+const VitalMetricCard: React.FC<{
   icon: React.ReactNode;
   label: string;
   value: string;
@@ -169,12 +150,18 @@ const VitalInput: React.FC<{
 }> = ({ icon, label, value, onChange, placeholder, unit, normal }) => {
   const isNormal = normal && value ? normal(value) : undefined;
   return (
-    <div className="relative">
-      <div className="flex items-center gap-1.5 mb-1">
+    <div className="rounded-lg border border-border/70 bg-background p-2.5">
+      <div className="flex items-center gap-1.5 mb-1.5">
         <span className="text-muted-foreground">{icon}</span>
         <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
         {isNormal !== undefined && (
-          <span className={cn('h-1.5 w-1.5 rounded-full ml-auto', isNormal ? 'bg-scoring-excellent' : 'bg-scoring-average')} />
+          <span
+            className={cn(
+              'h-1.5 w-1.5 rounded-full ml-auto',
+              isNormal ? 'bg-emerald-500' : 'bg-amber-500',
+            )}
+            title={isNormal ? 'Within reference range' : 'Outside reference range'}
+          />
         )}
       </div>
       <div className="relative">
@@ -182,143 +169,14 @@ const VitalInput: React.FC<{
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="h-8 text-sm pr-8 bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
+          className="min-h-[40px] lg:min-h-[32px] h-8 text-sm pr-10 tabular-nums bg-background border-border/70 focus-visible:ring-emerald-500/25 focus-visible:border-emerald-500"
         />
-        {unit && <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground/60">{unit}</span>}
-      </div>
-    </div>
-  );
-};
-
-/**
- * Module-scope stable DropCard. We keep a single component identity for the
- * lifetime of the module so React never unmounts SectionDropZone (and the
- * Textareas inside) just because the parent re-rendered. The latest enabled
- * flag and drop handler are read from a ref populated by the parent on each
- * render — see `dropCardCtxRef` inside CaseSheetEditor.
- */
-type DropCardCtx = { enabled: boolean; onFiles: (section: string, files: File[]) => void | Promise<void> };
-const dropCardCtxRef: { current: DropCardCtx } = { current: { enabled: false, onFiles: () => {} } };
-const stableDropCard: React.FC<{ section: string; label: string; accentColor?: string; className?: string; children: React.ReactNode }> = ({ section, label, accentColor, className, children }) => (
-  <SectionDropZone section={section} sectionLabel={label} enabled={dropCardCtxRef.current.enabled} onFiles={dropCardCtxRef.current.onFiles}>
-    <SectionCard accentColor={accentColor} className={className}>{children}</SectionCard>
-  </SectionDropZone>
-);
-
-/** Module-scope ScribeButton: hoisted out of the render body so its
- * component identity is stable across renders (an inline component
- * expression defined inside CaseSheetEditor would get a fresh identity
- * every render, causing React to unmount/remount it and lose hook state,
- * which was the root cause of "Rendered more hooks than during the
- * previous render" when opening the prescription dialog). */
-const ScribeButton: React.FC<{
-  section: ScribeSection;
-  className?: string;
-  activeSection: ScribeSection | null;
-  isTranscribing: boolean;
-  isRecording: boolean;
-  recordingDuration: number;
-  onScribeClick: (section: ScribeSection) => void;
-}> = ({ section, className, activeSection, isTranscribing, isRecording, recordingDuration, onScribeClick }) => {
-  const isActive = activeSection === section;
-
-  if (isTranscribing && isActive) {
-    return (
-      <Button variant="ghost" size="icon" className={cn('h-7 w-7', className)} disabled>
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-      </Button>
-    );
-  }
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={cn('h-7 w-7 relative', className)}
-      onClick={() => onScribeClick(section)}
-    >
-      {isActive && isRecording ? (
-        <div className="relative">
-          {/* Pulse ring for recording */}
-          <motion.span
-            className="absolute inset-0 rounded-full bg-destructive/20"
-            animate={{ scale: [1, 1.8, 1], opacity: [0.6, 0, 0.6] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          />
-          <Square className="h-3.5 w-3.5 text-destructive fill-destructive relative z-10" />
-          <span className="absolute -top-1.5 -right-2 text-[9px] text-destructive font-bold tabular-nums">
-            {recordingDuration}s
+        {unit && (
+          <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground/70 pointer-events-none">
+            {unit}
           </span>
-        </div>
-      ) : (
-        <Mic className={cn('h-3.5 w-3.5', isActive ? 'text-destructive' : 'text-muted-foreground hover:text-primary')} />
-      )}
-    </Button>
-  );
-};
-
-/** Module-scope SectionToolbar (see ScribeButton comment above for why this
- * must not be defined inline inside CaseSheetEditor). Template picker +
- * upload chips for a SOAP section. */
-const SectionToolbar: React.FC<{
-  section: string;
-  field: keyof CaseSheetData;
-  caseSheet: CaseSheetData;
-  onUpdate: (updates: Partial<CaseSheetData>) => void;
-  onUploadClick: (section: string) => void;
-}> = ({ section, field, caseSheet, onUpdate, onUploadClick }) => {
-  const snippets = SECTION_TEMPLATES[section] || [];
-  const insert = (snippet: string) => {
-    const current = (caseSheet as any)[field];
-    if (Array.isArray(current)) {
-      onUpdate({ [field]: [...current, snippet] } as any);
-    } else {
-      const text = (current as string) || '';
-      onUpdate({ [field]: text ? `${text}\n${snippet}` : snippet } as any);
-    }
-  };
-  return (
-    <div className="flex items-center gap-0.5">
-      {snippets.length > 0 && (
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-6 px-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:text-primary"
-              title="Insert template"
-            >
-              <FileText className="h-3 w-3 mr-1" />Template
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72 p-1.5" align="end">
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground px-2 py-1">
-              Quick templates
-            </div>
-            <div className="flex flex-col gap-0.5">
-              {snippets.map((s, i) => (
-                <button
-                  key={i}
-                  onClick={() => insert(s)}
-                  className="text-left text-xs px-2 py-1.5 rounded hover:bg-muted/60 transition-colors"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </PopoverContent>
-        </Popover>
-      )}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="h-6 px-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground hover:text-primary"
-        title="Attach file to this section"
-        onClick={() => onUploadClick(section)}
-      >
-        <Paperclip className="h-3 w-3 mr-1" />Upload
-        <SectionAttachmentCount caseSheetId={caseSheet.id} section={section} />
-      </Button>
+        )}
+      </div>
     </div>
   );
 };
@@ -345,101 +203,165 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
   setShowLabOrder: externalSetShowLabOrder,
   onActiveTabChange,
   onStartConsultationScribe,
+  onGoHome,
+  onGoProfile,
+  onOpenHistory,
+  onOpenIntake,
+  onOpenPackageConsents,
+  onPrintLatestRx,
+  printingRx,
+  aiOpen,
+  onToggleAI,
+  docsOpen,
+  onToggleDocs,
+  onToggleShortcuts,
 }, ref) => {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
-  const { watermarkSettings, clinicName, clinicLogoUrl } = useClinicWatermarkSettings(clinicId);
   const [autosaveFailed, setAutosaveFailed] = useState(false);
-  // A signed / completed sheet opens read-only; the treating doctor unlocks it with their password.
+
+  const { watermarkSettings, clinicName, clinicLogoUrl } = useClinicWatermarkSettings(clinicId);
+
+  // Signed / completed sheets open read-only until unlocked with doctor password
   const isFinalised = caseSheet.status === 'signed' || caseSheet.status === 'completed';
   const [unlocked, setUnlocked] = useState(false);
   const locked = isFinalised && !unlocked;
   const signedById = (caseSheet as any).signed_by as string | undefined;
+
   const { data: signedByName } = useQuery({
     queryKey: ['case-sheet-signed-by', signedById],
     enabled: Boolean(signedById),
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('full_name').eq('id', signedById!).maybeSingle();
+      const { data } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', signedById!)
+        .maybeSingle();
       return data?.full_name ?? null;
     },
   });
 
   const lastSavedSnapshotRef = React.useRef<string | null>(null);
   const [internalShowQuickRx, setInternalShowQuickRx] = useState(false);
-  const [quickRxInitialTab, setQuickRxInitialTab] = useState<'saved' | 'template' | 'ai' | 'voice' | 'manual' | undefined>(undefined);
+  const [quickRxInitialTab, setQuickRxInitialTab] = useState<
+    'saved' | 'template' | 'ai' | 'voice' | 'manual' | undefined
+  >(undefined);
   const [internalShowLabOrder, setInternalShowLabOrder] = useState(false);
   const sectionUploadInputRef = React.useRef<HTMLInputElement | null>(null);
   const [uploadSection, setUploadSection] = useState<string | null>(null);
   const [showScanRx, setShowScanRx] = useState(false);
   const [showBcaCapture, setShowBcaCapture] = useState(false);
-  const [activeTab, setActiveTab] = useState('subjective');
-
-  // Deep-link via ?tab=consent etc (once on mount)
-  const [searchParams] = useSearchParams();
-  useEffect(() => {
-    const t = searchParams.get('tab');
-    if (t) setActiveTab(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Notify parent when active tab changes
-  React.useEffect(() => {
-    onActiveTabChange?.(activeTab);
-  }, [activeTab, onActiveTabChange]);
+  const [showBcaHistory, setShowBcaHistory] = useState(false);
+  const [showHeaderBcaUpload, setShowHeaderBcaUpload] = useState(false);
+  const [showHeaderVitals, setShowHeaderVitals] = useState(false);
   const [showDigitalTwin, setShowDigitalTwin] = useState(false);
+  const [showCapturePhoto, setShowCapturePhoto] = useState(false);
+  const [mobileStepOpen, setMobileStepOpen] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [isExtractingBca, setIsExtractingBca] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+
+  // Navigation state (section + sub-tab) with legacy ?tab= support
+  const [searchParams] = useSearchParams();
+  const initialNav = React.useMemo(() => resolveTabAlias(searchParams.get('tab')), [searchParams]);
+  const [activeSection, setActiveSection] = useState<DermaSectionId>(initialNav.section);
+  const [subTabs, setSubTabs] = useState<Partial<Record<DermaSectionId, string>>>(() => ({
+    ...DEFAULT_SUBTAB,
+    ...(initialNav.subTab ? { [initialNav.section]: initialNav.subTab } : {}),
+  }));
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const activeSubTab = subTabs[activeSection] || DEFAULT_SUBTAB[activeSection];
+
+  const handleNavigateSection = React.useCallback(
+    (section: DermaSectionId, subTab?: string) => {
+      setActiveSection(section);
+      if (subTab) {
+        setSubTabs((prev) => ({ ...prev, [section]: subTab }));
+      }
+      setMobileNavOpen(false);
+    },
+    [],
+  );
+
+  const handleSubTabChange = React.useCallback(
+    (subTabId: string) => {
+      setSubTabs((prev) => ({ ...prev, [activeSection]: subTabId }));
+    },
+    [activeSection],
+  );
+
+  useEffect(() => {
+    onActiveTabChange?.(toLegacyTabKey(activeSection, activeSubTab));
+  }, [activeSection, activeSubTab, onActiveTabChange]);
+
   const [questionnaireData, setQuestionnaireData] = useState<any>(null);
   const [questionnaireApplied, setQuestionnaireApplied] = useState(false);
 
-  // Intake answers flow straight into Subjective (only fills empty fields; never overwrites clinician notes)
   const applyQuestionnaire = () => {
-                  const updates: Partial<typeof caseSheet> = {};
-                  const responses = questionnaireData.responses || questionnaireData.form_data;
-                  const sections = questionnaireData.template_sections || questionnaireData.sections;
-                  if (responses && sections) {
-                    const mapped = mapIntakeToSoap(responses, sections);
-                    for (const [key, value] of Object.entries(mapped)) {
-                      if (value && !(caseSheet as any)[key]) (updates as any)[key] = value;
-                    }
-                  }
-                  const soap = questionnaireData.soap_notes?.subjective;
-                  if (soap) {
-                    if (soap.chief_complaint && !caseSheet.chief_complaint && !updates.chief_complaint) updates.chief_complaint = soap.chief_complaint;
-                    if (soap.history_of_present_illness && !caseSheet.history_of_present_illness && !updates.history_of_present_illness) updates.history_of_present_illness = soap.history_of_present_illness;
-                    if (soap.past_medical_history && !caseSheet.past_medical_history && !updates.past_medical_history) updates.past_medical_history = soap.past_medical_history;
-                    if (soap.family_history && !caseSheet.family_history && !updates.family_history) updates.family_history = soap.family_history;
-                    if (soap.social_history && !caseSheet.social_history && !updates.social_history) updates.social_history = soap.social_history;
-                  }
-                  if (!sections && responses?.chief_complaint && !caseSheet.chief_complaint && !updates.chief_complaint) updates.chief_complaint = String(responses.chief_complaint);
-                  if (Object.keys(updates).length > 0) onUpdate(updates);
-                  setQuestionnaireApplied(true);
+    if (!questionnaireData) return;
+    const updates: Partial<typeof caseSheet> = {};
+    const responses = questionnaireData.responses || questionnaireData.form_data;
+    const sections = questionnaireData.template_sections || questionnaireData.sections;
+    if (responses && sections) {
+      const mapped = mapIntakeToSoap(responses, sections);
+      for (const [key, value] of Object.entries(mapped)) {
+        if (value && !(caseSheet as any)[key]) (updates as any)[key] = value;
+      }
+    }
+    const soap = questionnaireData.soap_notes?.subjective;
+    if (soap) {
+      if (soap.chief_complaint && !caseSheet.chief_complaint && !updates.chief_complaint)
+        updates.chief_complaint = soap.chief_complaint;
+      if (
+        soap.history_of_present_illness &&
+        !caseSheet.history_of_present_illness &&
+        !updates.history_of_present_illness
+      )
+        updates.history_of_present_illness = soap.history_of_present_illness;
+      if (
+        soap.past_medical_history &&
+        !caseSheet.past_medical_history &&
+        !updates.past_medical_history
+      )
+        updates.past_medical_history = soap.past_medical_history;
+      if (soap.family_history && !caseSheet.family_history && !updates.family_history)
+        updates.family_history = soap.family_history;
+      if (soap.social_history && !caseSheet.social_history && !updates.social_history)
+        updates.social_history = soap.social_history;
+    }
+    if (!sections && responses?.chief_complaint && !caseSheet.chief_complaint && !updates.chief_complaint) {
+      updates.chief_complaint = String(responses.chief_complaint);
+    }
+    if (Object.keys(updates).length > 0) onUpdate(updates);
+    setQuestionnaireApplied(true);
   };
+
   useEffect(() => {
-    if (questionnaireData?.status === 'submitted' && !questionnaireApplied && !locked) applyQuestionnaire();
+    if (questionnaireData?.status === 'submitted' && !questionnaireApplied && !locked) {
+      applyQuestionnaire();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionnaireData?.id, questionnaireData?.status]);
+
   const labCounts = useLabOrderCounts(patientId, caseSheet.id);
   const { locked: panelsLocked, toggle: togglePanelLock } = usePanelLock();
   const { uploadDocument, isUploading: isBcaUploading } = useDocumentUpload();
   const queryClient = useQueryClient();
 
-  // Education auto-trigger
   const eduTrigger = useEducationAutoTrigger({
     clinicId,
     patientId,
     caseSheetId: caseSheet.id,
     primaryDiagnosis: caseSheet.primary_diagnosis || undefined,
-    proceduresPlanned: Array.isArray(caseSheet.procedures_planned) ? caseSheet.procedures_planned.join(', ') : (caseSheet.procedures_planned || undefined),
+    proceduresPlanned: Array.isArray(caseSheet.procedures_planned)
+      ? caseSheet.procedures_planned.join(', ')
+      : caseSheet.procedures_planned || undefined,
   });
 
-  const [isExtractingBca, setIsExtractingBca] = useState(false);
-  const [showBcaHistory, setShowBcaHistory] = useState(false);
-  const [showHeaderBcaUpload, setShowHeaderBcaUpload] = useState(false);
-  const [showHeaderVitals, setShowHeaderVitals] = useState(false);
-  const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
-  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
-
-  // Load BCA reports linked to this case sheet (latest first)
+  // Load BCA reports linked to this case sheet
   const { data: bcaRowsForSheet = [] } = useBcaReportsByCaseSheet(caseSheet.id);
   const latestBca: BcaReportRow | null = bcaRowsForSheet[0] ?? null;
   const updateBcaMut = useUpdateBcaReport();
@@ -468,20 +390,17 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
           case_sheet_id: caseSheet.id,
           session_id: sessionId,
           document_id: documentId,
-          ...await bcaSource(fileUrl),
+          ...(await bcaSource(fileUrl)),
           file_type: fileType,
         },
       });
       if (error) throw error;
-      if (data?.report) {
-        toast.success('BCA report extracted');
-      }
+      if (data?.report) toast.success('BCA report extracted');
     } catch (e: any) {
       console.error('BCA extraction failed', e);
       toast.error(e?.message || 'BCA extraction failed');
     } finally {
       setIsExtractingBca(false);
-      // refresh list either way (the row was inserted with placeholder status)
       queryClient.invalidateQueries({ queryKey: ['bca_reports', 'case_sheet', caseSheet.id] });
       queryClient.invalidateQueries({ queryKey: ['bca_reports', 'patient', patientId] });
     }
@@ -489,9 +408,11 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
 
   const handleBcaCapture = async (file: File) => {
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-    const result = await uploadDocument(file, {
-      patientId, doctorId, sessionId, caseSheetId: caseSheet.id, clinicId,
-    }, 'bca_report');
+    const result = await uploadDocument(
+      file,
+      { patientId, doctorId, sessionId, caseSheetId: caseSheet.id, clinicId },
+      'bca_report',
+    );
     if (result?.file_url) {
       await runBcaExtraction(result.id, result.file_url, isPdf ? 'pdf' : 'image');
     }
@@ -521,38 +442,42 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     toast.success('Vitals updated from BCA');
   };
 
-
-  // Use external state if provided, otherwise use internal
-  // Whether these are controlled (external) or uncontrolled (internal) is
-  // decided once, on mount, and never re-evaluated afterwards. Re-deriving
-  // this every render from `externalShowQuickRx !== undefined` let a parent
-  // that starts with the prop `undefined` and later passes a real boolean
-  // flip the source of truth mid-lifetime, which is a classic contributor to
-  // "Rendered more hooks than during the previous render" once combined with
-  // any conditional hook usage further down the tree.
+  // Controlled/uncontrolled dialog states decided once on mount
   const isQuickRxControlledRef = React.useRef(externalShowQuickRx !== undefined);
   const isLabOrderControlledRef = React.useRef(externalShowLabOrder !== undefined);
 
-  const showQuickRx = isQuickRxControlledRef.current ? (externalShowQuickRx ?? false) : internalShowQuickRx;
-  const setShowQuickRx = isQuickRxControlledRef.current ? (externalSetShowQuickRx ?? setInternalShowQuickRx) : setInternalShowQuickRx;
-  const showLabOrder = isLabOrderControlledRef.current ? (externalShowLabOrder ?? false) : internalShowLabOrder;
-  const setShowLabOrder = isLabOrderControlledRef.current ? (externalSetShowLabOrder ?? setInternalShowLabOrder) : setInternalShowLabOrder;
+  const showQuickRx = isQuickRxControlledRef.current
+    ? (externalShowQuickRx ?? false)
+    : internalShowQuickRx;
+  const setShowQuickRx = isQuickRxControlledRef.current
+    ? (externalSetShowQuickRx ?? setInternalShowQuickRx)
+    : setInternalShowQuickRx;
+  const showLabOrder = isLabOrderControlledRef.current
+    ? (externalShowLabOrder ?? false)
+    : internalShowLabOrder;
+  const setShowLabOrder = isLabOrderControlledRef.current
+    ? (externalSetShowLabOrder ?? setInternalShowLabOrder)
+    : setInternalShowLabOrder;
 
-  const openQuickRx = React.useCallback((mode?: 'saved' | 'template' | 'ai' | 'voice' | 'manual') => {
-    // 'manual' maps to template tab (user can build via empty fields). Others pass through.
-    setQuickRxInitialTab(mode);
-    setShowQuickRx(true);
-  }, [setShowQuickRx]);
+  const openQuickRx = React.useCallback(
+    (mode?: 'saved' | 'template' | 'ai' | 'voice' | 'manual') => {
+      setQuickRxInitialTab(mode);
+      setShowQuickRx(true);
+    },
+    [setShowQuickRx],
+  );
 
   // Latest prescription for print + Rx tab
   const [latestPrescription, setLatestPrescription] = useState<PrintPrescription | null>(null);
-  React.useEffect(() => {
+  useEffect(() => {
     let cancelled = false;
     (async () => {
       if (!patientId || !doctorId) return;
       const { data } = await supabase
         .from('prescriptions')
-        .select('id, prescription_number, created_at, source_type, medications, procedures, prescription_html, session_id, prescription_metadata')
+        .select(
+          'id, prescription_number, created_at, source_type, medications, procedures, prescription_html, session_id, prescription_metadata',
+        )
         .eq('patient_id', patientId)
         .eq('doctor_id', doctorId)
         .order('created_at', { ascending: false })
@@ -560,7 +485,10 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
       if (cancelled || !data) return;
       const rows = data as any[];
       const raw = (sessionId && rows.find((r) => r.session_id === sessionId)) || rows[0] || null;
-      if (!raw) { setLatestPrescription(null); return; }
+      if (!raw) {
+        setLatestPrescription(null);
+        return;
+      }
       const meta = (raw.prescription_metadata || {}) as any;
       setLatestPrescription({
         id: raw.id,
@@ -574,12 +502,14 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
         follow_up: meta.follow_up || meta.followUp || null,
       });
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [patientId, doctorId, sessionId, showQuickRx]);
 
   // Lab orders for print
   const [printLabOrders, setPrintLabOrders] = useState<PrintLabOrder[]>([]);
-  React.useEffect(() => {
+  useEffect(() => {
     let cancelled = false;
     (async () => {
       if (!patientId || !caseSheet.id) return;
@@ -592,16 +522,17 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
       if (cancelled || !data) return;
       setPrintLabOrders(data as any);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [patientId, caseSheet.id, labCounts.total]);
 
-
-  const patientAge = patientInfo.birth_date 
+  const patientAge = patientInfo.birth_date
     ? differenceInYears(new Date(), new Date(patientInfo.birth_date))
     : null;
 
-  // Never populate a different visit's intake into this appointment.
-  React.useEffect(() => {
+  // Poll pre-visit questionnaire for this appointment only
+  useEffect(() => {
     let cancelled = false;
     setQuestionnaireData(null);
     const checkQuestionnaire = async () => {
@@ -620,58 +551,56 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
             .maybeSingle();
           data = res.data;
         }
-        if (data && !cancelled) {
-          setQuestionnaireData(data);
-        }
-      } catch {}
+        if (data && !cancelled) setQuestionnaireData(data);
+      } catch {
+        // Ignore transient questionnaire polling errors
+      }
     };
     checkQuestionnaire();
-    const refresh = () => { if (document.visibilityState === 'visible') void checkQuestionnaire(); };
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void checkQuestionnaire();
+    };
     const poll = setInterval(refresh, 15000);
     document.addEventListener('visibilitychange', refresh);
-    return () => { cancelled = true; clearInterval(poll); document.removeEventListener('visibilitychange', refresh); };
+    return () => {
+      cancelled = true;
+      clearInterval(poll);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [appointmentId, tokenId, patientId, clinicId]);
 
   // Voice scribe integration
-  const { 
-    state: scribeState, 
-    activeSection, 
+  const {
+    activeSection: scribeActiveSection,
     recordingDuration,
-    startRecording, 
+    startRecording,
     stopRecording,
     cancelRecording,
     isRecording,
-    isTranscribing
+    isTranscribing,
   } = useVoiceCaseSheet({
     onTranscription: (section, text) => {
       const currentValue = (caseSheet as any)[section] || '';
       const newValue = currentValue ? `${currentValue}\n${text}` : text;
       onUpdate({ [section]: newValue });
     },
-    onError: (error) => {
-      toast.error(error);
-    }
+    onError: (error) => toast.error(error),
   });
 
-  // NOTE: no deps array — handleSave/handleSign close over the latest `caseSheet`
-  // prop on every render. With a stale deps array the ref would keep pointing at
-  // the first render's closure, so the Consultation Scribe "Apply" would save the
-  // pre-scribe case sheet and drop the freshly merged fields.
   useImperativeHandle(ref, () => ({
-    save: async () => { await handleSave(); },
+    save: async () => {
+      await handleSave();
+    },
     sign: handleSign,
     toggleVoiceScribe: () => {
       const section: ScribeSection = 'chief_complaint';
-      if (isRecording) {
-        stopRecording();
-      } else {
-        startRecording(section);
-      }
-    }
+      if (isRecording) stopRecording();
+      else startRecording(section);
+    },
   }));
 
   const handleScribeClick = (section: ScribeSection) => {
-    if (isRecording && activeSection === section) {
+    if (isRecording && scribeActiveSection === section) {
       stopRecording();
     } else if (isRecording) {
       cancelRecording();
@@ -691,13 +620,39 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     e.target.value = '';
     if (!file || !uploadSection) return;
     try {
-      await uploadDocument(file, { patientId, doctorId, sessionId, caseSheetId: caseSheet.id, clinicId }, `case_sheet_${uploadSection}`);
-      queryClient.invalidateQueries({ queryKey: sectionAttachmentsQueryKey(caseSheet.id, uploadSection) });
+      await uploadDocument(
+        file,
+        { patientId, doctorId, sessionId, caseSheetId: caseSheet.id, clinicId },
+        `case_sheet_${uploadSection}`,
+      );
+      queryClient.invalidateQueries({
+        queryKey: sectionAttachmentsQueryKey(caseSheet.id, uploadSection),
+      });
       toast.success(`Attached to ${uploadSection.replace(/_/g, ' ')}`);
-    } catch (err) {
+    } catch {
       toast.error('Upload failed');
     } finally {
       setUploadSection(null);
+    }
+  };
+
+  const handleClinicalPhotoCapture = async (file: File) => {
+    try {
+      let targetSheetId = sheetIdRef.current || caseSheet.id;
+      if (!targetSheetId && !locked) {
+        targetSheetId = await handleSave({ silent: true });
+      }
+      await uploadDocument(
+        file,
+        { patientId, doctorId, sessionId, caseSheetId: targetSheetId, clinicId },
+        'case_sheet_skin_examination',
+      );
+      queryClient.invalidateQueries({
+        queryKey: sectionAttachmentsQueryKey(targetSheetId, 'skin_examination'),
+      });
+      toast.success('Clinical photo attached to Examination');
+    } catch {
+      toast.error('Could not attach photo');
     }
   };
 
@@ -708,8 +663,14 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     }
     for (const file of files) {
       try {
-        await uploadDocument(file, { patientId, doctorId, sessionId, caseSheetId: caseSheet.id, clinicId }, `case_sheet_${section}`);
-        queryClient.invalidateQueries({ queryKey: sectionAttachmentsQueryKey(caseSheet.id, section) });
+        await uploadDocument(
+          file,
+          { patientId, doctorId, sessionId, caseSheetId: caseSheet.id, clinicId },
+          `case_sheet_${section}`,
+        );
+        queryClient.invalidateQueries({
+          queryKey: sectionAttachmentsQueryKey(caseSheet.id, section),
+        });
         toast.success(`Attached ${file.name}`);
       } catch {
         toast.error(`Failed to upload ${file.name}`);
@@ -717,37 +678,44 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     }
   };
 
-  // Stabilize DropCard identity across renders to prevent the SectionDropZone
-  // (and the Textarea children inside it) from unmounting on every keystroke,
-  // which was stealing focus from the inputs. We use a ref to access the
-  // latest enabled/onFiles without redefining the component each render.
-  dropCardCtxRef.current = { enabled: !!caseSheet.id, onFiles: handleSectionDrop };
-  const DropCard = stableDropCard;
-
   const buildCaseSheetPayload = () => ({
-    patient_id: patientId, doctor_id: doctorId, clinic_id: clinicId || null,
-    token_id: tokenId || null, session_id: sessionId || null,
-    visit_type: caseSheet.visit_type, chief_complaint: caseSheet.chief_complaint,
+    patient_id: patientId,
+    doctor_id: doctorId,
+    clinic_id: clinicId || null,
+    token_id: tokenId || null,
+    session_id: sessionId || null,
+    visit_type: caseSheet.visit_type,
+    chief_complaint: caseSheet.chief_complaint,
     history_of_present_illness: caseSheet.history_of_present_illness,
-    past_medical_history: caseSheet.past_medical_history, family_history: caseSheet.family_history,
-    social_history: caseSheet.social_history, review_of_systems: caseSheet.review_of_systems,
-    vital_signs: caseSheet.vital_signs, general_examination: caseSheet.general_examination,
-    skin_examination: caseSheet.skin_examination, dermatological_findings: caseSheet.dermatological_findings,
-    primary_diagnosis: caseSheet.primary_diagnosis, differential_diagnoses: caseSheet.differential_diagnoses,
-    icd_codes: caseSheet.icd_codes, severity_assessment: caseSheet.severity_assessment,
-    scoring_instruments: caseSheet.scoring_instruments || null, treatment_plan: caseSheet.treatment_plan,
-    procedures_planned: caseSheet.procedures_planned, medications_prescribed: caseSheet.medications_prescribed,
-    investigations_ordered: caseSheet.investigations_ordered, patient_education: caseSheet.patient_education,
-    follow_up_date: caseSheet.follow_up_date, follow_up_instructions: caseSheet.follow_up_instructions,
+    past_medical_history: caseSheet.past_medical_history,
+    family_history: caseSheet.family_history,
+    social_history: caseSheet.social_history,
+    review_of_systems: caseSheet.review_of_systems,
+    vital_signs: caseSheet.vital_signs,
+    general_examination: caseSheet.general_examination,
+    skin_examination: caseSheet.skin_examination,
+    dermatological_findings: caseSheet.dermatological_findings,
+    primary_diagnosis: caseSheet.primary_diagnosis,
+    differential_diagnoses: caseSheet.differential_diagnoses,
+    icd_codes: caseSheet.icd_codes,
+    severity_assessment: caseSheet.severity_assessment,
+    scoring_instruments: caseSheet.scoring_instruments || null,
+    treatment_plan: caseSheet.treatment_plan,
+    procedures_planned: caseSheet.procedures_planned,
+    medications_prescribed: caseSheet.medications_prescribed,
+    investigations_ordered: caseSheet.investigations_ordered,
+    patient_education: caseSheet.patient_education,
+    follow_up_date: caseSheet.follow_up_date,
+    follow_up_instructions: caseSheet.follow_up_instructions,
     special_remarks: (caseSheet as any).special_remarks ?? null,
-    ai_report_summary: caseSheet.ai_report_summary, ai_diagnosis_summary: caseSheet.ai_diagnosis_summary,
-    ai_recommendations: caseSheet.ai_recommendations, status: caseSheet.status,
+    ai_report_summary: caseSheet.ai_report_summary,
+    ai_diagnosis_summary: caseSheet.ai_diagnosis_summary,
+    ai_recommendations: caseSheet.ai_recommendations,
+    status: caseSheet.status,
     scribe_transcript: caseSheet.scribe_transcript,
     bca_report: caseSheet.bca_report ?? null,
   });
 
-  // Tracks the real row id even before React state has caught up, so a second
-  // save (manual or autosave) can never insert a duplicate row.
   const sheetIdRef = React.useRef<string | undefined>(caseSheet.id);
   if (caseSheet.id) sheetIdRef.current = caseSheet.id;
   const inFlightSaveRef = React.useRef<Promise<string | undefined> | null>(null);
@@ -759,7 +727,6 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
       setAutosaveFailed(false);
       const caseSheetPayload: Record<string, any> = buildCaseSheetPayload();
       if (isFinalised && unlocked) {
-        // Re-signed in the name of the doctor who reopened and edited it.
         const { data: userData } = await supabase.auth.getUser();
         if (userData?.user?.id) {
           caseSheetPayload.signed_by = userData.user.id;
@@ -770,10 +737,17 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
       const existingId = sheetIdRef.current || caseSheet.id;
       let isNewSheet = false;
       if (existingId) {
-        const { error } = await supabase.from('derma_case_sheets').update(caseSheetPayload as any).eq('id', existingId);
+        const { error } = await supabase
+          .from('derma_case_sheets')
+          .update(caseSheetPayload as any)
+          .eq('id', existingId);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from('derma_case_sheets').insert(caseSheetPayload as any).select().single();
+        const { data, error } = await supabase
+          .from('derma_case_sheets')
+          .insert(caseSheetPayload as any)
+          .select()
+          .single();
         if (error) throw error;
         if (data) {
           isNewSheet = true;
@@ -814,11 +788,23 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
       }
       const sheetId = sheetIdRef.current;
       if (sheetId && (caseSheet.treatment_plan || caseSheet.procedures_planned) && !caseSheet.counselling_content) {
-        supabase.functions.invoke('generate-counselling-content', {
-          body: { case_sheet_id: sheetId, diagnosis: caseSheet.primary_diagnosis, treatment_plan: caseSheet.treatment_plan, procedures_planned: caseSheet.procedures_planned, patient_name: patientInfo.full_name }
-        }).then(({ data }) => {
-          if (data?.counselling_content) { onUpdate({ counselling_content: data.counselling_content }); toast.success('Counselling content generated'); }
-        }).catch(() => {});
+        supabase.functions
+          .invoke('generate-counselling-content', {
+            body: {
+              case_sheet_id: sheetId,
+              diagnosis: caseSheet.primary_diagnosis,
+              treatment_plan: caseSheet.treatment_plan,
+              procedures_planned: caseSheet.procedures_planned,
+              patient_name: patientInfo.full_name,
+            },
+          })
+          .then(({ data }) => {
+            if (data?.counselling_content) {
+              onUpdate({ counselling_content: data.counselling_content });
+              toast.success('Counselling content generated');
+            }
+          })
+          .catch(() => {});
       }
       return sheetIdRef.current;
     } catch (error: any) {
@@ -831,10 +817,13 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
   };
 
   const handleSave = async (opts?: { silent?: boolean }): Promise<string | undefined> => {
-    if (locked) return undefined; // a signed sheet is read-only until unlocked
-    // Serialise saves: wait for any in-flight save so the row id is known first.
+    if (locked) return undefined;
     if (inFlightSaveRef.current) {
-      try { await inFlightSaveRef.current; } catch { /* the caller below reports its own failure */ }
+      try {
+        await inFlightSaveRef.current;
+      } catch {
+        // Prior save failed; proceed with fresh save attempt
+      }
     }
     const pending = performSave(opts);
     inFlightSaveRef.current = pending;
@@ -873,34 +862,34 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     }
   };
 
-  // Records that this sheet was opened (once per sheet per browser session).
   useEffect(() => {
     if (!caseSheet.id) return;
     logCaseSheetView({ caseSheetId: caseSheet.id, patientId, clinicId });
   }, [caseSheet.id, patientId, clinicId]);
 
-
-  // ---- Autosave -------------------------------------------------------------
-  // Every edit is persisted automatically ~2s after typing stops, so a case
-  // sheet is never lost because the doctor forgot to press Save.
+  // Autosave ~2s after typing stops
   const saveRef = React.useRef(handleSave);
   saveRef.current = handleSave;
   const snapshot = JSON.stringify(buildCaseSheetPayload());
   const hasContent = Boolean(
-    caseSheet.chief_complaint || caseSheet.history_of_present_illness || caseSheet.skin_examination ||
-    caseSheet.general_examination || caseSheet.primary_diagnosis || caseSheet.treatment_plan ||
-    caseSheet.follow_up_instructions
+    caseSheet.chief_complaint ||
+      caseSheet.history_of_present_illness ||
+      caseSheet.skin_examination ||
+      caseSheet.general_examination ||
+      caseSheet.primary_diagnosis ||
+      caseSheet.treatment_plan ||
+      caseSheet.follow_up_instructions ||
+      (caseSheet as any).special_remarks,
   );
 
   useEffect(() => {
     if (lastSavedSnapshotRef.current === null) {
-      // First render: treat whatever came from the DB as already saved.
       lastSavedSnapshotRef.current = snapshot;
       return;
     }
     if (lastSavedSnapshotRef.current === snapshot) return;
     if (!caseSheet.id && !hasContent) return;
-    if (locked) return; // never autosave a signed sheet
+    if (locked) return;
     setDirty(true);
     const timer = setTimeout(() => {
       saveRef.current({ silent: true }).catch(() => {});
@@ -910,8 +899,9 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
 
   const handleCloseSheet = async () => {
     if (!locked && (dirty || lastSavedSnapshotRef.current !== snapshot)) {
-
-      try { await saveRef.current({ silent: true }); } catch { /* keep the sheet open on failure */ 
+      try {
+        await saveRef.current({ silent: true });
+      } catch {
         toast.error('Could not save the case sheet — please try Save again');
         return;
       }
@@ -919,35 +909,37 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     onClose?.();
   };
 
-
-
   const handleApplyAISummary = (data: {
-    diagnosis: string; differentials: string[]; findings: string; recommendations: string[];
-    aiSummary: string; chiefComplaint?: string; historyOfPresentIllness?: string;
-    treatmentPlan?: string; severityAssessment?: string;
+    diagnosis: string;
+    differentials: string[];
+    findings: string;
+    recommendations: string[];
+    aiSummary: string;
+    chiefComplaint?: string;
+    historyOfPresentIllness?: string;
+    treatmentPlan?: string;
+    severityAssessment?: string;
   }) => {
     const updates: Partial<typeof caseSheet> = {
       primary_diagnosis: data.diagnosis || caseSheet.primary_diagnosis,
-      differential_diagnoses: data.differentials.length > 0 ? data.differentials : caseSheet.differential_diagnoses,
+      differential_diagnoses:
+        data.differentials.length > 0 ? data.differentials : caseSheet.differential_diagnoses,
       severity_assessment: data.severityAssessment || caseSheet.severity_assessment,
-      skin_examination: data.findings ? `${caseSheet.skin_examination || ''}\n\n[AI Findings]: ${data.findings}`.trim() : caseSheet.skin_examination,
+      skin_examination: data.findings
+        ? `${caseSheet.skin_examination || ''}\n\n[AI Findings]: ${data.findings}`.trim()
+        : caseSheet.skin_examination,
       chief_complaint: data.chiefComplaint || caseSheet.chief_complaint,
-      history_of_present_illness: data.historyOfPresentIllness || caseSheet.history_of_present_illness,
+      history_of_present_illness:
+        data.historyOfPresentIllness || caseSheet.history_of_present_illness,
       treatment_plan: data.treatmentPlan || caseSheet.treatment_plan,
-      ai_report_summary: data.aiSummary ? { summary: data.aiSummary, generated_at: new Date().toISOString() } : caseSheet.ai_report_summary,
-      ai_recommendations: data.recommendations.length > 0 ? data.recommendations : caseSheet.ai_recommendations,
+      ai_report_summary: data.aiSummary
+        ? { summary: data.aiSummary, generated_at: new Date().toISOString() }
+        : caseSheet.ai_report_summary,
+      ai_recommendations:
+        data.recommendations.length > 0 ? data.recommendations : caseSheet.ai_recommendations,
     };
     onUpdate(updates);
   };
-
-  // Tab accent colors
-  const tabAccentMap: Record<string, string> = {
-    subjective: 'border-l-primary/40',
-    objective: 'border-l-category-skin/40',
-    assessment: 'border-l-category-medicine/40',
-    plan: 'border-l-scoring-good/40',
-  };
-  const currentAccent = tabAccentMap[activeTab] || 'border-l-primary/30';
 
   const handlePrint = React.useCallback(async () => {
     const prev = document.title;
@@ -958,9 +950,13 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     const lang = getDocLanguage();
     if (root && lang !== 'en') {
       const t = toast.loading('Translating case sheet…');
-      try { undoTranslate = await translateElement(root, lang); }
-      catch (e: any) { toast.error(e?.message || 'Translation failed — printing in English'); }
-      finally { toast.dismiss(t); }
+      try {
+        undoTranslate = await translateElement(root, lang);
+      } catch (e: any) {
+        toast.error(e?.message || 'Translation failed — printing in English');
+      } finally {
+        toast.dismiss(t);
+      }
     }
     document.body.classList.add('printing-case-sheet');
     const restore = () => {
@@ -975,54 +971,6 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     }, 6000);
     setTimeout(() => window.print(), 50);
   }, [caseSheet.case_sheet_number, patientInfo.full_name]);
-
-  const handleWhatsAppShare = React.useCallback(async () => {
-    if (!patientInfo.phone?.trim()) {
-      toast.error('Patient has no phone number on file');
-      return;
-    }
-    setIsSendingWhatsApp(true);
-    const toastId = toast.loading('Sending Case Sheet PDF via WhatsApp…');
-    try {
-      const { sendCaseSheetOnWhatsApp, shortWhatsAppReason } = await import('@/lib/casesheets/caseSheetPdf');
-      const cs: any = caseSheet;
-      const lines: string[] = [
-        `Hi ${patientInfo.full_name}, here is your case sheet${cs.case_sheet_number ? ` (#${cs.case_sheet_number})` : ''} from your consultation on ${new Date(cs.created_at || Date.now()).toLocaleDateString('en-IN')}.`,
-      ];
-      if (createdByDoctorName) lines.push(`Doctor: Dr. ${String(createdByDoctorName).replace(/^Dr\.?\s*/i, '')}`);
-      if (cs.chief_complaint) lines.push(`Complaint: ${cs.chief_complaint}`);
-      if (cs.primary_diagnosis) lines.push(`Diagnosis: ${cs.primary_diagnosis}`);
-      const meds = (latestPrescription?.medications || []).map((m: any) =>
-        [m.name || m.medicine_name || m.brand_name, m.dosage || m.strength, m.frequency, m.duration].filter(Boolean).join(' · ')).filter(Boolean);
-      if (meds.length) lines.push('', 'Medicines:', ...meds.map((m: any, i: number) => `${i + 1}. ${m}`));
-      if (latestPrescription?.instructions) lines.push('', `Instructions: ${latestPrescription.instructions}`);
-      if (cs.treatment_plan) lines.push('', `Plan: ${cs.treatment_plan}`);
-      if (cs.follow_up_date) lines.push(`Follow-up: ${new Date(cs.follow_up_date).toLocaleDateString('en-IN')}${cs.follow_up_instructions ? ` — ${cs.follow_up_instructions}` : ''}`);
-      lines.push('', 'Please find your complete Case Sheet attached as a PDF.');
-      const summaryText = lines.join('\n');
-
-      const res = await sendCaseSheetOnWhatsApp({
-        caseSheetId: caseSheet.id,
-        caseSheetNumber: caseSheet.case_sheet_number,
-        patientPhone: patientInfo.phone,
-        patientName: patientInfo.full_name,
-        doctorName: createdByDoctorName,
-        clinicId,
-        summaryText,
-      });
-
-      if (res.whatsAppSent) {
-        toast.success('Case sheet PDF sent on WhatsApp', { id: toastId });
-      } else {
-        toast.error(`WhatsApp: ${shortWhatsAppReason(res.whatsAppError)}`, { id: toastId });
-      }
-    } catch (err: any) {
-      console.error('WhatsApp send error:', err);
-      toast.error(err?.message || 'Failed to send WhatsApp message', { id: toastId });
-    } finally {
-      setIsSendingWhatsApp(false);
-    }
-  }, [caseSheet, patientInfo.phone, patientInfo.full_name, createdByDoctorName, latestPrescription, clinicId]);
 
   const handleDownloadPdf = React.useCallback(async () => {
     setIsDownloadingPdf(true);
@@ -1040,162 +988,129 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
     }
   }, [caseSheet.case_sheet_number, patientInfo.full_name, handlePrint, clinicId]);
 
+  // Section status metadata for sidebar indicators & progress meter
+  const scribeTabMap: Record<string, DermaSectionId> = {
+    chief_complaint: 'notes',
+    history_of_present_illness: 'notes',
+    past_medical_history: 'notes',
+    family_history: 'notes',
+    social_history: 'notes',
+    general_examination: 'objective',
+    skin_examination: 'objective',
+    primary_diagnosis: 'assessment',
+    differential_diagnoses: 'assessment',
+    treatment_plan: 'plan',
+    patient_education: 'plan',
+    follow_up_instructions: 'plan',
+  };
+  const liveSection = isRecording && scribeActiveSection ? scribeTabMap[scribeActiveSection] : null;
+  const scoringCount = Object.keys(caseSheet.scoring_instruments || {}).length;
+
+  const hasNotes = Boolean(
+    caseSheet.chief_complaint?.trim() ||
+      caseSheet.history_of_present_illness?.trim() ||
+      caseSheet.past_medical_history?.trim(),
+  );
+  const hasObjective = Boolean(
+    caseSheet.skin_examination?.trim() ||
+      caseSheet.general_examination?.trim() ||
+      Object.values(caseSheet.vital_signs || {}).some(Boolean) ||
+      latestBca,
+  );
+  const hasAssessment = Boolean(
+    caseSheet.primary_diagnosis?.trim() ||
+      caseSheet.differential_diagnoses?.length ||
+      caseSheet.severity_assessment?.trim() ||
+      scoringCount > 0,
+  );
+  const hasPlan = Boolean(
+    caseSheet.treatment_plan?.trim() ||
+      caseSheet.patient_education?.trim() ||
+      caseSheet.follow_up_date ||
+      caseSheet.follow_up_instructions?.trim(),
+  );
+
+  const coreFlags = [hasNotes, hasObjective, hasAssessment, hasPlan];
+  const completedCoreCount = coreFlags.filter(Boolean).length;
+
+  const sectionMeta: Partial<Record<DermaSectionId, SectionStatusMeta>> = {
+    overview: { hasData: true },
+    notes: { hasData: hasNotes, isLive: liveSection === 'notes' },
+    objective: { hasData: hasObjective, isLive: liveSection === 'objective' },
+    assessment: {
+      hasData: hasAssessment,
+      isLive: liveSection === 'assessment',
+      badgeCount: scoringCount > 0 ? scoringCount : undefined,
+      badgeTone: 'success',
+    },
+    plan: { hasData: hasPlan, isLive: liveSection === 'plan' },
+    rx: { hasData: Boolean(latestPrescription) },
+    counselling: { hasData: Boolean(caseSheet.counselling_content) },
+    diagnostics: {
+      badgeCount: labCounts.pending > 0 ? labCounts.pending : labCounts.completed > 0 ? labCounts.completed : undefined,
+      badgeTone: labCounts.pending > 0 ? 'warning' : 'success',
+    },
+  };
+
+  const sectionConfig = DERMA_SECTIONS.find((s) => s.id === activeSection) || DERMA_SECTIONS[0];
+
+  const fieldProps = {
+    caseSheet,
+    onUpdate,
+    onUploadClick: handleUploadClick,
+    onFilesDrop: handleSectionDrop,
+    activeSection: scribeActiveSection,
+    isTranscribing,
+    isRecording,
+    recordingDuration,
+    onScribeClick: handleScribeClick,
+  };
+
   return (
-    <div className="h-full flex flex-col relative">
-      {/* Patient summary bar — compact single row */}
-      <div className="border-b bg-card px-4 py-1.5 flex items-center gap-2 flex-nowrap overflow-hidden">
-        {/* Identity */}
-        <div className="flex items-center gap-2 min-w-0">
-          <Avatar className="h-7 w-7 shrink-0">
-            {patientInfo.avatar_url && (
-              <AvatarImage src={patientInfo.avatar_url} alt={patientInfo.full_name} />
-            )}
-            <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-medium">
-              {patientInfo.full_name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-semibold text-sm truncate">{patientInfo.full_name}</span>
-            {patientAge !== null && <span className="text-xs text-muted-foreground">{patientAge}y</span>}
-            {patientInfo.gender && <span className="text-xs text-muted-foreground">·{patientInfo.gender}</span>}
-            {caseSheet.case_sheet_number && (
-              <Badge variant="outline" className="text-[10px] h-[18px] px-1.5">{caseSheet.case_sheet_number}</Badge>
-            )}
-            {procedureName && (
-              <Badge variant="secondary" className="text-[10px] h-[18px] px-1.5 bg-primary/10 text-primary">
-                <Scissors className="h-3 w-3 mr-0.5" />{procedureName}
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        {/* Allergies & conditions */}
-        {(patientInfo.allergies?.length > 0 || patientInfo.medical_conditions?.length > 0) && (
-          <div className="flex flex-wrap gap-1 min-w-0">
-            {patientInfo.allergies?.map((allergy, i) => (
-              <Badge key={`a-${i}`} variant="destructive" className="text-[10px] h-[18px] px-1.5">
-                <AlertTriangle className="h-3 w-3 mr-0.5" />{allergy}
-              </Badge>
-            ))}
-            {patientInfo.medical_conditions?.map((condition, i) => (
-              <Badge key={`c-${i}`} variant="secondary" className="text-[10px] h-[18px] px-1.5">
-                <Heart className="h-3 w-3 mr-0.5" />{condition}
-              </Badge>
-            ))}
-          </div>
-        )}
-
-        {/* Icon-only action buttons */}
-        <div className="ml-auto flex items-center gap-0.5 shrink-0">
-          {onStartConsultationScribe && (
-            <Button
-              variant="default" size="sm"
-              onClick={onStartConsultationScribe}
-              title="Voice Scribe (Ctrl+M)"
-              className="h-9 px-3 gap-1.5 bg-scoring-excellent hover:bg-scoring-excellent/90 text-white shadow-md hover:shadow-lg transition-all rounded-full font-semibold"
-            >
-              <Mic className="h-4 w-4" />
-              <span className="text-xs">Scribe</span>
-            </Button>
-          )}
-          <Button
-            variant="ghost" size="icon"
-            onClick={togglePanelLock}
-            title={panelsLocked ? 'Side panels locked — click to unlock auto open/close' : 'Lock side panels (stops auto open/close)'}
-            className={cn(
-              'h-7 w-7',
-              panelsLocked && 'bg-scoring-average/10 text-scoring-average hover:bg-scoring-average/20'
-            )}
-          >
-            {panelsLocked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
-          </Button>
-          <Button
-            variant="ghost" size="icon"
-            onClick={() => setShowHeaderBcaUpload(true)}
-            title="Upload BCA Report"
-            className="h-7 w-7"
-          >
-            <Scale className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="ghost" size="icon"
-            onClick={() => setShowHeaderVitals(true)}
-            title="Capture Vitals"
-            className="h-7 w-7 text-scoring-poor hover:bg-scoring-poor/10"
-          >
-            <HeartPulse className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="ghost" size="icon"
-            onClick={() => setShowLabOrder(true)}
-            title="Lab Tests (Ctrl+L)"
-            className="h-7 w-7"
-          >
-            <FlaskConical className="h-3.5 w-3.5" />
-          </Button>
-          <DocLanguageSelect className="mx-1" />
-          <ManualReportShareModal
-            analysisId={caseSheet.id}
-            analysisType="case_sheet"
-            patientId={patientId || patientInfo?.id}
-            clinicId={clinicId}
-            patientName={patientInfo.full_name}
-            patientPhone={patientInfo.phone}
-            variant="ghost"
-            size="icon"
-            iconOnly
-            className="h-7 w-7 text-scoring-excellent hover:bg-scoring-excellent/10"
-          />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleDownloadPdf}
-            disabled={isDownloadingPdf}
-            title="Download Case Sheet as PDF"
-            className="h-7 w-7"
-          >
-            {isDownloadingPdf ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-          </Button>
-          <Button
-            variant="ghost" size="icon"
-            onClick={() => handlePrint()}
-            title="Print"
-            className="h-7 w-7"
-          >
-            <Printer className="h-3.5 w-3.5" />
-          </Button>
-
-          {/* Save status */}
-          <span
-            className={cn(
-              'ml-1 hidden sm:inline text-[10px] font-medium whitespace-nowrap',
-              autosaveFailed ? 'text-destructive' : saving || dirty ? 'text-scoring-average' : 'text-muted-foreground'
-            )}
-            title={autosaveFailed ? 'Automatic saving failed — use Save' : undefined}
-          >
-            {autosaveFailed
-              ? 'Not saved'
-              : saving
-                ? 'Saving…'
-                : dirty
-                  ? 'Saving shortly…'
-                  : lastSavedAt
-                    ? `Saved ${lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                    : 'Saved'}
-          </span>
-
-          {onClose && (
-            <Button
-              variant="ghost" size="icon"
-              onClick={() => { void handleCloseSheet(); }}
-              title="Save & close case sheet"
-              className="h-7 w-7 ml-1 text-muted-foreground hover:text-destructive"
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          )}
-        </div>
-      </div>
+    <div className="h-full flex flex-col min-h-0 bg-background">
+      {/* Unified Top Workspace Bar */}
+      <DermaSheetTopBar
+        patientInfo={patientInfo}
+        patientAge={patientAge}
+        caseSheetNumber={caseSheet.case_sheet_number}
+        status={caseSheet.status || 'in_progress'}
+        isFinalised={isFinalised}
+        locked={locked}
+        procedureName={procedureName}
+        saving={saving}
+        dirty={dirty}
+        autosaveFailed={autosaveFailed}
+        lastSavedAt={lastSavedAt}
+        isDownloadingPdf={isDownloadingPdf}
+        aiOpen={aiOpen}
+        rightPanelOpen={aiOpen}
+        primaryDiagnosis={caseSheet.primary_diagnosis}
+        panelsLocked={panelsLocked}
+        printingRx={printingRx}
+        hasCaseSheetId={Boolean(caseSheet.id)}
+        onOpenMobileNav={() => setMobileNavOpen(true)}
+        onGoHome={onGoHome}
+        onGoProfile={onGoProfile}
+        onClose={onClose ? () => void handleCloseSheet() : undefined}
+        onSave={() => void handleSave()}
+        onSign={() => void handleSign()}
+        onPrint={() => void handlePrint()}
+        onDownloadPdf={() => void handleDownloadPdf()}
+        onOpenQuickRx={() => setShowQuickRx(true)}
+        onOpenLabOrder={() => setShowLabOrder(true)}
+        onCapturePhoto={() => setShowCapturePhoto(true)}
+        onToggleAI={onToggleAI}
+        onToggleRightPanel={onToggleAI}
+        onStartScribe={onStartConsultationScribe}
+        onOpenShare={() => setShowShareModal(true)}
+        onOpenHistory={onOpenHistory}
+        onOpenIntake={onOpenIntake}
+        onOpenPackageConsents={onOpenPackageConsents}
+        onPrintLatestRx={onPrintLatestRx}
+        onOpenVitals={() => setShowHeaderVitals(true)}
+        onOpenBcaUpload={() => setShowHeaderBcaUpload(true)}
+        onTogglePanelLock={togglePanelLock}
+      />
 
       {locked && (
         <SignedSheetLockBar
@@ -1207,101 +1122,112 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
         />
       )}
 
-      {/* Vitals mini-strip (read-only feel, full edit in Objective tab) */}
+      {/* Workspace Body: Left Navigation & Vitals Rail + Center SOAP Canvas (+ 3rd Column Journey/AI on xl+) */}
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        {/* Desktop & Laptop Collapsible Sidebar (Vitals + SOAP Nav) */}
+        <div className="hidden lg:flex h-full shrink-0">
+          <DermaSheetSidebar
+            activeSection={activeSection}
+            onSelectSection={(sec) => handleNavigateSection(sec)}
+            sectionMeta={sectionMeta}
+            completedCoreCount={completedCoreCount}
+            totalCoreCount={coreFlags.length}
+            collapsed={sidebarCollapsed}
+            onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+            onOpenRecords={onToggleDocs}
+            recordsOpen={docsOpen}
+            onToggleShortcuts={onToggleShortcuts}
+            vitalSigns={(caseSheet.vital_signs as Record<string, any>) || {}}
+            onUpdateVitals={(patch) =>
+              onUpdate({ vital_signs: { ...((caseSheet.vital_signs as any) || {}), ...patch } })
+            }
+            onOpenExtendedVitals={() => setShowHeaderVitals(true)}
+            locked={locked}
+          />
+        </div>
 
-      <div className="hidden md:flex items-center gap-4 border-b bg-muted/20 px-4 py-1 text-xs">
-        <div className="flex items-center gap-1.5">
-          <HeartPulse className="h-3.5 w-3.5 text-scoring-poor" />
-          <span className="text-muted-foreground">BP</span>
-          <span className="font-medium tabular-nums">{(caseSheet.vital_signs as any)?.bp || '—'}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Activity className="h-3.5 w-3.5 text-scoring-good" />
-          <span className="text-muted-foreground">Pulse</span>
-          <span className="font-medium tabular-nums">{(caseSheet.vital_signs as any)?.pulse || '—'}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Thermometer className="h-3.5 w-3.5 text-scoring-average" />
-          <span className="text-muted-foreground">Temp</span>
-          <span className="font-medium tabular-nums">{(caseSheet.vital_signs as any)?.temperature || '—'}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Wind className="h-3.5 w-3.5 text-scoring-excellent" />
-          <span className="text-muted-foreground">SpO₂</span>
-          <span className="font-medium tabular-nums">{(caseSheet.vital_signs as any)?.spo2 || '—'}</span>
-        </div>
-        {createdByDoctorName && (
-          <span className="text-[11px] text-muted-foreground truncate">· Dr. {createdByDoctorName}</span>
-        )}
-        <Button
-          variant="ghost" size="sm"
-          className="ml-auto h-6 px-2 text-[11px] text-primary hover:bg-primary/10"
-          onClick={() => setActiveTab('objective')}
-        >
-          Edit in Objective →
-        </Button>
-      </div>
-
-      {/* AI Report Summary — slim chip strip */}
-      <div className="border-b bg-card/60 px-3 py-2">
-        <AIReportSummary patientId={patientId} caseSheet={caseSheet} onApplyToSheet={handleApplyAISummary} />
-        
-        {questionnaireData && !questionnaireApplied && (
-          <div className="mt-2 p-3 rounded-lg bg-scoring-excellent/10 border border-scoring-excellent/30">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-medium text-scoring-excellent">
-                <ClipboardList className="h-4 w-4" />
-                Pre-visit questionnaire available
-              </div>
-              <Button
-                size="sm" variant="outline"
-                className="text-xs border-scoring-excellent/40 text-scoring-excellent hover:bg-scoring-excellent/10"
-                onClick={applyQuestionnaire}
-              >
-                <Sparkles className="h-3 w-3 mr-1" />
-                Auto-populate SOAP
-              </Button>
+        {/* Tablet & Mobile Navigation Drawer */}
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetContent side="left" className="w-[290px] p-0 flex flex-col">
+            <SheetHeader className="px-4 py-3 bg-[#0a0a0a] text-white border-b border-emerald-500/20 text-left">
+              <SheetTitle className="text-sm font-semibold text-emerald-400">
+                Vitals &amp; Case Sheet
+              </SheetTitle>
+            </SheetHeader>
+            <div className="flex-1 min-h-0">
+              <DermaSheetSidebar
+                activeSection={activeSection}
+                onSelectSection={(sec) => handleNavigateSection(sec)}
+                sectionMeta={sectionMeta}
+                completedCoreCount={completedCoreCount}
+                totalCoreCount={coreFlags.length}
+                collapsed={false}
+                onToggleCollapse={() => {}}
+                onOpenRecords={() => {
+                  setMobileNavOpen(false);
+                  onToggleDocs?.();
+                }}
+                recordsOpen={docsOpen}
+                onToggleShortcuts={() => {
+                  setMobileNavOpen(false);
+                  onToggleShortcuts?.();
+                }}
+                vitalSigns={(caseSheet.vital_signs as Record<string, any>) || {}}
+                onUpdateVitals={(patch) =>
+                  onUpdate({ vital_signs: { ...((caseSheet.vital_signs as any) || {}), ...patch } })
+                }
+                onOpenExtendedVitals={() => {
+                  setMobileNavOpen(false);
+                  setShowHeaderVitals(true);
+                }}
+                locked={locked}
+                inDrawer
+              />
             </div>
-          </div>
-        )}
-        
-        {questionnaireApplied && (
-          <div className="mt-2 p-2 rounded-lg bg-scoring-excellent/5 border border-scoring-excellent/20">
-            <div className="flex items-center gap-2 text-xs text-scoring-excellent">
-              <Check className="h-3 w-3" />
-              Questionnaire data applied to SOAP notes
-            </div>
-          </div>
-        )}
+          </SheetContent>
+        </Sheet>
 
-        {questionnaireData && <SubmittedIntakeSummary intake={questionnaireData} />}
-        <PreconsultPhotosPanel appointmentId={appointmentId} clinicId={clinicId} />
-        <PreVisitAIIntakePanel appointmentId={appointmentId || tokenId} />
-        
-        {caseSheet.ai_diagnosis_summary && !caseSheet.ai_report_summary && (
-          <div className="mt-2 p-3 rounded-lg bg-primary/5 border border-primary/20">
-            <div className="flex items-center gap-2 text-sm font-medium text-primary">
-              <Sparkles className="h-4 w-4" />
-              AI Summary
-            </div>
-            <p className="text-sm mt-1 text-muted-foreground">{caseSheet.ai_diagnosis_summary}</p>
-          </div>
-        )}
-      </div>
+        {/* Main Scrollable Clinical Canvas */}
+        <ScrollArea className="flex-1 min-h-0 bg-muted/20 dark:bg-background">
+          <fieldset
+            disabled={locked}
+            className={cn(
+              'min-w-0 w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-5 pb-24 md:py-7',
+              activeSection === 'admin' && activeSubTab === 'billing' ? 'max-w-6xl' : 'max-w-4xl',
+              locked && 'opacity-85',
+            )}
+          >
+            {/* A. PATIENT OVERVIEW */}
+            {activeSection === 'overview' && (
+              <PatientOverviewSection
+                patientId={patientId}
+                patientInfo={patientInfo}
+                patientAge={patientAge}
+                caseSheet={caseSheet}
+                createdByDoctorName={createdByDoctorName}
+                procedureName={procedureName}
+                procedureCategory={procedureCategory}
+                appointmentId={appointmentId}
+                tokenId={tokenId}
+                clinicId={clinicId}
+                locked={locked}
+                questionnaireData={questionnaireData}
+                questionnaireApplied={questionnaireApplied}
+                onApplyQuestionnaire={applyQuestionnaire}
+                onApplyAISummary={handleApplyAISummary}
+                onUpdate={onUpdate}
+                onNavigateSection={handleNavigateSection}
+              />
+            )}
 
-      {/* SOAP Workspace — full-screen content + fixed bottom workflow nav */}
-      <div className="flex-1 flex flex-col min-h-0 bg-background">
-        {/* Map active scribe section → SOAP tab for live status */}
+            {/* B. CLINICAL NOTES */}
+            {activeSection === 'notes' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                />
 
-
-        <div className="flex-1 flex flex-col min-w-0 min-h-0">
-        <ScrollArea className="flex-1 min-h-0">
-          <fieldset disabled={locked} className={cn('min-w-0 min-h-0', locked && 'opacity-80')}>
-          <AnimatedTabContent tabKey={activeTab} className="p-4 space-y-4">
-
-            {/* Subjective */}
-            {activeTab === 'subjective' && (
-              <>
                 {!eduTrigger.dismissed && eduTrigger.matched.length > 0 && (
                   <EducationAutoTriggerBanner
                     matched={eduTrigger.matched}
@@ -1310,573 +1236,1117 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
                     sending={eduTrigger.sending}
                   />
                 )}
-                <DropCard section="chief_complaint" label="Chief Complaint" accentColor={currentAccent}>
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Chief Complaint</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="chief_complaint" field="chief_complaint" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="chief_complaint" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
+
+                <ClinicalFieldGroup
+                  section="chief_complaint"
+                  field="chief_complaint"
+                  label="Chief Complaint"
+                  description="Patient's primary reason for consultation and duration."
+                  required
+                  {...fieldProps}
+                >
+                  <Textarea
+                    disableVoice
                     value={caseSheet.chief_complaint}
                     onChange={(e) => onUpdate({ chief_complaint: e.target.value })}
-                    placeholder="Patient's main reason for visit… 🎤 Use voice scribe to dictate"
-                    className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 focus:scale-[1.002] transition-all duration-200"
+                    placeholder="e.g., Recurrent inflammatory acne over cheeks and forehead for 6 months..."
+                    className="min-h-[84px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
                   />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="chief_complaint" />
-                </DropCard>
-                <DropCard section="history_of_present_illness" label="History of Present Illness" accentColor={currentAccent}>
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>History of Present Illness</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="history_of_present_illness" field="history_of_present_illness" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="history_of_present_illness" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
+                </ClinicalFieldGroup>
+
+                <ClinicalFieldGroup
+                  section="history_of_present_illness"
+                  field="history_of_present_illness"
+                  label="History of Present Illness"
+                  description="Onset, progression, aggravating/relieving factors, and prior treatments."
+                  {...fieldProps}
+                >
+                  <Textarea
+                    disableVoice
                     value={caseSheet.history_of_present_illness}
                     onChange={(e) => onUpdate({ history_of_present_illness: e.target.value })}
-                    placeholder="Detailed history of current condition…"
-                    className="min-h-[100px] bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 focus:scale-[1.002] transition-all duration-200"
+                    placeholder="Describe chronological symptom progression, triggers, OTC or prescribed topicals tried..."
+                    className="min-h-[130px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
                   />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="history_of_present_illness" />
-                </DropCard>
-                <div className="grid grid-cols-2 gap-3">
-                  <DropCard section="past_medical_history" label="Past Medical History" accentColor={currentAccent}>
-                    <div className="flex items-center justify-between mb-2">
-                      <AccentLabel>Past Medical History</AccentLabel>
-                      <div className="flex items-center gap-1"><SectionToolbar section="past_medical_history" field="past_medical_history" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="past_medical_history" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                    </div>
-                    <Textarea disableVoice
+                </ClinicalFieldGroup>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <ClinicalFieldGroup
+                    section="past_medical_history"
+                    field="past_medical_history"
+                    label="Past Medical History"
+                    description="Systemic conditions, surgeries, hospitalizations."
+                    {...fieldProps}
+                  >
+                    <Textarea
+                      disableVoice
                       value={caseSheet.past_medical_history}
                       onChange={(e) => onUpdate({ past_medical_history: e.target.value })}
-                      placeholder="Previous conditions, surgeries…"
-                      className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
+                      placeholder="Diabetes, thyroid disorders, PCOS, prior dermatological procedures..."
+                      className="min-h-[96px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
                     />
-                    <SectionAttachments caseSheetId={caseSheet.id} section="past_medical_history" />
-                  </DropCard>
-                  <DropCard section="family_history" label="Family History" accentColor={currentAccent}>
-                    <div className="flex items-center justify-between mb-2">
-                      <AccentLabel>Family History</AccentLabel>
-                      <div className="flex items-center gap-1"><SectionToolbar section="family_history" field="family_history" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="family_history" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                    </div>
-                    <Textarea disableVoice
+                  </ClinicalFieldGroup>
+
+                  <ClinicalFieldGroup
+                    section="family_history"
+                    field="family_history"
+                    label="Family History"
+                    description="Hereditary skin, hair, or atopic conditions."
+                    {...fieldProps}
+                  >
+                    <Textarea
+                      disableVoice
                       value={caseSheet.family_history}
                       onChange={(e) => onUpdate({ family_history: e.target.value })}
-                      placeholder="Relevant family medical history…"
-                      className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
+                      placeholder="Family history of atopy, psoriasis, vitiligo, androgenetic alopecia..."
+                      className="min-h-[96px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
                     />
-                    <SectionAttachments caseSheetId={caseSheet.id} section="family_history" />
-                  </DropCard>
+                  </ClinicalFieldGroup>
                 </div>
-                <DropCard section="social_history" label="Social History" accentColor={currentAccent}>
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Social History</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="social_history" field="social_history" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="social_history" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
+
+                <ClinicalFieldGroup
+                  section="social_history"
+                  field="social_history"
+                  label="Social & Lifestyle History"
+                  description="Occupation, sun exposure, skincare routine, smoking/alcohol, diet."
+                  {...fieldProps}
+                >
+                  <Textarea
+                    disableVoice
                     value={caseSheet.social_history}
                     onChange={(e) => onUpdate({ social_history: e.target.value })}
-                    placeholder="Occupation, lifestyle factors…"
-                    className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
+                    placeholder="Occupation, outdoor UV exposure, current cleanser/sunscreen, lifestyle factors..."
+                    className="min-h-[84px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
                   />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="social_history" />
-                </DropCard>
-              </>
-            )}
+                </ClinicalFieldGroup>
 
-            {/* Objective */}
-            {activeTab === 'objective' && (
-              <>
-                <BcaReportCard
-                  report={latestBca}
-                  onChange={handleBcaCardChange}
-                  onCapture={() => setShowBcaCapture(true)}
-                  onReExtract={handleBcaReExtract}
-                  onSyncVitals={handleBcaSyncVitals}
-                  onOpenHistory={() => setShowBcaHistory(true)}
-                  extracting={isExtractingBca}
-                  uploading={isBcaUploading}
-                />
-
-                {/* Redesigned Vital Signs */}
-                <SectionCard accentColor="border-l-category-skin/40">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Activity className="h-4 w-4 text-category-skin" />
-                    <span className="text-sm font-semibold">Vital Signs</span>
-                  </div>
-                  <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
-                    <VitalInput
-                      icon={<HeartPulse className="h-3.5 w-3.5" />}
-                      label="BP"
-                      value={(caseSheet.vital_signs as any)?.bp || ''}
-                      onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, bp: v } })}
-                      placeholder="120/80"
-                      unit="mmHg"
-                      normal={(v) => { const [s] = v.split('/').map(Number); return s >= 90 && s <= 140; }}
-                    />
-                    <VitalInput
-                      icon={<Heart className="h-3.5 w-3.5" />}
-                      label="Pulse"
-                      value={(caseSheet.vital_signs as any)?.pulse || ''}
-                      onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, pulse: v } })}
-                      placeholder="72"
-                      unit="bpm"
-                      normal={(v) => { const n = Number(v); return n >= 60 && n <= 100; }}
-                    />
-                    <VitalInput
-                      icon={<Thermometer className="h-3.5 w-3.5" />}
-                      label="Temp"
-                      value={(caseSheet.vital_signs as any)?.temperature || ''}
-                      onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, temperature: v } })}
-                      placeholder="98.6"
-                      unit="°F"
-                      normal={(v) => { const n = Number(v); return n >= 97 && n <= 99.5; }}
-                    />
-                    <VitalInput
-                      icon={<Wind className="h-3.5 w-3.5" />}
-                      label="SpO2"
-                      value={(caseSheet.vital_signs as any)?.spo2 || ''}
-                      onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, spo2: v } })}
-                      placeholder="98"
-                      unit="%"
-                      normal={(v) => Number(v) >= 95}
-                    />
-                    <VitalInput
-                      icon={<Scale className="h-3.5 w-3.5" />}
-                      label="Weight"
-                      value={(caseSheet.vital_signs as any)?.weight || ''}
-                      onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, weight: v } })}
-                      placeholder="70"
-                      unit="kg"
-                      normal={() => true}
-                    />
-                    <VitalInput
-                      icon={<Activity className="h-3.5 w-3.5" />}
-                      label="BMI"
-                      value={(caseSheet.vital_signs as any)?.bmi || ''}
-                      onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, bmi: v } })}
-                      placeholder="22.5"
-                      unit="kg/m²"
-                      normal={(v) => { const n = Number(v); return n >= 18.5 && n <= 24.9; }}
-                    />
-                  </div>
-                </SectionCard>
-
-                <DropCard section="general_examination" label="General Examination" accentColor="border-l-category-skin/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>General Examination</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="general_examination" field="general_examination" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="general_examination" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
-                    value={caseSheet.general_examination}
-                    onChange={(e) => onUpdate({ general_examination: e.target.value })}
-                    placeholder="General appearance, consciousness, build…"
-                    className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
-                  />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="general_examination" />
-                </DropCard>
-
-                <DropCard section="skin_examination" label="Dermatological Examination" accentColor="border-l-category-skin/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Dermatological Examination</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="skin_examination" field="skin_examination" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="skin_examination" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
-                    value={caseSheet.skin_examination}
-                    onChange={(e) => onUpdate({ skin_examination: e.target.value })}
-                    placeholder="Detailed skin examination findings…"
-                    className="min-h-[150px] bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
-                  />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="skin_examination" />
-                </DropCard>
-              </>
-            )}
-
-            {/* Assessment */}
-            {activeTab === 'assessment' && (
-              <>
-                <CollapsibleSection
-                  title="Body Diagram"
-                  icon={<MapPinIcon className="h-5 w-5 text-primary" />}
-                  description="Tap the exact spot on the body, face, scalp, fingers or toes to cross-mark it"
-                  defaultExpanded={true}
+                <ClinicalFieldGroup
+                  label="Special Remarks"
+                  description="Doctor's private clinical observations — kept separate from diagnosis and printed before signature."
+                  caseSheet={caseSheet}
+                  onUpdate={onUpdate}
+                  showTemplates={false}
+                  showAttachments={false}
+                  showScribe={false}
                 >
-                  <BodyMapAnnotator patientId={patientId} doctorId={doctorId} sessionId={sessionId} />
-                </CollapsibleSection>
-
-                <DropCard section="primary_diagnosis" label="Primary Diagnosis" accentColor="border-l-category-medicine/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Primary Diagnosis</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="primary_diagnosis" field="primary_diagnosis" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="primary_diagnosis" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Input
-                    value={caseSheet.primary_diagnosis}
-                    onChange={(e) => onUpdate({ primary_diagnosis: e.target.value })}
-                    placeholder="Main diagnosis…"
-                    className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
+                  <Textarea
+                    disableVoice
+                    value={(caseSheet as any).special_remarks || ''}
+                    onChange={(e) => onUpdate({ special_remarks: e.target.value } as any)}
+                    placeholder="e.g., Patient prefers fragrance-free formulations; anxious regarding laser procedures..."
+                    className="min-h-[84px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
                   />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="primary_diagnosis" />
-                </DropCard>
-
-                <DropCard section="differential_diagnoses" label="Differential Diagnoses" accentColor="border-l-category-medicine/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Differential Diagnoses</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="differential_diagnoses" field="differential_diagnoses" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="differential_diagnoses" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
-                    value={caseSheet.differential_diagnoses?.join('\n') || ''}
-                    onChange={(e) => onUpdate({ differential_diagnoses: e.target.value.split('\n').filter(Boolean) })}
-                    placeholder="One diagnosis per line…"
-                    className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
-                  />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="differential_diagnoses" />
-                </DropCard>
-
-                <SectionCard accentColor="border-l-category-medicine/40">
-                  <AccentLabel>Severity Assessment</AccentLabel>
-                  <Textarea disableVoice
-                    value={caseSheet.severity_assessment}
-                    onChange={(e) => onUpdate({ severity_assessment: e.target.value })}
-                    placeholder="Mild / Moderate / Severe — with details…"
-                    className="mt-2 bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
-                  />
-                </SectionCard>
-              </>
-            )}
-
-            {/* Scoring — dedicated tab for clinical scoring instruments */}
-            {activeTab === 'scoring' && (
-              <>
-                <div className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
-                  Standardized dermatology scoring instruments — SCORAD, PASI, DLQI, MASI, IGA. Scores are stored with the case sheet and can be shared with the patient via WhatsApp.
-                </div>
-                <ScoringInstrumentPicker
-                  value={caseSheet.scoring_instruments || {}}
-                  onChange={(instruments) => onUpdate({ scoring_instruments: instruments })}
-                  readOnly={caseSheet.status === 'signed'}
-                  patientName={patientInfo.full_name}
-                  patientPhone={(patientInfo as any).phone}
-                />
-              </>
-            )}
-
-            {/* Plan */}
-            {activeTab === 'plan' && (
-              <>
-                {/* Floating action buttons */}
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" onClick={() => setShowQuickRx(true)} className="gap-1.5 border-primary/30 hover:bg-primary/5">
-                    <Pill className="h-3 w-3 text-primary" /> Quick Rx
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setShowScanRx(true)} className="gap-1.5 border-primary/30 hover:bg-primary/5">
-                    <FileText className="h-3 w-3 text-primary" /> Scan Rx
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setShowDigitalTwin(true)} className="gap-1.5 border-primary/30 hover:bg-primary/5">
-                    <ScanLine className="h-3 w-3 text-primary" /> Simulation
-                  </Button>
-                </div>
-                <DropCard section="treatment_plan" label="Treatment Plan" accentColor="border-l-scoring-good/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Treatment Plan</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="treatment_plan" field="treatment_plan" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="treatment_plan" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
-                    value={caseSheet.treatment_plan}
-                    onChange={(e) => onUpdate({ treatment_plan: e.target.value })}
-                    placeholder="Detailed treatment plan…"
-                    className="min-h-[100px] bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
-                  />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="treatment_plan" />
-                </DropCard>
-
-                <DropCard section="patient_education" label="Patient Education" accentColor="border-l-scoring-good/40">
-                  <div className="flex items-center justify-between mb-2">
-                    <AccentLabel>Patient Education</AccentLabel>
-                    <div className="flex items-center gap-1"><SectionToolbar section="patient_education" field="patient_education" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="patient_education" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                  </div>
-                  <Textarea disableVoice
-                    value={caseSheet.patient_education}
-                    onChange={(e) => onUpdate({ patient_education: e.target.value })}
-                    placeholder="Instructions and advice for patient…"
-                    className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all duration-200"
-                  />
-                  <SectionAttachments caseSheetId={caseSheet.id} section="patient_education" />
-                </DropCard>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <SectionCard accentColor="border-l-scoring-good/40">
-                    <AccentLabel>Follow-up Date</AccentLabel>
-                    <Input
-                      type="date"
-                      value={caseSheet.follow_up_date || ''}
-                      onChange={(e) => onUpdate({ follow_up_date: e.target.value })}
-                      className="mt-2 bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-                    />
-                  </SectionCard>
-                  <DropCard section="follow_up_instructions" label="Follow-up Instructions" accentColor="border-l-scoring-good/40">
-                    <div className="flex items-center justify-between mb-2">
-                      <AccentLabel>Follow-up Instructions</AccentLabel>
-                      <div className="flex items-center gap-1"><SectionToolbar section="follow_up_instructions" field="follow_up_instructions" caseSheet={caseSheet} onUpdate={onUpdate} onUploadClick={handleUploadClick} /><ScribeButton section="follow_up_instructions" activeSection={activeSection} isTranscribing={isTranscribing} isRecording={isRecording} recordingDuration={recordingDuration} onScribeClick={handleScribeClick} /></div>
-                    </div>
-                    <Input
-                      value={caseSheet.follow_up_instructions}
-                      onChange={(e) => onUpdate({ follow_up_instructions: e.target.value })}
-                      placeholder="When to return, warning signs…"
-                      className="bg-background/60 focus:bg-background focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all"
-                    />
-                    <SectionAttachments caseSheetId={caseSheet.id} section="follow_up_instructions" />
-                  </DropCard>
-                </div>
-
-
-                <CollapsibleSection
-                  title="Treatment Plans"
-                  icon={<TreatmentIcon className="h-5 w-5 text-primary" />}
-                  description="Structured treatment plans, procedures & packages"
-                  defaultExpanded={false}
-                >
-                  <PatientTreatmentPlans patientId={patientId} patientName={patientInfo.full_name} clinicId={clinicId} doctorId={doctorId} />
-                </CollapsibleSection>
-              </>
-            )}
-
-            {/* Prescription (Rx) */}
-            {activeTab === 'rx' && (
-              <RxTab
-                patientId={patientId}
-                patientName={patientInfo.full_name}
-                doctorId={doctorId}
-                sessionId={sessionId}
-                onOpenCreate={(mode) => openQuickRx(mode)}
-              />
-            )}
-
-            {/* Billing */}
-            {activeTab === 'billing' && (
-              <PatientBillingSheet patientId={patientId} caseSheetId={caseSheet?.id} clinicId={(caseSheet as any)?.clinic_id || clinicId} inline />
-            )}
-
-            {/* Counselling */}
-            {activeTab === 'counselling' && (
-              <InlineCounsellingTool
-                patientId={patientId}
-                doctorId={doctorId}
-                clinicId={(caseSheet as any)?.clinic_id || clinicId}
-                caseSheetId={caseSheet?.id}
-                diagnosis={caseSheet.primary_diagnosis}
-                proceduresPlanned={Array.isArray(caseSheet.procedures_planned) ? caseSheet.procedures_planned.map((p: any) => typeof p === 'string' ? p : p.name).join(', ') : ''}
-                procedureId={procedureId}
-                procedureName={procedureName}
-              />
-            )}
-
-            {/* AI Counselling */}
-            {activeTab === 'ai-counselling' && (
-              <CounsellingContentSection
-                caseSheetId={caseSheet?.id}
-                counsellingContent={caseSheet.counselling_content}
-                diagnosis={caseSheet.primary_diagnosis}
-                treatmentPlan={caseSheet.treatment_plan}
-                proceduresPlanned={Array.isArray(caseSheet.procedures_planned) ? caseSheet.procedures_planned.map((p: any) => typeof p === 'string' ? p : p.name).join(', ') : ''}
-                patientName={patientInfo.full_name}
-                onContentGenerated={(content) => onUpdate({ counselling_content: content })}
-              />
-            )}
-
-            {/* Consent */}
-            {activeTab === 'consent' && (
-              <ConsentTab
-                patientId={patientId}
-                patientName={patientInfo.full_name}
-                doctorId={doctorId}
-                appointmentId={appointmentId || tokenId}
-                procedureSessionId={procedureSessionId}
-                procedureId={procedureId}
-                procedureName={procedureName}
-                clinicId={clinicId}
-              />
-            )}
-
-            {/* Procedure */}
-            {activeTab === 'procedure' && procedureSessionId && (
-              <ProcedureTab
-                patientId={patientId} doctorId={doctorId} userId={doctorId} userRole="doctor"
-                procedureSessionId={procedureSessionId} caseSheetId={caseSheet.id}
-                procedureId={procedureId} procedureName={procedureName}
-                procedureCategory={procedureCategory} clinicId={clinicId}
-              />
-            )}
-
-            {/* Lab */}
-            {activeTab === 'lab' && labCounts.total > 0 && (
-              <LabResultsViewer patientId={patientId} caseSheetId={caseSheet.id} sessionId={sessionId} />
-            )}
-
-            {/* Clinic-uploaded templates */}
-            {activeTab === 'templates' && (
-              <ClinicTemplatesTab clinicId={clinicId} procedureId={procedureId} />
-            )}
-
-            {/* Clinic-defined questionnaire sections */}
-            {activeTab === 'questionnaires' && (
-              <ClinicQuestionnairesTab
-                clinicId={clinicId}
-                caseSheetId={caseSheet.id}
-                patientId={patientId}
-                procedureId={procedureId}
-              />
-            )}
-
-            {/* Patient Files & Historical Documents */}
-            {activeTab === 'patient-files' && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b">
-                  <div>
-                    <h3 className="font-semibold text-base flex items-center gap-2">
-                      <FolderOpen className="h-5 w-5 text-primary" />
-                      Patient Files & Historical Documents
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Access all uploaded documents, scanned historical case sheets, and reports tied to this patient.
-                    </p>
-                  </div>
-                </div>
-                <UploadedFilesTab patientId={patientId} />
+                </ClinicalFieldGroup>
               </div>
             )}
 
-            {/* Special Remarks — always the last section of the case sheet, on every tab */}
-            <SectionCard accentColor="border-l-primary/50" className="mt-6">
-              <AccentLabel>Special Remarks (doctor's notes — not part of diagnosis)</AccentLabel>
-              <p className="text-xs text-muted-foreground mt-1">Additional notes or specific observations. These are kept separate from the diagnosis and print as the last block before your signature.</p>
-              <Textarea disableVoice
-                value={(caseSheet as any).special_remarks || ''}
-                onChange={(e) => onUpdate({ special_remarks: e.target.value } as any)}
-                placeholder="e.g. Patient anxious about procedures, sensitive to fragrances…"
-                className="mt-2 min-h-[100px] bg-background/60 focus:bg-background"
-              />
-            </SectionCard>
-          </AnimatedTabContent>
+            {/* C. OBJECTIVE EXAMINATION */}
+            {activeSection === 'objective' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  activeSubTab={activeSubTab}
+                  onSubTabChange={handleSubTabChange}
+                  subTabs={[
+                    { id: 'exam', label: 'Vitals & Examination' },
+                    {
+                      id: 'bca',
+                      label: 'Body Composition (BCA)',
+                      badgeCount: latestBca ? 1 : undefined,
+                      badgeTone: 'success',
+                    },
+                  ]}
+                />
+
+                {activeSubTab === 'exam' && (
+                  <div className="space-y-5">
+                    {/* Vital Signs */}
+                    <section className="rounded-xl border border-border/70 bg-card p-4 sm:p-5 space-y-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <h2 className="text-[13px] font-medium text-foreground flex items-center gap-2">
+                            <Activity className="h-4 w-4 text-teal-700 dark:text-teal-400" />
+                            Vital Signs
+                          </h2>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            Baseline physiological measurements for this visit.
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowHeaderVitals(true)}
+                          className="h-7 px-2.5 text-xs gap-1.5"
+                        >
+                          <HeartPulse className="h-3.5 w-3.5 text-muted-foreground" />
+                          Extended Vitals
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                        <VitalMetricCard
+                          icon={<HeartPulse className="h-3.5 w-3.5" />}
+                          label="BP"
+                          value={(caseSheet.vital_signs as any)?.bp || ''}
+                          onChange={(v) => onUpdate({ vital_signs: { ...caseSheet.vital_signs, bp: v } })}
+                          placeholder="120/80"
+                          unit="mmHg"
+                          normal={(v) => {
+                            const [s] = v.split('/').map(Number);
+                            return s >= 90 && s <= 140;
+                          }}
+                        />
+                        <VitalMetricCard
+                          icon={<Heart className="h-3.5 w-3.5" />}
+                          label="Pulse"
+                          value={(caseSheet.vital_signs as any)?.pulse || ''}
+                          onChange={(v) =>
+                            onUpdate({ vital_signs: { ...caseSheet.vital_signs, pulse: v } })
+                          }
+                          placeholder="72"
+                          unit="bpm"
+                          normal={(v) => {
+                            const n = Number(v);
+                            return n >= 60 && n <= 100;
+                          }}
+                        />
+                        <VitalMetricCard
+                          icon={<Thermometer className="h-3.5 w-3.5" />}
+                          label="Temp"
+                          value={(caseSheet.vital_signs as any)?.temperature || ''}
+                          onChange={(v) =>
+                            onUpdate({ vital_signs: { ...caseSheet.vital_signs, temperature: v } })
+                          }
+                          placeholder="98.6"
+                          unit="°F"
+                          normal={(v) => {
+                            const n = Number(v);
+                            return n >= 97 && n <= 99.5;
+                          }}
+                        />
+                        <VitalMetricCard
+                          icon={<Wind className="h-3.5 w-3.5" />}
+                          label="SpO₂"
+                          value={(caseSheet.vital_signs as any)?.spo2 || ''}
+                          onChange={(v) =>
+                            onUpdate({ vital_signs: { ...caseSheet.vital_signs, spo2: v } })
+                          }
+                          placeholder="98"
+                          unit="%"
+                          normal={(v) => Number(v) >= 95}
+                        />
+                        <VitalMetricCard
+                          icon={<Scale className="h-3.5 w-3.5" />}
+                          label="Weight"
+                          value={(caseSheet.vital_signs as any)?.weight || ''}
+                          onChange={(v) =>
+                            onUpdate({ vital_signs: { ...caseSheet.vital_signs, weight: v } })
+                          }
+                          placeholder="70"
+                          unit="kg"
+                          normal={() => true}
+                        />
+                        <VitalMetricCard
+                          icon={<Activity className="h-3.5 w-3.5" />}
+                          label="BMI"
+                          value={(caseSheet.vital_signs as any)?.bmi || ''}
+                          onChange={(v) =>
+                            onUpdate({ vital_signs: { ...caseSheet.vital_signs, bmi: v } })
+                          }
+                          placeholder="22.5"
+                          unit="kg/m²"
+                          normal={(v) => {
+                            const n = Number(v);
+                            return n >= 18.5 && n <= 24.9;
+                          }}
+                        />
+                      </div>
+                    </section>
+
+                    <ClinicalFieldGroup
+                      section="general_examination"
+                      field="general_examination"
+                      label="General Examination"
+                      description="General appearance, hydration, pallor, lymphadenopathy, systemic signs."
+                      {...fieldProps}
+                    >
+                      <Textarea
+                        disableVoice
+                        value={caseSheet.general_examination}
+                        onChange={(e) => onUpdate({ general_examination: e.target.value })}
+                        placeholder="General condition stable, afebrile, no pallor or peripheral lymphadenopathy..."
+                        className="min-h-[96px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                      />
+                    </ClinicalFieldGroup>
+
+                    <ClinicalFieldGroup
+                      section="skin_examination"
+                      field="skin_examination"
+                      label="Dermatological Examination"
+                      description="Fitzpatrick skin type, lesion morphology, distribution, scalp/nail/mucosal findings."
+                      {...fieldProps}
+                    >
+                      <Textarea
+                        disableVoice
+                        value={caseSheet.skin_examination}
+                        onChange={(e) => onUpdate({ skin_examination: e.target.value })}
+                        placeholder="Describe lesion type (macules, papules, plaques, comedones), symmetry, distribution, dermoscopy findings..."
+                        className="min-h-[160px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                      />
+                    </ClinicalFieldGroup>
+                  </div>
+                )}
+
+                {activeSubTab === 'bca' && (
+                  <BcaReportCard
+                    report={latestBca}
+                    onChange={handleBcaCardChange}
+                    onCapture={() => setShowBcaCapture(true)}
+                    onReExtract={handleBcaReExtract}
+                    onSyncVitals={handleBcaSyncVitals}
+                    onOpenHistory={() => setShowBcaHistory(true)}
+                    extracting={isExtractingBca}
+                    uploading={isBcaUploading}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* D. ASSESSMENT */}
+            {activeSection === 'assessment' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  activeSubTab={activeSubTab}
+                  onSubTabChange={handleSubTabChange}
+                  subTabs={[
+                    { id: 'diagnosis', label: 'Diagnosis & Severity' },
+                    { id: 'bodymap', label: 'Body Map' },
+                    {
+                      id: 'scoring',
+                      label: 'Clinical Scoring',
+                      badgeCount: scoringCount > 0 ? scoringCount : undefined,
+                      badgeTone: 'success',
+                    },
+                  ]}
+                />
+
+                {activeSubTab === 'diagnosis' && (
+                  <div className="space-y-5">
+                    <ClinicalFieldGroup
+                      section="primary_diagnosis"
+                      field="primary_diagnosis"
+                      label="Primary Diagnosis"
+                      description="Confirmed or working clinical diagnosis for this consultation."
+                      required
+                      {...fieldProps}
+                    >
+                      <Input
+                        value={caseSheet.primary_diagnosis}
+                        onChange={(e) => onUpdate({ primary_diagnosis: e.target.value })}
+                        placeholder="e.g., Grade II Acne Vulgaris, Melasma, Atopic Dermatitis..."
+                        className="min-h-[44px] lg:min-h-[40px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-emerald-500/25 focus-visible:border-emerald-500"
+                      />
+                      {caseSheet.primary_diagnosis?.trim() && (
+                        <div className="mt-3 rounded-xl bg-[#0a0a0a] border border-emerald-500/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-white">
+                          <div className="flex items-center gap-2 text-xs min-w-0">
+                            <Sparkles className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                            <span className="truncate">
+                              Diagnosis-to-Drug Auto-fill ready for{' '}
+                              <strong className="text-emerald-400">{caseSheet.primary_diagnosis}</strong>
+                            </span>
+                          </div>
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => openQuickRx('template')}
+                            className="min-h-[40px] lg:min-h-[30px] px-3 text-xs bg-emerald-500 hover:bg-emerald-400 text-[#0a0a0a] font-semibold rounded-lg shrink-0"
+                          >
+                            <Pill className="h-3.5 w-3.5 mr-1.5" />
+                            Auto-fill Rx
+                          </Button>
+                        </div>
+                      )}
+                    </ClinicalFieldGroup>
+
+                    <ClinicalFieldGroup
+                      section="differential_diagnoses"
+                      field="differential_diagnoses"
+                      label="Differential Diagnoses"
+                      description="Alternative possibilities to consider or rule out (one diagnosis per line)."
+                      {...fieldProps}
+                    >
+                      <Textarea
+                        disableVoice
+                        value={caseSheet.differential_diagnoses?.join('\n') || ''}
+                        onChange={(e) =>
+                          onUpdate({
+                            differential_diagnoses: e.target.value.split('\n').filter(Boolean),
+                          })
+                        }
+                        placeholder="Enter one differential diagnosis per line..."
+                        className="min-h-[96px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                      />
+                    </ClinicalFieldGroup>
+
+                    <ClinicalFieldGroup
+                      label="Severity & Clinical Assessment"
+                      description="Overall disease severity, extent, and clinical impression."
+                      caseSheet={caseSheet}
+                      onUpdate={onUpdate}
+                      showTemplates={false}
+                      showAttachments={false}
+                      showScribe={false}
+                    >
+                      <div className="flex flex-wrap gap-1.5 mb-2.5">
+                        {['Mild', 'Moderate', 'Severe'].map((level) => {
+                          const isSelected = caseSheet.severity_assessment
+                            ?.toLowerCase()
+                            .startsWith(level.toLowerCase());
+                          return (
+                            <Button
+                              key={level}
+                              type="button"
+                              size="sm"
+                              variant={isSelected ? 'secondary' : 'outline'}
+                              onClick={() => onUpdate({ severity_assessment: level })}
+                              className={cn(
+                                'h-7 px-2.5 text-xs',
+                                isSelected &&
+                                  'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-200',
+                              )}
+                            >
+                              {level}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                      <Textarea
+                        disableVoice
+                        value={caseSheet.severity_assessment}
+                        onChange={(e) => onUpdate({ severity_assessment: e.target.value })}
+                        placeholder="Mild / Moderate / Severe — add BSA %, inflammation grade, or clinical notes..."
+                        className="min-h-[96px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                      />
+                    </ClinicalFieldGroup>
+                  </div>
+                )}
+
+                {activeSubTab === 'bodymap' && (
+                  <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs">
+                    <div className="mb-3">
+                      <h2 className="text-sm font-semibold text-foreground">
+                        Anatomical Body Map &amp; Stylus Canvas
+                      </h2>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Tap exact regions to pin lesions or switch to Stylus Draw / iPad Canvas for full-bleed freehand annotation.
+                      </p>
+                    </div>
+                    <BodyMapAnnotator
+                      patientId={patientId}
+                      doctorId={doctorId}
+                      sessionId={sessionId}
+                      sketches={(caseSheet.dermatological_findings as any)?.stylus_sketches}
+                      onSaveSketch={(view, dataUrl) => {
+                        const existing = (caseSheet.dermatological_findings as any) || {};
+                        const nextSketches = { ...(existing.stylus_sketches || {}) };
+                        if (dataUrl) nextSketches[view] = dataUrl;
+                        else delete nextSketches[view];
+                        onUpdate({
+                          dermatological_findings: {
+                            ...existing,
+                            stylus_sketches: nextSketches,
+                          },
+                        });
+                      }}
+                    />
+                  </div>
+                )}
+
+                {activeSubTab === 'scoring' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5 space-y-4">
+                    <p className="text-xs text-muted-foreground">
+                      Standardized dermatology scoring instruments (SCORAD, PASI, DLQI, MASI, IGA). Scores save directly with this case sheet and can be shared via WhatsApp.
+                    </p>
+                    <ScoringInstrumentPicker
+                      value={caseSheet.scoring_instruments || {}}
+                      onChange={(instruments) => onUpdate({ scoring_instruments: instruments })}
+                      readOnly={locked}
+                      patientName={patientInfo.full_name}
+                      patientPhone={(patientInfo as any).phone}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* E. TREATMENT PLAN */}
+            {activeSection === 'plan' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  activeSubTab={activeSubTab}
+                  onSubTabChange={handleSubTabChange}
+                  subTabs={[
+                    { id: 'treatment', label: 'Treatment & Follow-up' },
+                    { id: 'plans', label: 'Structured Plans' },
+                    { id: 'procedure', label: 'Procedure Log', hidden: !procedureSessionId },
+                  ]}
+                  actions={
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowQuickRx(true)}
+                        className="h-8 text-xs gap-1.5"
+                      >
+                        <Pill className="h-3.5 w-3.5 text-teal-700 dark:text-teal-400" />
+                        Quick Rx
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowDigitalTwin(true)}
+                        className="h-8 text-xs gap-1.5"
+                      >
+                        <ScanLine className="h-3.5 w-3.5 text-muted-foreground" />
+                        Simulation
+                      </Button>
+                    </div>
+                  }
+                />
+
+                {activeSubTab === 'treatment' && (
+                  <div className="space-y-5">
+                    <ClinicalFieldGroup
+                      section="treatment_plan"
+                      field="treatment_plan"
+                      label="Treatment Plan & Recommendations"
+                      description="Topical/oral regimens, in-clinic procedures, and skincare protocol."
+                      required
+                      {...fieldProps}
+                    >
+                      <Textarea
+                        disableVoice
+                        value={caseSheet.treatment_plan}
+                        onChange={(e) => onUpdate({ treatment_plan: e.target.value })}
+                        placeholder="Outline active medications, recommended procedures, session intervals, and maintenance regimen..."
+                        className="min-h-[130px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                      />
+                    </ClinicalFieldGroup>
+
+                    <ClinicalFieldGroup
+                      section="patient_education"
+                      field="patient_education"
+                      label="Patient Education & Skincare Advice"
+                      description="Sun protection, application technique, expected timeline, and precautions."
+                      {...fieldProps}
+                    >
+                      <Textarea
+                        disableVoice
+                        value={caseSheet.patient_education}
+                        onChange={(e) => onUpdate({ patient_education: e.target.value })}
+                        placeholder="Sunscreen application instructions, gentle cleanser guidance, expected purging/pursuit timeline..."
+                        className="min-h-[96px] bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                      />
+                    </ClinicalFieldGroup>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <ClinicalFieldGroup
+                        label="Next Follow-up Date"
+                        description="Creates a follow-up reminder when saved."
+                        caseSheet={caseSheet}
+                        onUpdate={onUpdate}
+                        showTemplates={false}
+                        showAttachments={false}
+                        showScribe={false}
+                      >
+                        <Input
+                          type="date"
+                          value={caseSheet.follow_up_date || ''}
+                          onChange={(e) => onUpdate({ follow_up_date: e.target.value })}
+                          className="h-10 bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                        />
+                      </ClinicalFieldGroup>
+
+                      <ClinicalFieldGroup
+                        section="follow_up_instructions"
+                        field="follow_up_instructions"
+                        label="Follow-up Instructions"
+                        description="When to return and red-flag symptoms."
+                        {...fieldProps}
+                      >
+                        <Input
+                          value={caseSheet.follow_up_instructions}
+                          onChange={(e) => onUpdate({ follow_up_instructions: e.target.value })}
+                          placeholder="Review in 4 weeks with progress photos; report irritation early..."
+                          className="h-10 bg-background border-border/80 focus-visible:ring-2 focus-visible:ring-teal-600/20 focus-visible:border-teal-600/60"
+                        />
+                      </ClinicalFieldGroup>
+                    </div>
+                  </div>
+                )}
+
+                {activeSubTab === 'plans' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    <PatientTreatmentPlans
+                      patientId={patientId}
+                      patientName={patientInfo.full_name}
+                      clinicId={clinicId}
+                      doctorId={doctorId}
+                    />
+                  </div>
+                )}
+
+                {activeSubTab === 'procedure' && procedureSessionId && (
+                  <div className="rounded-xl border border-border/70 bg-card overflow-hidden">
+                    <ProcedureTab
+                      patientId={patientId}
+                      doctorId={doctorId}
+                      userId={doctorId}
+                      userRole="doctor"
+                      procedureSessionId={procedureSessionId}
+                      caseSheetId={caseSheet.id}
+                      procedureId={procedureId}
+                      procedureName={procedureName}
+                      procedureCategory={procedureCategory}
+                      clinicId={clinicId}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* F. PRESCRIPTIONS */}
+            {activeSection === 'rx' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  actions={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowScanRx(true)}
+                      className="h-8 text-xs gap-1.5"
+                    >
+                      <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                      Scan Paper Rx
+                    </Button>
+                  }
+                />
+
+                <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                  <RxTab
+                    patientId={patientId}
+                    patientName={patientInfo.full_name}
+                    doctorId={doctorId}
+                    sessionId={sessionId}
+                    onOpenCreate={(mode) => openQuickRx(mode)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* G. COUNSELLING */}
+            {activeSection === 'counselling' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  activeSubTab={activeSubTab}
+                  onSubTabChange={handleSubTabChange}
+                  subTabs={[
+                    { id: 'team', label: 'Patient Counselling' },
+                    { id: 'ai', label: 'AI Counselling' },
+                  ]}
+                />
+
+                {activeSubTab === 'team' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    <InlineCounsellingTool
+                      patientId={patientId}
+                      doctorId={doctorId}
+                      clinicId={(caseSheet as any)?.clinic_id || clinicId}
+                      caseSheetId={caseSheet?.id}
+                      diagnosis={caseSheet.primary_diagnosis}
+                      proceduresPlanned={
+                        Array.isArray(caseSheet.procedures_planned)
+                          ? caseSheet.procedures_planned
+                              .map((p: any) => (typeof p === 'string' ? p : p.name))
+                              .join(', ')
+                          : ''
+                      }
+                      procedureId={procedureId}
+                      procedureName={procedureName}
+                    />
+                  </div>
+                )}
+
+                {activeSubTab === 'ai' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    <CounsellingContentSection
+                      caseSheetId={caseSheet?.id}
+                      counsellingContent={caseSheet.counselling_content}
+                      diagnosis={caseSheet.primary_diagnosis}
+                      treatmentPlan={caseSheet.treatment_plan}
+                      proceduresPlanned={
+                        Array.isArray(caseSheet.procedures_planned)
+                          ? caseSheet.procedures_planned
+                              .map((p: any) => (typeof p === 'string' ? p : p.name))
+                              .join(', ')
+                          : ''
+                      }
+                      patientName={patientInfo.full_name}
+                      onContentGenerated={(content) => onUpdate({ counselling_content: content })}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* H. DIAGNOSTICS & DOCUMENTS */}
+            {activeSection === 'diagnostics' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  activeSubTab={activeSubTab}
+                  onSubTabChange={handleSubTabChange}
+                  subTabs={[
+                    {
+                      id: 'lab',
+                      label: 'Lab Reports',
+                      badgeCount: labCounts.total > 0 ? labCounts.total : undefined,
+                      badgeTone: labCounts.pending > 0 ? 'warning' : 'success',
+                    },
+                    { id: 'scans', label: 'Scans & Photos' },
+                    { id: 'files', label: 'Patient Files' },
+                  ]}
+                  actions={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowLabOrder(true)}
+                      className="h-8 text-xs gap-1.5"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Order Lab Test
+                    </Button>
+                  }
+                />
+
+                {activeSubTab === 'lab' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    {labCounts.total > 0 ? (
+                      <LabResultsViewer
+                        patientId={patientId}
+                        caseSheetId={caseSheet.id}
+                        sessionId={sessionId}
+                      />
+                    ) : (
+                      <div className="py-10 text-center space-y-3">
+                        <FlaskConical className="h-8 w-8 mx-auto text-muted-foreground/50" />
+                        <div>
+                          <p className="text-sm font-medium text-foreground">No lab orders for this case sheet</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Order blood panels, hormone profiles, or cultures directly from this visit.
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setShowLabOrder(true)}
+                          className="gap-1.5 text-xs"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Order Lab Tests
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {activeSubTab === 'scans' && (
+                  <div className="space-y-4">
+                    <AIReportSummary
+                      patientId={patientId}
+                      caseSheet={caseSheet}
+                      onApplyToSheet={handleApplyAISummary}
+                    />
+                    <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                      <PreconsultPhotosPanel appointmentId={appointmentId} clinicId={clinicId} />
+                      {!appointmentId && (
+                        <p className="text-xs text-muted-foreground">
+                          Pre-visit WhatsApp photos appear here when linked to an appointment. Use{' '}
+                          <button
+                            type="button"
+                            onClick={onToggleDocs}
+                            className="text-teal-700 dark:text-teal-400 underline underline-offset-2"
+                          >
+                            Patient Records
+                          </button>{' '}
+                          to browse all historical AI facial, hair, and targeted skin scans.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {activeSubTab === 'files' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    <UploadedFilesTab patientId={patientId} />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* I. CONSENT & ADMINISTRATION */}
+            {activeSection === 'admin' && (
+              <div className="space-y-5">
+                <ClinicalSectionHeader
+                  title={sectionConfig.label}
+                  description={sectionConfig.description}
+                  activeSubTab={activeSubTab}
+                  onSubTabChange={handleSubTabChange}
+                  subTabs={[
+                    { id: 'consent', label: 'Consent Forms' },
+                    { id: 'billing', label: 'Billing' },
+                    { id: 'questionnaires', label: 'Questionnaires' },
+                    { id: 'templates', label: 'Clinic Templates' },
+                  ]}
+                  actions={
+                    activeSubTab === 'consent' && onOpenPackageConsents ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={onOpenPackageConsents}
+                        className="h-8 text-xs gap-1.5"
+                      >
+                        <FileSignature className="h-3.5 w-3.5 text-muted-foreground" />
+                        Package Consents
+                      </Button>
+                    ) : undefined
+                  }
+                />
+
+                {activeSubTab === 'consent' && (
+                  <ConsentTab
+                    patientId={patientId}
+                    patientName={patientInfo.full_name}
+                    doctorId={doctorId}
+                    appointmentId={appointmentId || tokenId}
+                    procedureSessionId={procedureSessionId}
+                    procedureId={procedureId}
+                    procedureName={procedureName}
+                    clinicId={clinicId}
+                  />
+                )}
+
+                {activeSubTab === 'billing' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    <PatientBillingSheet
+                      patientId={patientId}
+                      caseSheetId={caseSheet?.id}
+                      clinicId={(caseSheet as any)?.clinic_id || clinicId}
+                      inline
+                    />
+                  </div>
+                )}
+
+                {activeSubTab === 'questionnaires' && (
+                  <ClinicQuestionnairesTab
+                    clinicId={clinicId}
+                    caseSheetId={caseSheet.id}
+                    patientId={patientId}
+                    procedureId={procedureId}
+                  />
+                )}
+
+                {activeSubTab === 'templates' && (
+                  <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+                    <ClinicTemplatesTab clinicId={clinicId} procedureId={procedureId} />
+                  </div>
+                )}
+              </div>
+            )}
           </fieldset>
         </ScrollArea>
+      </div>
 
+      {/* Mobile Bottom-Sheet Step Flow Bar (< 768px) */}
+      {(() => {
+        const currentIndex = Math.max(
+          0,
+          DERMA_SECTIONS.findIndex((s) => s.id === activeSection),
+        );
+        const prevSec = currentIndex > 0 ? DERMA_SECTIONS[currentIndex - 1] : null;
+        const nextSec =
+          currentIndex < DERMA_SECTIONS.length - 1 ? DERMA_SECTIONS[currentIndex + 1] : null;
 
-        {/* Floating action bar for save/actions - visible on SOAP tabs */}
-        {['subjective', 'objective', 'assessment', 'scoring', 'plan'].includes(activeTab) && (
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            className="sticky bottom-0 px-4 py-2.5 border-t bg-card/80 backdrop-blur-md flex items-center justify-between gap-2"
-          >
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={() => setShowQuickRx(true)} className="gap-1.5 text-xs">
-                <Pill className="h-3 w-3" /> Rx
+        return (
+          <>
+            <div className="md:hidden shrink-0 bg-[#0a0a0a] text-white border-t border-emerald-500/25 px-2.5 py-2 flex items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!prevSec}
+                onClick={() => prevSec && handleNavigateSection(prevSec.id)}
+                className="min-h-[48px] px-3 border-white/15 bg-white/5 text-white hover:bg-white/10 rounded-xl disabled:opacity-35"
+                aria-label="Previous step"
+              >
+                <ChevronLeft className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setShowLabOrder(true)} className="gap-1.5 text-xs">
-                <FlaskConical className="h-3 w-3" /> Lab
-              </Button>
-            </div>
-            <div className="flex items-center gap-2">
-              {locked ? (
-                <span className="text-[11px] text-muted-foreground">
-                  Signed{signedByName ? ` by ${signedByName}` : ''} — unlock above to edit
-                </span>
+
+              <button
+                type="button"
+                onClick={() => setMobileStepOpen(true)}
+                className="flex-1 min-w-0 min-h-[48px] rounded-xl bg-white/5 border border-emerald-500/30 px-3 py-1.5 flex items-center justify-between gap-2 text-left"
+              >
+                <div className="min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                    Step {currentIndex + 1} of {DERMA_SECTIONS.length}
+                  </div>
+                  <div className="text-xs font-semibold text-white truncate">
+                    {sectionConfig.label}
+                  </div>
+                </div>
+                <Layers className="h-4 w-4 text-emerald-400 shrink-0" />
+              </button>
+
+              {nextSec ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => handleNavigateSection(nextSec.id)}
+                  className="min-h-[48px] px-3.5 bg-emerald-500 hover:bg-emerald-400 text-[#0a0a0a] font-semibold rounded-xl"
+                >
+                  <span className="text-xs mr-1">Next</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               ) : (
-                <>
-                  <Button size="sm" onClick={() => handleSave()} disabled={saving} className="gap-1.5 text-xs">
-                    {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
-                    {saving ? 'Saving…' : 'Save'}
-                  </Button>
-                  <Button size="sm" variant="secondary" onClick={handleSign} className="gap-1.5 text-xs">
-                    <Check className="h-3 w-3" /> {isFinalised ? 'Re-sign' : 'Sign'}
-                  </Button>
-                </>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={locked}
+                  onClick={() => void handleSign()}
+                  className="min-h-[48px] px-3.5 bg-emerald-500 hover:bg-emerald-400 text-[#0a0a0a] font-semibold rounded-xl"
+                >
+                  <Check className="h-4 w-4 mr-1" />
+                  <span className="text-xs">Finish</span>
+                </Button>
               )}
             </div>
 
-          </motion.div>
-        )}
-        </div>
-        <BottomSoapNav
-          scribeStatus={(() => {
-            const sectionToTab: Record<string, string> = {
-              chief_complaint: 'subjective',
-              history_of_present_illness: 'subjective',
-              past_medical_history: 'subjective',
-              family_history: 'subjective',
-              social_history: 'subjective',
-              general_examination: 'objective',
-              skin_examination: 'objective',
-              primary_diagnosis: 'assessment',
-              differential_diagnoses: 'assessment',
-              treatment_plan: 'plan',
-            };
-            const liveTab = isRecording && activeSection ? sectionToTab[activeSection] : null;
-            const tabHasData: Record<string, boolean> = {
-              subjective: !!caseSheet.chief_complaint,
-              objective: !!caseSheet.skin_examination,
-              assessment: !!caseSheet.primary_diagnosis,
-              plan: !!caseSheet.treatment_plan,
-            };
-            const out: Record<string, 'idle' | 'queued' | 'live' | 'done'> = {};
-            (['subjective', 'objective', 'assessment', 'plan'] as const).forEach((t) => {
-              if (liveTab === t) out[t] = 'live';
-              else if (tabHasData[t]) out[t] = 'done';
-              else out[t] = 'queued';
-            });
-            return out;
-          })()}
-          tabs={[
-            { value: 'subjective', label: 'Subjective', shortLabel: 'Subj', icon: ClipboardList, hasData: !!caseSheet.chief_complaint },
-            { value: 'objective', label: 'Objective', shortLabel: 'Obj', icon: Stethoscope, hasData: !!caseSheet.skin_examination },
-            { value: 'assessment', label: 'Assessment', shortLabel: 'Assess', icon: FileText, hasData: !!caseSheet.primary_diagnosis },
-            { value: 'scoring', label: 'Scoring', shortLabel: 'Score', icon: Activity, hasData: !!caseSheet.scoring_instruments && Object.keys(caseSheet.scoring_instruments).length > 0 },
-            { value: 'plan', label: 'Treatment', shortLabel: 'Treat', icon: Pill, hasData: !!caseSheet.treatment_plan },
-            { value: 'rx', label: 'Prescription', shortLabel: 'Rx', icon: Pill, hasData: !!latestPrescription },
-            { value: 'counselling', label: 'Counselling', shortLabel: 'Couns', icon: Users },
-            { value: 'ai-counselling', label: 'AI Counselling', shortLabel: 'AI C', icon: Sparkles, isAI: true, hasData: !!caseSheet.counselling_content },
-            { value: 'billing', label: 'Billing', shortLabel: 'Bill', icon: Receipt },
-            { value: 'consent', label: 'Consent', shortLabel: 'Cons', icon: ShieldCheck },
-            { value: 'procedure', label: 'Procedure', shortLabel: 'Proc', icon: Scissors, hidden: !procedureSessionId },
-            { value: 'lab', label: 'Lab', shortLabel: 'Lab', icon: FlaskConical, hidden: labCounts.total === 0, badge: labCounts.pending > 0 ? { count: labCounts.pending, variant: 'pending' as const } : labCounts.completed > 0 ? { count: labCounts.completed, variant: 'completed' as const } : undefined },
-            { value: 'templates', label: 'Clinic Templates', shortLabel: 'Tmpl', icon: FileText },
-            { value: 'questionnaires', label: 'Questionnaires', shortLabel: 'Ques', icon: ClipboardList },
-            { value: 'patient-files', label: 'Patient Files', shortLabel: 'Files', icon: FolderOpen },
-          ]}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          patientName={patientInfo.full_name}
-          caseSheetNumber={caseSheet.case_sheet_number}
-        />
-      </div>
+            <Sheet open={mobileStepOpen} onOpenChange={setMobileStepOpen}>
+              <SheetContent
+                side="bottom"
+                className="md:hidden rounded-t-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden bg-card"
+              >
+                <SheetHeader className="px-4 py-3.5 bg-[#0a0a0a] text-white border-b border-emerald-500/25 text-left">
+                  <SheetTitle className="text-sm font-semibold text-white flex items-center justify-between">
+                    <span>DermaSheet Consultation Steps</span>
+                    <span className="text-xs font-mono text-emerald-400">
+                      {completedCoreCount}/{coreFlags.length} SOAP
+                    </span>
+                  </SheetTitle>
+                </SheetHeader>
 
-      {/* Dialogs */}
+                {/* Mobile Quick Clinical Actions */}
+                <div className="p-3 bg-muted/30 border-b border-border/60 grid grid-cols-2 gap-2 shrink-0">
+                  {onStartConsultationScribe && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setMobileStepOpen(false);
+                        onStartConsultationScribe();
+                      }}
+                      className="min-h-[48px] text-xs justify-start gap-2 border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 rounded-xl"
+                    >
+                      <Mic className="h-4 w-4 shrink-0" />
+                      Voice Scribe
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={locked}
+                    onClick={() => {
+                      setMobileStepOpen(false);
+                      setShowCapturePhoto(true);
+                    }}
+                    className="min-h-[48px] text-xs justify-start gap-2 rounded-xl"
+                  >
+                    <Camera className="h-4 w-4 text-emerald-600 shrink-0" />
+                    Capture Photo
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setMobileStepOpen(false);
+                      setShowQuickRx(true);
+                    }}
+                    className="min-h-[48px] text-xs justify-start gap-2 rounded-xl"
+                  >
+                    <Pill className="h-4 w-4 text-emerald-600 shrink-0" />
+                    Prescribe Rx
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={locked || saving}
+                    onClick={() => {
+                      setMobileStepOpen(false);
+                      void handleSave();
+                    }}
+                    className="min-h-[48px] text-xs justify-start gap-2 rounded-xl"
+                  >
+                    <Save className="h-4 w-4 text-emerald-600 shrink-0" />
+                    Save Notes
+                  </Button>
+                </div>
+
+                {/* All 9 Workflow Steps */}
+                <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
+                  {DERMA_SECTIONS.map((sec, idx) => {
+                    const Icon = sec.icon;
+                    const active = sec.id === activeSection;
+                    const meta = sectionMeta[sec.id];
+                    return (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        onClick={() => {
+                          handleNavigateSection(sec.id);
+                          setMobileStepOpen(false);
+                        }}
+                        className={cn(
+                          'w-full min-h-[48px] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-left border transition-colors',
+                          active
+                            ? 'bg-[#0a0a0a] text-white border-emerald-500/40'
+                            : 'bg-background text-foreground border-border/70 hover:bg-muted/50',
+                        )}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={cn(
+                              'h-7 w-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0',
+                              active
+                                ? 'bg-emerald-500 text-[#0a0a0a]'
+                                : 'bg-muted text-muted-foreground',
+                            )}
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold truncate">{sec.label}</div>
+                            <div
+                              className={cn(
+                                'text-[11px] truncate',
+                                active ? 'text-white/65' : 'text-muted-foreground',
+                              )}
+                            >
+                              {sec.description}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {meta?.hasData && (
+                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                          )}
+                          <Icon
+                            className={cn(
+                              'h-4 w-4',
+                              active ? 'text-emerald-400' : 'text-muted-foreground',
+                            )}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </>
+        );
+      })()}
+
+      {/* Preserved Modals & Dialogs */}
       <QuickPrescriptionDialog
         open={showQuickRx}
-        onOpenChange={(o) => { setShowQuickRx(o); if (!o) setQuickRxInitialTab(undefined); }}
+        onOpenChange={(o) => {
+          setShowQuickRx(o);
+          if (!o) setQuickRxInitialTab(undefined);
+        }}
         patientId={patientId}
-        patientName={patientInfo.full_name} doctorId={doctorId} sessionId={sessionId}
-        diagnosisFromAnalysis={caseSheet.primary_diagnosis} clinicId={clinicId}
+        patientName={patientInfo.full_name}
+        doctorId={doctorId}
+        sessionId={sessionId}
+        diagnosisFromAnalysis={caseSheet.primary_diagnosis}
+        clinicId={clinicId}
         initialTab={quickRxInitialTab}
         appointmentId={appointmentId}
-        clinical={{ vitals: (caseSheet.vital_signs as any) || {}, assessment: caseSheet.severity_assessment || '', diagnosis: caseSheet.primary_diagnosis || '' }}
-        onClinicalChange={(p) => onUpdate({
-          ...(p.vitals ? { vital_signs: { ...((caseSheet.vital_signs as any) || {}), ...p.vitals } } : {}),
-          ...(p.assessment !== undefined ? { severity_assessment: p.assessment } : {}),
-          ...(p.diagnosis !== undefined ? { primary_diagnosis: p.diagnosis } : {}),
-        } as any)}
+        clinical={{
+          vitals: (caseSheet.vital_signs as any) || {},
+          assessment: caseSheet.severity_assessment || '',
+          diagnosis: caseSheet.primary_diagnosis || '',
+        }}
+        onClinicalChange={(p) =>
+          onUpdate({
+            ...(p.vitals
+              ? { vital_signs: { ...((caseSheet.vital_signs as any) || {}), ...p.vitals } }
+              : {}),
+            ...(p.assessment !== undefined ? { severity_assessment: p.assessment } : {}),
+            ...(p.diagnosis !== undefined ? { primary_diagnosis: p.diagnosis } : {}),
+          } as any)
+        }
       />
+
       <PrescriptionPhotoUpload
-        open={showScanRx} onClose={() => setShowScanRx(false)}
-        patientId={patientId} doctorId={doctorId} sessionId={sessionId} caseSheetId={caseSheet.id}
+        open={showScanRx}
+        onClose={() => setShowScanRx(false)}
+        patientId={patientId}
+        doctorId={doctorId}
+        sessionId={sessionId}
+        caseSheetId={caseSheet.id}
       />
+
       <DocumentCaptureDialog
-        open={showBcaCapture} onClose={() => setShowBcaCapture(false)}
-        onCapture={handleBcaCapture} title="Capture / Upload BCA Report"
+        open={showBcaCapture}
+        onClose={() => setShowBcaCapture(false)}
+        onCapture={handleBcaCapture}
+        title="Capture / Upload BCA Report"
         allowPdf
       />
+
+      <DocumentCaptureDialog
+        open={showCapturePhoto}
+        onClose={() => setShowCapturePhoto(false)}
+        onCapture={handleClinicalPhotoCapture}
+        title="Capture Clinical Lesion Photo"
+        allowPdf={false}
+      />
+
       <BcaHistoryDialog
         open={showBcaHistory}
         onClose={() => setShowBcaHistory(false)}
         patientId={patientId}
         patientName={patientInfo?.full_name}
       />
+
       <BcaUploadDialog
         open={showHeaderBcaUpload}
         onOpenChange={setShowHeaderBcaUpload}
@@ -1887,6 +2357,7 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
         sessionId={sessionId}
         appointmentId={tokenId}
       />
+
       <QuickVitalsDialog
         open={showHeaderVitals}
         onOpenChange={setShowHeaderVitals}
@@ -1917,14 +2388,39 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
           onUpdate({ vital_signs: { ...current, ...vitals } });
         }}
       />
+
       <LabOrderDialog
-        open={showLabOrder} onOpenChange={setShowLabOrder} patientId={patientId}
-        doctorId={doctorId} caseSheetId={caseSheet.id} sessionId={sessionId} clinicId={clinicId}
+        open={showLabOrder}
+        onOpenChange={setShowLabOrder}
+        patientId={patientId}
+        doctorId={doctorId}
+        caseSheetId={caseSheet.id}
+        sessionId={sessionId}
+        clinicId={clinicId}
       />
+
       <DigitalTwinDialog
-        open={showDigitalTwin} onOpenChange={setShowDigitalTwin}
-        patientId={patientId} doctorId={doctorId} clinicId={clinicId}
+        open={showDigitalTwin}
+        onOpenChange={setShowDigitalTwin}
+        patientId={patientId}
+        doctorId={doctorId}
+        clinicId={clinicId}
       />
+
+      {caseSheet.id && (
+        <ManualReportShareModal
+          analysisId={caseSheet.id}
+          analysisType="case_sheet"
+          patientId={patientId || patientInfo?.id}
+          clinicId={clinicId}
+          patientName={patientInfo.full_name}
+          patientPhone={patientInfo.phone}
+          open={showShareModal}
+          onOpenChange={setShowShareModal}
+          triggerButton={<span className="hidden" aria-hidden="true" />}
+        />
+      )}
+
       <input
         ref={sectionUploadInputRef}
         type="file"
@@ -1932,6 +2428,7 @@ export const CaseSheetEditor = forwardRef<CaseSheetEditorRef, CaseSheetEditorPro
         className="hidden"
         onChange={handleSectionFile}
       />
+
       <CaseSheetPrintView
         caseSheet={caseSheet}
         patientInfo={patientInfo}

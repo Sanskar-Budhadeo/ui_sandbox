@@ -472,17 +472,17 @@ HAIR ANALYSIS (${latestAnalyses.hair.created_at}):
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="p-3 border-b flex items-center justify-between bg-gradient-to-r from-primary/5 to-transparent">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-            <Bot className="h-4 w-4 text-primary" />
+      <div className="px-4 py-3 border-b border-border/70 flex items-center justify-between bg-background">
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/60 flex items-center justify-center">
+            <Bot className="h-4 w-4 text-teal-700 dark:text-teal-300" />
           </div>
           <div>
-            <h3 className="font-semibold text-sm">MediKno AI</h3>
-            <p className="text-xs text-muted-foreground">Clinical Decision Support</p>
+            <h3 className="font-semibold text-sm leading-tight">MediKno AI</h3>
+            <p className="text-[11px] text-muted-foreground">Clinical Decision Support</p>
           </div>
         </div>
-        <Button variant="ghost" size="sm" onClick={onCollapse}>
+        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground" onClick={onCollapse} aria-label="Close AI panel">
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
