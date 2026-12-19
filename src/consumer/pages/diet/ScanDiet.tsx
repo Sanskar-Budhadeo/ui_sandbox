@@ -16,6 +16,8 @@ import { useCameraControls, ZoomPills } from "@/hooks/useCameraZoom";
 import { Zap, ZapOff } from "lucide-react";
 import AnalysisProgressOverlay from "@/consumer/components/scan/AnalysisProgressOverlay";
 
+
+
 type Mode = "meal" | "label";
 
 interface ScannedItem {
@@ -80,6 +82,14 @@ const ScanDiet = () => {
   const [savedMealId, setSavedMealId] = useState<string | null>(null);
 
   const hasResult = (mode === "meal" && !!mealResult) || (mode === "label" && !!labelResult);
+
+  // Bare /diet/scan (no mode) → redirect to the redesigned /scan hub.
+  // Preserves deep links like /diet/scan?mode=meal and /diet/scan?mode=label.
+  useEffect(() => {
+    if (!params.get("mode")) {
+      navigate("/scan", { replace: true });
+    }
+  }, [params, navigate]);
 
   useEffect(() => {
     const m = params.get("mode");

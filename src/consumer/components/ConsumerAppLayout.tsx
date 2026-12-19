@@ -211,6 +211,9 @@ export const ConsumerAppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       location.pathname === "/scan" ||
       location.pathname.startsWith("/scan/") ||
       location.pathname === "/reports" ||
+      location.pathname === "/diet" ||
+    location.pathname === "/diet/family-meal" ||
+    location.pathname === "/diet/blood-test";
       location.pathname === "/profile";
 
     if (isRedesignedMobileRoute) {

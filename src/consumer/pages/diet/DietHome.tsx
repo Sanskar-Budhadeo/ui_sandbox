@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, CartesianGrid } from "recharts";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileDietHomeRedesign } from "@/consumer/components/diet/MobileDietHomeRedesign";
 
 // WHO-aligned defaults until per-user goals exist for these
 const FIBER_GOAL_G = 25;
@@ -24,6 +26,7 @@ const DietHome = () => {
   const { data: trend } = useDietTrend(7);
   const qc = useQueryClient();
   const { toast } = useToast();
+  const { isMobile } = useMobileDetection();
 
   const totals = data?.totals || { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0 };
   const meals = data?.meals || [];
@@ -34,6 +37,29 @@ const DietHome = () => {
     qc.invalidateQueries({ queryKey: ["diet-trend"] });
     toast({ title: "Removed" });
   };
+
+  if (isMobile) {
+    return (
+      <MobileDietHomeRedesign
+        profile={profile}
+        totals={
+          data?.totals ?? {
+            kcal: 0,
+            protein: 0,
+            carbs: 0,
+            fat: 0,
+            fiber: 0,
+            sugar: 0,
+            sodium: 0,
+          }
+        }
+        meals={data?.meals ?? []}
+        trend={trend ?? []}
+        isLoading={isLoading}
+        onRemoveMeal={removeMeal}
+      />
+    );
+  }
 
   return (
     <div className="w-full bg-background pb-24">

@@ -7,6 +7,8 @@ import { useDietProfile } from "@/consumer/hooks/useDietProfile";
 import { useDietToday } from "@/consumer/hooks/useDietToday";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileFamilyMealRedesign } from "@/consumer/components/diet/MobileFamilyMealRedesign";
 
 
 const FamilyMeal = () => {
@@ -15,6 +17,7 @@ const FamilyMeal = () => {
 
   const { data: today } = useDietToday();
   const { toast } = useToast();
+  const { isMobile } = useMobileDetection();
   const [items, setItems] = useState<string[]>(["Dal", "Rice", "Roti"]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -46,6 +49,21 @@ const FamilyMeal = () => {
       setLoading(false);
     }
   };
+
+  if (isMobile) {
+    return (
+      <MobileFamilyMealRedesign
+        items={items}
+        input={input}
+        loading={loading}
+        result={result}
+        onInputChange={setInput}
+        onAdd={add}
+        onRemove={remove}
+        onOptimize={optimize}
+      />
+    );
+  }
 
   const tone = (a: string) => a === "skip" ? "border-scoring-poor/40 bg-scoring-poor/5" : a === "halve" ? "border-scoring-average/40 bg-scoring-average/5" : a === "extra" ? "border-category-skin/40 bg-category-skin-light" : "border-scoring-excellent/40 bg-scoring-excellent/5";
 

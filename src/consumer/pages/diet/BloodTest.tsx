@@ -4,12 +4,15 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileBloodTestRedesign } from "@/consumer/components/diet/MobileBloodTestRedesign";
 
 
 const BloodTest = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
+  const { isMobile } = useMobileDetection();
 
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<any>(null);
@@ -53,6 +56,25 @@ const BloodTest = () => {
       setAnalyzing(false);
     }
   };
+
+  if (isMobile) {
+    return (
+      <MobileBloodTestRedesign
+        analyzing={analyzing}
+        result={result}
+        history={history}
+        onUploadFile={analyze}
+        onSelectHistory={(item) =>
+          setResult({
+            summary: item.summary,
+            markers: item.markers,
+            swaps: item.swaps,
+          })
+        }
+        onResetResult={() => setResult(null)}
+      />
+    );
+  }
 
   return (
     <div className="w-full bg-background pb-24">
