@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { ProductCategory } from "@/components/reports/types";
 import { MEDIKNO_LOGO_URL } from "@/lib/constants";
@@ -6,7 +6,10 @@ import { useToast } from "@/hooks/use-toast";
 
 interface MobileScanRedesignProps {
   firstName?: string;
-  onSelectCategory: (category: ProductCategory) => void;
+  onSelectCategory: (
+    category: ProductCategory,
+    source?: "camera" | "gallery"
+  ) => void;
 }
 
 interface ScanOption {
@@ -163,18 +166,54 @@ export const MobileScanRedesign: React.FC<MobileScanRedesignProps> = ({
     typeof Notification !== "undefined" && Notification.permission === "granted"
   );
 
+  // Hidden picker ref — opened synchronously from the Gallery button so the
+  // browser keeps the user-gesture context and shows the OS file picker.
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingOptionRef = useRef<ScanOption | null>(null);
+
   const handleLaunchCapture = (source: "camera" | "gallery") => {
-    if (!activeOption) return;
     const chosen = activeOption;
+    if (!chosen) return;
+
+    if (source === "gallery") {
+      // Must click the input synchronously to preserve the user gesture.
+      pendingOptionRef.current = chosen;
+      setActiveOption(null);
+      galleryInputRef.current?.click();
+      return;
+    }
+
     setActiveOption(null);
+    if (chosen.route) {
+      navigate(`${chosen.route}&source=camera`);
+    } else if (chosen.category) {
+      onSelectCategory(chosen.category);
+    }
+  };
+
+  const handleGalleryFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    const chosen = pendingOptionRef.current;
+    pendingOptionRef.current = null;
+    if (!file || !chosen) return;
 
     if (chosen.route) {
-      navigate(`${chosen.route}&source=${source}`);
+      navigate(chosen.route, { state: { preselectedFile: file } });
       return;
     }
 
     if (chosen.category) {
-      onSelectCategory(chosen.category);
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === "string" ? reader.result : "";
+        if (!dataUrl) return;
+        navigate(`/scan?category=${chosen.category}`, {
+          replace: true,
+          state: { preselectedDataUrl: dataUrl },
+        });
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -204,6 +243,15 @@ export const MobileScanRedesign: React.FC<MobileScanRedesignProps> = ({
       }}
       onClick={() => profileOpen && setProfileOpen(false)}
     >
+      {/* Hidden gallery picker — opened synchronously by handleLaunchCapture("gallery") */}
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleGalleryFileChange}
+      />
+
       {/* Frosted Header (Shell Parity with Dashboard) */}
       <header className="fixed top-0 left-0 right-0 z-40 pt-[env(safe-area-inset-top,0px)] bg-[#F8F6F2]/80 backdrop-blur-xl">
         <div className="h-14 px-5 flex items-center justify-between relative max-w-md mx-auto">
