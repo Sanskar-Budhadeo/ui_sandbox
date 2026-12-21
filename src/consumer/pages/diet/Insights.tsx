@@ -5,11 +5,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDietToday } from "@/consumer/hooks/useDietToday";
 import { DietTabBar } from "@/consumer/components/diet/DietTabBar";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileDietInsightsRedesign } from "@/consumer/components/diet/MobileDietInsightsRedesign";
 
 const Insights = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: today } = useDietToday();
+  const { isMobile } = useMobileDetection();
   const [insights, setInsights] = useState<any[]>([]);
   const [skinTrend, setSkinTrend] = useState<{ count: number; avg: number } | null>(null);
   const [dietWindow, setDietWindow] = useState<{ days: number; avgKcal: number; avgSugar: number } | null>(null);
@@ -31,6 +34,17 @@ const Insights = () => {
       setSkinTrend({ count: scans?.length || 0, avg: 0 });
     })();
   }, [user?.id]);
+
+  if (isMobile) {
+    return (
+      <MobileDietInsightsRedesign
+        insights={insights}
+        skinTrend={skinTrend}
+        dietWindow={dietWindow}
+        todayMealsCount={today?.meals.length ?? 0}
+      />
+    );
+  }
 
   return (
     <div className="w-full bg-background pb-24">

@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileLabelHistoryRedesign } from "@/consumer/components/diet/MobileLabelHistoryRedesign";
 
 const scoreColor = (s: number | null) => {
   if (s == null) return "bg-muted text-muted-foreground";
@@ -18,6 +20,7 @@ const scoreColor = (s: number | null) => {
 const LabelHistory = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isMobile } = useMobileDetection();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,6 +37,10 @@ const LabelHistory = () => {
       setLoading(false);
     })();
   }, [user?.id]);
+
+  if (isMobile) {
+    return <MobileLabelHistoryRedesign rows={rows} loading={loading} />;
+  }
 
   return (
     <div className="w-full bg-background pb-24">
