@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { StaffProtectedRoute } from './components/StaffProtectedRoute';
-import { StaffRoleRouter } from './components/StaffRoleRouter';
+import StaffOverview from './pages/StaffOverview';
 import { STAFF_LANDING_ROUTE } from './lib/staffLanding';
 import { rolesForStaffRouteKey } from './lib/staffRoleScreens';
 import { PortalNotFound } from '@/components/routing/PortalNotFound';
@@ -64,7 +64,7 @@ export const StaffRoutes = () => {
         element={
           <StaffProtectedRoute>
             <StaffLayout>
-              <StaffRoleRouter target="station" />
+              <StaffOverview />
             </StaffLayout>
           </StaffProtectedRoute>
         }
