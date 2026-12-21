@@ -13,11 +13,11 @@ import { cn } from '@/lib/utils';
 import { WhatsAppShareButton } from '../WhatsAppShareButton';
 
 const INSTRUMENTS = [
-  { key: 'SCORAD', label: 'SCORAD', description: 'Atopic Dermatitis', color: 'bg-category-skin-light text-category-skin' },
-  { key: 'PASI', label: 'PASI', description: 'Psoriasis', color: 'bg-purple-50 text-category-medicine' },
-  { key: 'DLQI', label: 'DLQI', description: 'Quality of Life', color: 'bg-blue-50 text-category-cosmetic' },
-  { key: 'MASI', label: 'MASI', description: 'Melasma', color: 'bg-amber-50 text-category-hair' },
-  { key: 'IGA', label: 'IGA', description: 'Acne Grading', color: 'bg-red-50 text-scoring-poor' },
+  { key: 'SCORAD', label: 'SCORAD', description: 'Atopic Dermatitis', color: 'border-border/80 hover:border-teal-600/50 hover:bg-teal-50/40 dark:hover:bg-teal-950/30' },
+  { key: 'PASI', label: 'PASI', description: 'Psoriasis', color: 'border-border/80 hover:border-teal-600/50 hover:bg-teal-50/40 dark:hover:bg-teal-950/30' },
+  { key: 'DLQI', label: 'DLQI', description: 'Quality of Life', color: 'border-border/80 hover:border-teal-600/50 hover:bg-teal-50/40 dark:hover:bg-teal-950/30' },
+  { key: 'MASI', label: 'MASI', description: 'Melasma', color: 'border-border/80 hover:border-teal-600/50 hover:bg-teal-50/40 dark:hover:bg-teal-950/30' },
+  { key: 'IGA', label: 'IGA', description: 'Acne Grading', color: 'border-border/80 hover:border-teal-600/50 hover:bg-teal-50/40 dark:hover:bg-teal-950/30' },
 ];
 
 const CALCULATOR_MAP: Record<string, React.FC<any>> = {

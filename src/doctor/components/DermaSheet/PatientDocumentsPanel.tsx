@@ -748,9 +748,12 @@ export const PatientDocumentsPanel: React.FC<PatientDocumentsPanelProps> = ({
     <DocumentOcrProvider clinicId={clinicId} documentIds={documents.map(doc => doc.id)}>
     <div className="h-full min-h-0 min-w-0 flex flex-col bg-card">
       {/* Header */}
-      <div className="p-3 border-b flex items-center justify-between">
-        <h3 className="font-semibold text-sm">Patient Records</h3>
-        <Button variant="ghost" size="sm" onClick={onCollapse}>
+      <div className="px-4 py-3 border-b border-border/70 flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-sm">Patient Records</h3>
+          <p className="text-[11px] text-muted-foreground">Reports, Rx, prior sheets &amp; files</p>
+        </div>
+        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground" onClick={onCollapse} aria-label="Close records">
           <ChevronLeft className="h-4 w-4" />
         </Button>
       </div>

@@ -9,7 +9,21 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { format } from 'date-fns';
-import { ClipboardList, Search, Loader2, Eye, Lock } from 'lucide-react';
+import {
+  Calendar,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Eye,
+  Loader2,
+  Lock,
+  Printer,
+  RefreshCw,
+  Search,
+  Stethoscope,
+  X,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /**
  * Read-only case sheet viewer for clinical support staff.
@@ -40,9 +54,11 @@ interface Sheet {
 const Field: React.FC<{ label: string; value?: string | null }> = ({ label, value }) => {
   if (!value) return null;
   return (
-    <div className="space-y-1">
-      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="text-sm whitespace-pre-wrap">{value}</p>
+    <div className="rounded-xl border border-border/70 bg-muted/20 p-3.5 space-y-1">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+        {label}
+      </p>
+      <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{value}</p>
     </div>
   );
 };
@@ -62,7 +78,7 @@ export const CaseSheetViewer: React.FC = () => {
     return d.toISOString();
   }, [range]);
 
-  const { data: sheets = [], isLoading } = useQuery({
+  const { data: sheets = [], isLoading, refetch, isFetching } = useQuery({
     queryKey: ['staff-case-sheets', clinicId, since],
     enabled: !!clinicId,
     queryFn: async () => {
@@ -89,92 +105,182 @@ export const CaseSheetViewer: React.FC = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return sheets;
-    return sheets.filter((s) =>
-      (s.patient?.full_name || '').toLowerCase().includes(q) ||
-      (s.primary_diagnosis || '').toLowerCase().includes(q) ||
-      (s.chief_complaint || '').toLowerCase().includes(q)
+    return sheets.filter(
+      (s) =>
+        (s.patient?.full_name || '').toLowerCase().includes(q) ||
+        (s.primary_diagnosis || '').toLowerCase().includes(q) ||
+        (s.chief_complaint || '').toLowerCase().includes(q),
     );
   }, [sheets, search]);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="sr-only">
-          <ClipboardList className="h-6 w-6 text-primary" /> Case Sheets
-        </h1>
-        <p className="text-sm text-muted-foreground flex items-center gap-1">
-          <Lock className="h-3.5 w-3.5" /> View only — the doctor's notes cannot be edited here.
-        </p>
-      </div>
+    <div className="max-w-6xl mx-auto space-y-5 pb-10">
+      {/* Emerald Noir Header */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#0a0a0a] border border-emerald-500/20 p-5 sm:p-6 shadow-xl">
+        <div className="pointer-events-none absolute -top-12 -right-10 h-44 w-44 rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              <Lock className="h-3 w-3" />
+              Read-Only Clinical Support View
+            </div>
+            <h1 className="sr-only">Case Sheets Directory</h1>
+            <h2 className="text-xl sm:text-2xl font-semibold text-white flex items-center gap-2.5">
+              <ClipboardList className="h-6 w-6 text-emerald-400 shrink-0" />
+              <span>Case Sheets Directory</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-white/65 max-w-2xl">
+              Review doctor consultation notes, treatment plans, and room preparation instructions — locked against editing.
+            </p>
+          </div>
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="text-base">{filtered.length} case sheet{filtered.length === 1 ? '' : 's'}</CardTitle>
-          <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+            className="min-h-[48px] lg:min-h-[38px] px-4 rounded-xl border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs sm:text-sm shrink-0"
+          >
+            <RefreshCw className={cn('h-4 w-4 mr-2', isFetching && 'animate-spin')} />
+            Refresh
+          </Button>
+        </div>
+      </section>
+
+      <Card className="rounded-2xl border-border/80 bg-card shadow-xs">
+        <CardHeader className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-border/60 pb-4">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <Stethoscope className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span>
+              {filtered.length} case sheet{filtered.length === 1 ? '' : 's'}
+            </span>
+          </CardTitle>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
             <Tabs value={range} onValueChange={(v) => setRange(v as typeof range)}>
-              <TabsList>
-                <TabsTrigger value="today">Today</TabsTrigger>
-                <TabsTrigger value="week">7 days</TabsTrigger>
-                <TabsTrigger value="all">All</TabsTrigger>
+              <TabsList className="grid grid-cols-3 w-full sm:w-auto min-h-[48px] lg:min-h-[40px] p-1">
+                <TabsTrigger value="today" className="min-h-[40px] lg:min-h-[32px] px-3.5 text-xs">
+                  Today
+                </TabsTrigger>
+                <TabsTrigger value="week" className="min-h-[40px] lg:min-h-[32px] px-3.5 text-xs">
+                  7 days
+                </TabsTrigger>
+                <TabsTrigger value="all" className="min-h-[40px] lg:min-h-[32px] px-3.5 text-xs">
+                  All
+                </TabsTrigger>
               </TabsList>
             </Tabs>
-            <div className="relative">
-              <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+            <div className="relative flex-1 sm:w-72">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Patient, complaint or diagnosis"
-                className="h-10 pl-8 w-64"
+                placeholder="Patient, complaint or diagnosis..."
+                className="min-h-[48px] lg:min-h-[40px] pl-9 pr-9 rounded-xl text-sm bg-background"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
         </CardHeader>
-        <CardContent className="space-y-3">
+
+        <CardContent className="pt-4">
           {isLoading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin mr-2" /> Loading case sheets…
+            <div className="flex items-center justify-center py-14 text-muted-foreground text-sm">
+              <Loader2 className="h-5 w-5 animate-spin mr-2 text-emerald-600" />
+              Loading case sheets…
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-12 text-center text-muted-foreground">No case sheets for this period.</div>
+            <div className="py-14 text-center text-muted-foreground border border-dashed rounded-2xl">
+              <ClipboardList className="h-9 w-9 mx-auto mb-2 text-muted-foreground/50" />
+              <p className="text-sm font-medium text-foreground">No case sheets for this period</p>
+              <p className="text-xs mt-1">Try switching to 7 days or All, or clearing your search.</p>
+            </div>
           ) : (
-            filtered.map((s) => (
-              <div
-                key={s.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="font-medium truncate">{s.patient?.full_name || 'Unknown patient'}</p>
-                    {s.status && <Badge variant="outline" className="capitalize">{s.status}</Badge>}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filtered.map((s) => {
+                const isSigned = s.status === 'signed' || s.status === 'completed';
+                return (
+                  <div
+                    key={s.id}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-border/80 bg-background p-4 hover:border-emerald-500/45 transition-colors"
+                  >
+                    <div className="space-y-2 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-foreground truncate">
+                            {s.patient?.full_name || 'Unknown patient'}
+                          </p>
+                          <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 tabular-nums">
+                            <Calendar className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <span className="truncate">
+                              {format(new Date(s.visit_date || s.created_at), 'd MMM yyyy, h:mm a')}
+                              {s.doctor?.full_name ? ` · Dr. ${s.doctor.full_name}` : ''}
+                            </span>
+                          </p>
+                        </div>
+                        {s.status && (
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              'capitalize text-[11px] shrink-0 gap-1',
+                              isSigned
+                                ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:text-emerald-300'
+                                : 'bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-300',
+                            )}
+                          >
+                            {isSigned ? (
+                              <CheckCircle2 className="h-3 w-3" />
+                            ) : (
+                              <Clock className="h-3 w-3" />
+                            )}
+                            {s.status.replace(/_/g, ' ')}
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl bg-muted/30 px-3 py-2 text-xs text-foreground/85 line-clamp-2">
+                        {s.primary_diagnosis || s.chief_complaint || 'No diagnosis recorded'}
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      onClick={() => setOpen(s)}
+                      className="w-full min-h-[48px] bg-[#0a0a0a] hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl"
+                    >
+                      <Eye className="h-4 w-4 mr-2 text-emerald-400" />
+                      View Clinical Notes
+                    </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {format(new Date(s.visit_date || s.created_at), 'd MMM yyyy, h:mm a')}
-                    {s.doctor?.full_name ? ` · Dr. ${s.doctor.full_name}` : ''}
-                  </p>
-                  <p className="text-sm text-muted-foreground line-clamp-1">
-                    {s.primary_diagnosis || s.chief_complaint || 'No diagnosis recorded'}
-                  </p>
-                </div>
-                <Button variant="outline" size="sm" onClick={() => setOpen(s)}>
-                  <Eye className="h-4 w-4 mr-2" /> View
-                </Button>
-              </div>
-            ))
+                );
+              })}
+            </div>
           )}
         </CardContent>
       </Card>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {open?.patient?.full_name || 'Case sheet'}
-              <span className="ml-2 text-xs font-normal text-muted-foreground">
+        <DialogContent className="max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden">
+          <DialogHeader className="px-5 py-4 bg-[#0a0a0a] text-white border-b border-emerald-500/20 shrink-0">
+            <DialogTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
+              <span>{open?.patient?.full_name || 'Case sheet'}</span>
+              <span className="text-xs font-normal text-emerald-400 tabular-nums">
                 {open && format(new Date(open.visit_date || open.created_at), 'd MMM yyyy')}
               </span>
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
+
+          <div className="flex-1 overflow-y-auto p-5 space-y-3">
             <Field label="Chief complaint" value={open?.chief_complaint} />
             <Field label="History of present illness" value={open?.history_of_present_illness} />
             <Field label="Examination" value={open?.skin_examination} />
@@ -182,9 +288,31 @@ export const CaseSheetViewer: React.FC = () => {
             <Field label="Diagnosis" value={open?.primary_diagnosis} />
             <Field label="Treatment plan" value={open?.treatment_plan} />
             <Field label="Follow-up" value={open?.follow_up_instructions} />
-            <p className="text-xs text-muted-foreground flex items-center gap-1 border-t border-border pt-3">
-              <Lock className="h-3 w-3" /> Read-only copy for clinical support staff.
+          </div>
+
+          <div className="px-5 py-3 border-t border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+              <Lock className="h-3.5 w-3.5 text-emerald-600" />
+              Read-only copy for clinical support staff.
             </p>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => window.print()}
+                className="min-h-[48px] lg:min-h-[38px] px-4 rounded-xl text-xs"
+              >
+                <Printer className="h-4 w-4 mr-1.5" />
+                Print
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setOpen(null)}
+                className="min-h-[48px] lg:min-h-[38px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs"
+              >
+                Close
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

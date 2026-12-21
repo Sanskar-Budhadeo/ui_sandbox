@@ -493,16 +493,16 @@ ${JSON.stringify(caseSheetContext, null, 2)}`;
   };
 
   return (
-    <div className={cn('rounded-md border', hasTodayScan ? 'border-primary/20 bg-primary/[0.04]' : 'border-amber-500/30 bg-amber-500/[0.05]')}>
+    <div className={cn('rounded-xl border', hasTodayScan ? 'border-teal-200/80 bg-teal-50/40 dark:border-teal-800/60 dark:bg-teal-950/20' : 'border-border/70 bg-card')}>
       {/* Slim strip */}
-      <div className="h-9 flex items-center gap-2 px-2.5">
+      <div className="min-h-[42px] flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-1.5">
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
           className="flex items-center gap-2 flex-1 min-w-0 text-left"
         >
-          <Sparkles className={cn('h-3.5 w-3.5 shrink-0', hasTodayScan ? 'text-primary' : 'text-amber-600')} />
-          <span className="text-xs font-semibold whitespace-nowrap">AI Analysis</span>
+          <Sparkles className={cn('h-3.5 w-3.5 shrink-0', hasTodayScan ? 'text-teal-700 dark:text-teal-400' : 'text-muted-foreground')} />
+          <span className="text-xs font-semibold whitespace-nowrap">AI Scan Analysis</span>
           {hasTodayScan ? (
             <>
               <Badge variant="secondary" className="text-[10px] h-4 px-1.5 shrink-0">
@@ -526,8 +526,8 @@ ${JSON.stringify(caseSheetContext, null, 2)}`;
               </div>
             </>
           ) : (
-            <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 truncate">
-              Scan not performed — add to analysis
+            <span className="text-xs text-muted-foreground truncate">
+              No scan recorded today
             </span>
           )}
         </button>
@@ -535,17 +535,17 @@ ${JSON.stringify(caseSheetContext, null, 2)}`;
           <Button
             variant="outline"
             size="sm"
-            className="h-6 px-2 text-[11px] shrink-0 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10"
+            className="h-7 px-2.5 text-xs shrink-0"
             onClick={() => setShowScanPicker(true)}
           >
             <ScanLine className="h-3 w-3 mr-1" />
-            Scan
+            New Scan
           </Button>
         )}
         <Button
-          variant="default"
+          variant="outline"
           size="sm"
-          className="h-6 px-2 text-[11px] shrink-0"
+          className="h-7 px-2.5 text-xs shrink-0 border-teal-200/80 text-teal-800 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-200"
           onClick={handleSummarizeAndApply}
           disabled={generating}
         >
