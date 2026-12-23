@@ -24,7 +24,10 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
-  Search, Plus, Clock, Loader2, Eye, EyeOff, Trash2, Edit, ScanLine, Upload, Settings2, GitMerge,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Search, Plus, Clock, Loader2, Eye, EyeOff, Trash2, Edit, ScanLine, Upload, Settings2, GitMerge, ChevronDown,
 } from 'lucide-react';
 import { BulkUploadDialog } from '@/components/bulk-upload';
 import { ProcedureContentBulkDialog } from '../components/procedure-bulk/ProcedureContentBulkDialog';
@@ -231,20 +234,37 @@ export default function ClinicAdminProcedures() {
     setShowBulkUpload(true);
   };
 
-  // Header actions
+  // Header actions (single fixed-position action bar — no duplicate inline row)
   useEffect(() => {
     if (!showForm) {
       setActions(
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => setShowStandards(true)}><Plus className="h-4 w-4 mr-1" />Load standard masters</Button>
-          <Button size="sm" variant="outline" onClick={() => setShowContentBulk(true)}>
-            <Upload className="h-4 w-4 mr-1" /> Bulk forms & care
+        <div className="flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs gap-1">
+                Tools <ChevronDown className="h-3.5 w-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => setShowStandards(true)}>
+                <Plus className="h-4 w-4 mr-2" /> Load standard masters
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShowContentBulk(true)}>
+                <Upload className="h-4 w-4 mr-2" /> Bulk forms &amp; care
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleFindDuplicates}>
+                <GitMerge className="h-4 w-4 mr-2" /> Find Duplicates
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShowBranchMap(true)}>
+                <GitMerge className="h-4 w-4 mr-2" /> Branch Mapping
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button size="sm" variant="outline" className="h-8 px-2.5 text-xs" onClick={openBulkUpload}>
+            <Upload className="h-3.5 w-3.5 mr-1.5" /> Bulk Upload
           </Button>
-          <Button size="sm" variant="outline" onClick={openBulkUpload}>
-            <Upload className="h-4 w-4 mr-1" /> Bulk Upload
-          </Button>
-          <Button size="sm" onClick={() => { setEditingProcedure(null); setShowForm(true); }}>
-            <Plus className="h-4 w-4 mr-1" /> Add Procedure
+          <Button size="sm" className="h-8 px-3 text-xs" onClick={() => { setEditingProcedure(null); setShowForm(true); }}>
+            <Plus className="h-3.5 w-3.5 mr-1.5" /> Add Procedure
           </Button>
         </div>
       );
@@ -289,26 +309,7 @@ export default function ClinicAdminProcedures() {
   // ─── List view ─────────────────────────────────────────
   return (
     <div className="space-y-4">
-      {/* Inline Actions + Filters */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleFindDuplicates}>
-            <GitMerge className="h-4 w-4 mr-1" /> Find Duplicates
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setShowContentBulk(true)}>
-            <Upload className="h-4 w-4 mr-1" /> Bulk forms & care
-          </Button>
-          <Button variant="outline" size="sm" onClick={openBulkUpload}>
-            <Upload className="h-4 w-4 mr-1" /> Bulk Upload
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setShowBranchMap(true)}>
-            <GitMerge className="h-4 w-4 mr-1" /> Branch Mapping
-          </Button>
-          <Button size="sm" onClick={() => { setEditingProcedure(null); setShowForm(true); }}>
-            <Plus className="h-4 w-4 mr-1" /> Add Procedure
-          </Button>
-        </div>
-      </div>
+      {/* Filters */}
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

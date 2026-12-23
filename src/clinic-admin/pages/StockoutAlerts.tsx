@@ -172,27 +172,30 @@ const StockoutAlerts = () => {
   const urgentCount = predictions.filter(p => p.urgency_level === 'high').length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-muted-foreground">AI-powered inventory shortage alerts</p>
-        <div className="flex items-center gap-2">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-stone-500">AI-powered inventory shortage alerts</p>
+        <div className="flex items-center gap-1 rounded-lg bg-stone-100 p-0.5">
           <Button
-            variant={filter === 'pending' ? 'default' : 'outline'}
+            variant={filter === 'pending' ? 'default' : 'ghost'}
             size="sm"
+            className="h-7 px-2.5 text-xs"
             onClick={() => setFilter('pending')}
           >
             Pending
           </Button>
           <Button
-            variant={filter === 'acknowledged' ? 'default' : 'outline'}
+            variant={filter === 'acknowledged' ? 'default' : 'ghost'}
             size="sm"
+            className="h-7 px-2.5 text-xs"
             onClick={() => setFilter('acknowledged')}
           >
             Acknowledged
           </Button>
           <Button
-            variant={filter === 'all' ? 'default' : 'outline'}
+            variant={filter === 'all' ? 'default' : 'ghost'}
             size="sm"
+            className="h-7 px-2.5 text-xs"
             onClick={() => setFilter('all')}
           >
             All
@@ -200,43 +203,43 @@ const StockoutAlerts = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-red-600" />
-              <span className="text-sm text-muted-foreground">Critical (≤3 days)</span>
-            </div>
-            <p className="text-2xl font-bold mt-1 text-red-600">{criticalCount}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center gap-2">
-              <TrendingDown className="h-4 w-4 text-amber-600" />
-              <span className="text-sm text-muted-foreground">Urgent (4-7 days)</span>
-            </div>
-            <p className="text-2xl font-bold mt-1 text-amber-600">{urgentCount}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center gap-2">
-              <Package className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Total Alerts</span>
-            </div>
-            <p className="text-2xl font-bold mt-1">{predictions.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-4">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-green-600" />
-              <span className="text-sm text-muted-foreground">Selected</span>
-            </div>
-            <p className="text-2xl font-bold mt-1">{selectedIds.length}</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-stone-200 rounded-xl border border-stone-200 bg-[#FCFCFB] overflow-hidden">
+        <div className="px-3.5 py-2 flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Critical (≤3 days)</span>
+            <p className="text-lg font-bold text-rose-700 tabular-nums leading-tight">{criticalCount}</p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-rose-50 border border-rose-200/70 text-rose-700 flex items-center justify-center shrink-0">
+            <AlertTriangle className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="px-3.5 py-2 flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Urgent (4–7 days)</span>
+            <p className="text-lg font-bold text-amber-700 tabular-nums leading-tight">{urgentCount}</p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center shrink-0">
+            <TrendingDown className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="px-3.5 py-2 flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Total Alerts</span>
+            <p className="text-lg font-bold text-slate-900 tabular-nums leading-tight">{predictions.length}</p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <Package className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="px-3.5 py-2 flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Selected</span>
+            <p className="text-lg font-bold text-emerald-700 tabular-nums leading-tight">{selectedIds.length}</p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0">
+            <CheckCircle className="h-3.5 w-3.5" />
+          </div>
+        </div>
       </div>
 
       {selectedIds.length > 0 && (

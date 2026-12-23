@@ -84,10 +84,10 @@ export function BookingRegister({ clinicId, branchId, start, end }: Props) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          ['Bookings', s?.total ?? '—'],
-          ['Billed', s ? inr(s.billed) : '—'],
-          ['Collected', s ? inr(s.paid) : '—'],
-          ['With seller recorded', s ? `${s.with_seller} / ${s.total}` : '—'],
+          ['Bookings', s && s.total !== undefined ? s.total : '—'],
+          ['Billed', s && s.billed !== undefined ? inr(s.billed) : '—'],
+          ['Collected', s && s.paid !== undefined ? inr(s.paid) : '—'],
+          ['With seller recorded', s && s.total !== undefined ? `${s.with_seller ?? 0} / ${s.total}` : '—'],
         ].map(([l, v]) => (
           <Card key={l as string}><CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">{l}</p><p className="text-2xl font-bold">{v}</p>

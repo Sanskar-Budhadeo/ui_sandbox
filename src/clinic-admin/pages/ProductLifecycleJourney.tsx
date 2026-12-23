@@ -212,7 +212,7 @@ export default function ProductLifecycleJourney() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Product Selector */}
       <Card className="border-border rounded-xl overflow-hidden">
         <div className="h-1 bg-gradient-to-r from-primary via-category-medicine to-category-skin" />

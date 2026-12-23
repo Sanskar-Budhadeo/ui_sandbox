@@ -1,14 +1,17 @@
 import { lazy, Suspense, useState } from 'react';
 import { TabsContent } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import { StickyHubTabs, HubTabGroup } from '@/clinic-admin/components/StickyHubTabs';
 import { MastersOverviewCard } from '@/clinic-admin/components/masters/MastersOverviewCard';
 import { AiEmbeddingToolbar } from '@/clinic-admin/components/masters/AiEmbeddingToolbar';
 import { MastersQuickSetupWizard } from '@/clinic-admin/components/masters/MastersQuickSetupWizard';
+import { ModernMastersHubView } from '@/clinic-admin/components/masters/ModernMastersHubView';
+import { useClinicMastersViewMode } from '@/clinic-admin/hooks/useClinicMastersViewMode';
 import {
   Stethoscope, Pill, FileText, Activity, FileInput,
   Tag, DollarSign, ClipboardList, Boxes, FolderTree,
   Warehouse, Monitor, Link2, MapPin, Layers, ListTree,
-  UserCheck, Package, Calculator, FlaskConical, TestTube, Heart, Gift, Shield, FileSignature,
+  UserCheck, Package, Calculator, FlaskConical, TestTube, Heart, Gift, Shield, FileSignature, Sparkles,
 } from 'lucide-react';
 
 const PostCareHub = lazy(() => import('./PostCareHub'));
@@ -96,6 +99,7 @@ const firstTabOfGroup = (group: string) =>
   tabGroups.find(g => g.group === group)?.tabs[0]?.value ?? 'procedures';
 
 export default function UnifiedMastersHub() {
+  const { isModern, setViewMode } = useClinicMastersViewMode();
   const [activeGroup, setActiveGroup] = useState('Clinical');
   const [activeTab, setActiveTab] = useState('procedures');
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -110,53 +114,82 @@ export default function UnifiedMastersHub() {
     setActiveTab(tab);
   };
 
+  const masterTabsContent = (
+    <Suspense fallback={<TabFallback />}>
+      <TabsContent value="procedures" className="mt-0"><ClinicAdminProcedures /></TabsContent>
+      <TabsContent value="packages" className="mt-0"><TreatmentPackages /></TabsContent>
+      <TabsContent value="package-consent" className="mt-0"><PackageConsentTemplates /></TabsContent>
+      <TabsContent value="installments" className="mt-0"><PackageInstallmentPlans /></TabsContent>
+      <TabsContent value="treatcats" className="mt-0"><MasterTreatmentCategories /></TabsContent>
+      <TabsContent value="role-mapping" className="mt-0"><ProcedureRoleMapping /></TabsContent>
+      <TabsContent value="areas" className="mt-0"><MasterServiceAreas /></TabsContent>
+      <TabsContent value="lab" className="mt-0"><MasterLabTests /></TabsContent>
+      <TabsContent value="lab-categories" className="mt-0"><MasterLabCategories /></TabsContent>
+      <TabsContent value="sample-types" className="mt-0"><MasterSampleTypes /></TabsContent>
+      <TabsContent value="assessments" className="mt-0"><MasterAssessmentTypes /></TabsContent>
+      <TabsContent value="postcare" className="mt-0"><PostCareHub /></TabsContent>
+      <TabsContent value="medicines" className="mt-0"><MasterMedicines /></TabsContent>
+      <TabsContent value="rx-dropdowns" className="mt-0"><MasterRxOptions /></TabsContent>
+      <TabsContent value="rx" className="mt-0"><MasterRxTemplates /></TabsContent>
+      <TabsContent value="brands" className="mt-0"><MasterBrands /></TabsContent>
+      <TabsContent value="booking" className="mt-0"><AppointmentTemplatesManager /></TabsContent>
+      <TabsContent value="resources" className="mt-0"><ResourceSetup /></TabsContent>
+      <TabsContent value="devices" className="mt-0"><MasterDevices /></TabsContent>
+      <TabsContent value="consumables" className="mt-0"><ProcedureConsumablesMapping /></TabsContent>
+      <TabsContent value="intake" className="mt-0"><IntakeFormTemplates /></TabsContent>
+      <TabsContent value="products" className="mt-0"><MasterProducts /></TabsContent>
+      <TabsContent value="categories" className="mt-0"><MasterProductCategories /></TabsContent>
+      <TabsContent value="storage" className="mt-0"><MasterStorageLocations /></TabsContent>
+      <TabsContent value="pricing" className="mt-0"><MasterPricingTiers /></TabsContent>
+    </Suspense>
+  );
+
   return (
     <>
-      <StickyHubTabs
-        title="Master Data Hub"
-        tabs={tabGroups}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        activeGroup={activeGroup}
-        onGroupChange={handleGroupChange}
-      >
-        {/* Overview card */}
-        <MastersOverviewCard
+      {isModern ? (
+        <ModernMastersHubView
+          tabGroups={tabGroups}
+          activeGroup={activeGroup}
+          activeTab={activeTab}
+          onSelectTab={handleNavigateToTab}
           onOpenWizard={() => setWizardOpen(true)}
-          onNavigateToTab={handleNavigateToTab}
-        />
+          onSwitchToClassic={() => setViewMode('classic')}
+        >
+          {masterTabsContent}
+        </ModernMastersHubView>
+      ) : (
+        <StickyHubTabs
+          title="Master Data Hub"
+          tabs={tabGroups}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          activeGroup={activeGroup}
+          onGroupChange={handleGroupChange}
+          headerRight={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setViewMode('modern')}
+              className="h-8 px-2.5 text-xs gap-1.5"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Switch to Optimized View
+            </Button>
+          }
+        >
+          {/* Overview card */}
+          <MastersOverviewCard
+            onOpenWizard={() => setWizardOpen(true)}
+            onNavigateToTab={handleNavigateToTab}
+          />
 
-        {/* AI Embedding Toolbar — shows for vectorized tabs */}
-        <AiEmbeddingToolbar activeTab={activeTab} />
+          {/* AI Embedding Toolbar — shows for vectorized tabs */}
+          <AiEmbeddingToolbar activeTab={activeTab} />
 
-        <Suspense fallback={<TabFallback />}>
-          <TabsContent value="procedures" className="mt-0"><ClinicAdminProcedures /></TabsContent>
-          <TabsContent value="packages" className="mt-0"><TreatmentPackages /></TabsContent>
-          <TabsContent value="package-consent" className="mt-0"><PackageConsentTemplates /></TabsContent>
-          <TabsContent value="installments" className="mt-0"><PackageInstallmentPlans /></TabsContent>
-          <TabsContent value="treatcats" className="mt-0"><MasterTreatmentCategories /></TabsContent>
-          <TabsContent value="role-mapping" className="mt-0"><ProcedureRoleMapping /></TabsContent>
-          <TabsContent value="areas" className="mt-0"><MasterServiceAreas /></TabsContent>
-          <TabsContent value="lab" className="mt-0"><MasterLabTests /></TabsContent>
-          <TabsContent value="lab-categories" className="mt-0"><MasterLabCategories /></TabsContent>
-          <TabsContent value="sample-types" className="mt-0"><MasterSampleTypes /></TabsContent>
-          <TabsContent value="assessments" className="mt-0"><MasterAssessmentTypes /></TabsContent>
-          <TabsContent value="postcare" className="mt-0"><PostCareHub /></TabsContent>
-          <TabsContent value="medicines" className="mt-0"><MasterMedicines /></TabsContent>
-          <TabsContent value="rx-dropdowns" className="mt-0"><MasterRxOptions /></TabsContent>
-          <TabsContent value="rx" className="mt-0"><MasterRxTemplates /></TabsContent>
-          <TabsContent value="brands" className="mt-0"><MasterBrands /></TabsContent>
-          <TabsContent value="booking" className="mt-0"><AppointmentTemplatesManager /></TabsContent>
-          <TabsContent value="resources" className="mt-0"><ResourceSetup /></TabsContent>
-          <TabsContent value="devices" className="mt-0"><MasterDevices /></TabsContent>
-          <TabsContent value="consumables" className="mt-0"><ProcedureConsumablesMapping /></TabsContent>
-          <TabsContent value="intake" className="mt-0"><IntakeFormTemplates /></TabsContent>
-          <TabsContent value="products" className="mt-0"><MasterProducts /></TabsContent>
-          <TabsContent value="categories" className="mt-0"><MasterProductCategories /></TabsContent>
-          <TabsContent value="storage" className="mt-0"><MasterStorageLocations /></TabsContent>
-          <TabsContent value="pricing" className="mt-0"><MasterPricingTiers /></TabsContent>
-        </Suspense>
-      </StickyHubTabs>
+          {masterTabsContent}
+        </StickyHubTabs>
+      )}
 
       <MastersQuickSetupWizard
         open={wizardOpen}

@@ -18,13 +18,15 @@ import { DrillDownProvider } from '@/clinic-admin/components/reports/DrillDownPr
 import { CompareProvider } from '@/clinic-admin/components/CompareToggle';
 import { AnomalyBell } from '@/clinic-admin/components/AnomalyBell';
 import { ReportCatalogue, type CatalogueEntry } from '@/clinic-admin/components/reports/ReportCatalogue';
+import { ModernReportsHubView } from '@/clinic-admin/components/reports/ModernReportsHubView';
+import { useClinicReportsViewMode } from '@/clinic-admin/hooks/useClinicReportsViewMode';
 
 import {
   BarChart3, Calendar, TrendingUp, Globe, Activity, Calculator, Package,
   DollarSign, CreditCard, Ticket, Clock, Users, Heart,
   Stethoscope, AlertTriangle, ShoppingCart, ArrowLeftRight,
   FolderTree, Building2, Trophy, MessageSquare, UserCheck, LineChart, Award,
-  CalendarDays, Receipt, Wallet, Crown, Briefcase, ShieldCheck, Search, UserX,
+  CalendarDays, Receipt, Wallet, Crown, Briefcase, ShieldCheck, Search, UserX, Sparkles,
 } from 'lucide-react';
 
 // Executive
@@ -225,6 +227,7 @@ const catalogueEntries: CatalogueEntry[] = tabGroups
 
 export default function UnifiedReportsHub() {
   const { selectedBranchId, setSelectedBranchId } = useBranchFilter();
+  const { isModern, setViewMode } = useClinicReportsViewMode();
   const [activeGroup, setActiveGroup] = useState('Catalogue');
   const [activeTab, setActiveTab] = useState('catalogue');
   const [finderOpen, setFinderOpen] = useState(false);
@@ -263,65 +266,8 @@ export default function UnifiedReportsHub() {
     setFinderOpen(false);
   };
 
-
-  return (
-    <DrillDownProvider>
-    <CompareProvider>
-    <StickyHubTabs
-      title="Reports"
-      tabs={tabGroups}
-      activeTab={activeTab}
-      onTabChange={(value) => { setActiveTab(value); rememberRecent(value); }}
-      activeGroup={activeGroup}
-      onGroupChange={handleGroupChange}
-      headerRight={
-        <div className="flex items-center gap-2">
-          <Popover open={finderOpen} onOpenChange={setFinderOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
-                <Search className="h-3.5 w-3.5" />
-                Find a report
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-0">
-              <Command>
-                <CommandInput placeholder="Search reports…" />
-                <CommandList>
-                  <CommandEmpty>No report matches.</CommandEmpty>
-                  {tabGroups.map((g) => (
-                    <CommandGroup key={g.group} heading={g.group}>
-                      {g.tabs.map((t) => (
-                        <CommandItem
-                          key={t.value}
-                          value={`${t.label} ${g.group}`}
-                          onSelect={() => openReport(t.value)}
-                        >
-                          {t.label}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  ))}
-                </CommandList>
-              </Command>
-            </PopoverContent>
-          </Popover>
-          <AnomalyBell />
-          <BranchSelect value={selectedBranchId} onChange={setSelectedBranchId} />
-        </div>
-      }
-    >
-
-      <TabsContent value="catalogue" className="mt-0">
-        <ReportCatalogue
-          entries={catalogueEntries}
-          favourites={favourites}
-          recents={recents}
-          onOpen={openReport}
-          onToggleFavourite={toggleFavourite}
-        />
-      </TabsContent>
-
-      <Suspense fallback={<TabFallback />}>
+  const reportTabsContent = (
+    <Suspense fallback={<TabFallback />}>
 
         <TabsContent value="ceo" className="mt-0"><CEODashboard /></TabsContent>
         <TabsContent value="cfo" className="mt-0"><CFODashboard /></TabsContent>
@@ -384,7 +330,101 @@ export default function UnifiedReportsHub() {
         <TabsContent value="branchcomp" className="mt-0"><BranchComparisonReport /></TabsContent>
         <TabsContent value="branchrank" className="mt-0"><BranchRankingDashboard /></TabsContent>
       </Suspense>
-    </StickyHubTabs>
+  );
+
+  return (
+    <DrillDownProvider>
+    <CompareProvider>
+    {isModern ? (
+      <ModernReportsHubView
+        tabGroups={tabGroups}
+        entries={catalogueEntries}
+        activeGroup={activeGroup}
+        activeTab={activeTab}
+        favourites={favourites}
+        recents={recents}
+        onOpenReport={openReport}
+        onSelectCatalogue={() => {
+          setActiveGroup('Catalogue');
+          setActiveTab('catalogue');
+        }}
+        onToggleFavourite={toggleFavourite}
+        onSwitchToClassic={() => setViewMode('classic')}
+        headerRight={
+          <>
+            <AnomalyBell />
+            <BranchSelect value={selectedBranchId} onChange={setSelectedBranchId} />
+          </>
+        }
+      >
+        {reportTabsContent}
+      </ModernReportsHubView>
+    ) : (
+      <StickyHubTabs
+        title="Reports"
+        tabs={tabGroups}
+        activeTab={activeTab}
+        onTabChange={(value) => { setActiveTab(value); rememberRecent(value); }}
+        activeGroup={activeGroup}
+        onGroupChange={handleGroupChange}
+        headerRight={
+          <div className="flex items-center gap-2">
+            <Popover open={finderOpen} onOpenChange={setFinderOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+                  <Search className="h-3.5 w-3.5" />
+                  Find a report
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-0">
+                <Command>
+                  <CommandInput placeholder="Search reports…" />
+                  <CommandList>
+                    <CommandEmpty>No report matches.</CommandEmpty>
+                    {tabGroups.map((g) => (
+                      <CommandGroup key={g.group} heading={g.group}>
+                        {g.tabs.map((t) => (
+                          <CommandItem
+                            key={t.value}
+                            value={`${t.label} ${g.group}`}
+                            onSelect={() => openReport(t.value)}
+                          >
+                            {t.label}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    ))}
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <AnomalyBell />
+            <BranchSelect value={selectedBranchId} onChange={setSelectedBranchId} />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setViewMode('modern')}
+              className="h-9 px-2.5 text-xs gap-1.5"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Switch to Optimized View
+            </Button>
+          </div>
+        }
+      >
+        <TabsContent value="catalogue" className="mt-0">
+          <ReportCatalogue
+            entries={catalogueEntries}
+            favourites={favourites}
+            recents={recents}
+            onOpen={openReport}
+            onToggleFavourite={toggleFavourite}
+          />
+        </TabsContent>
+        {reportTabsContent}
+      </StickyHubTabs>
+    )}
     </CompareProvider>
     </DrillDownProvider>
   );

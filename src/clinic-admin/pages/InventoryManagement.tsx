@@ -1095,63 +1095,53 @@ export default function InventoryManagement() {
   }
 
   return (
-    <div className="space-y-6">
-      {loadError && <div role="alert" className="flex items-center gap-3 text-destructive">
+    <div className="space-y-3">
+      {loadError && <div role="alert" className="flex items-center gap-3 text-destructive text-sm">
         <span>Inventory could not be loaded.</span>
-        <Button variant="outline" onClick={fetchInventoryData}>Retry</Button>
+        <Button variant="outline" size="sm" onClick={fetchInventoryData}>Retry</Button>
       </div>}
 
-      {/* Alerts */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {getLowStockItems().length > 0 && (
-          <Card className="border-amber-500/50 bg-amber-500/5">
-            <CardContent className="pt-4">
-              <div className="flex items-center gap-2 text-amber-600">
-                <AlertTriangle className="h-5 w-5" />
-                <span className="font-medium">{getLowStockItems().length} items low on stock</span>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-        {getExpiringBatches().length > 0 && (
-          <Card className="border-red-500/50 bg-red-500/5">
-            <CardContent className="pt-4">
-              <div className="flex items-center gap-2 text-red-600">
-                <Calendar className="h-5 w-5" />
-                <span className="font-medium">{getExpiringBatches().length} batches expiring soon</span>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-
-      {/* Toxin Reconstitution & Cold Chain Log Callout Banner */}
-      <Card className="border-sky-500/30 bg-gradient-to-r from-sky-500/10 via-background to-sky-500/5 overflow-hidden">
-        <CardContent className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <Package className="h-5 w-5" />
+      {/* Compact Alerts + Cold Chain Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-[#FCFCFB] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
+            <div className="h-7 w-7 rounded-lg bg-teal-50 border border-teal-200/80 text-teal-700 flex items-center justify-center shrink-0">
+              <Package className="h-3.5 w-3.5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-sm">Neurotoxin Reconstitution & Cold Chain Log</h3>
-                <Badge variant="outline" className="text-[10px] text-sky-600 border-sky-500/40">72-Hour Shelf Life Monitor</Badge>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-xs text-slate-900">Neurotoxin Reconstitution &amp; Cold Chain</span>
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-teal-200 text-teal-700 bg-teal-50">72h Monitor</Badge>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Track opened Botox/Dysport vials, saline dilution calculations, batch barcode logs, and unit yield decrementing.
+              <p className="text-[11px] text-stone-500 hidden sm:block">
+                Track opened vials, saline dilution, batch logs &amp; unit yield
               </p>
             </div>
           </div>
-          <Button
-            size="sm"
-            className="shrink-0 bg-sky-600 hover:bg-sky-700 text-white gap-1.5 text-xs h-8"
-            onClick={() => navigate('/clinic-admin/inventory/toxin-reconstitution')}
-          >
-            <span>Open Toxin Reconstitution Hub</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Button>
-        </CardContent>
-      </Card>
+
+          {getLowStockItems().length > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+              <AlertTriangle className="h-3 w-3 text-amber-600" />
+              {getLowStockItems().length} low stock
+            </span>
+          )}
+          {getExpiringBatches().length > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-800">
+              <Calendar className="h-3 w-3 text-rose-600" />
+              {getExpiringBatches().length} expiring soon
+            </span>
+          )}
+        </div>
+
+        <Button
+          size="sm"
+          className="shrink-0 bg-slate-900 hover:bg-slate-800 text-white gap-1.5 text-xs h-7 px-2.5 rounded-lg"
+          onClick={() => navigate('/clinic-admin/inventory/toxin-reconstitution')}
+        >
+          <span>Toxin Reconstitution Hub</span>
+          <ExternalLink className="h-3 w-3" />
+        </Button>
+      </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>

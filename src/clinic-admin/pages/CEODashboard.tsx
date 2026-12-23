@@ -11,6 +11,7 @@ import { useExecutiveData, ExecRange } from '@/clinic-admin/hooks/useExecutiveDa
 import { KpiTile } from '@/clinic-admin/components/charts/KpiTile';
 import { WaterfallChart } from '@/clinic-admin/components/charts/WaterfallChart';
 import { TreemapChart } from '@/clinic-admin/components/charts/TreemapChart';
+import { ReportEmptyState } from '@/clinic-admin/components/reports/ReportEmptyState';
 import { CompareToggle, useCompareSafe } from '@/clinic-admin/components/CompareToggle';
 import { BudgetsSheet } from '@/clinic-admin/components/BudgetsSheet';
 import { useExecutiveBudgets, indexBudgets } from '@/clinic-admin/hooks/useExecutiveBudgets';
@@ -69,7 +70,7 @@ export default function CEODashboard() {
       <AnomalyBanner />
 
       {/* Hero KPI row */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
         <KpiTile label="Revenue" value={fmtINR(data?.revenue || 0)} delta={data?.revenueDelta} spark={data?.spark} tone="good"
           rawValue={data?.revenue} budget={budgets.get('revenue')} branchValue={branchCompareData?.revenue} format={fmtINR} />
         <KpiTile label="Collected" value={fmtINR(data?.collected || 0)} hint={`${data?.revenue ? Math.round(((data.collected || 0) / data.revenue) * 100) : 0}% of billed`}
@@ -94,9 +95,11 @@ export default function CEODashboard() {
             {waterfall.length ? (
               <WaterfallChart data={waterfall} valueFormatter={fmtINR} />
             ) : (
-              <div className="h-[280px] flex items-center justify-center text-muted-foreground text-sm">
-                {isLoading ? 'Loading…' : 'No revenue data for this period.'}
-              </div>
+              <ReportEmptyState
+                title={isLoading ? 'Loading revenue data…' : 'No revenue data for this period'}
+                height={280}
+                showSampleCta={!isLoading}
+              />
             )}
             {top.length > 0 && (
               <div className="mt-3 pt-3 border-t">
@@ -137,7 +140,7 @@ export default function CEODashboard() {
             {top.length ? (
               <TreemapChart data={top.map((r) => ({ name: r.name, size: r.value }))} valueFormatter={fmtINR} />
             ) : (
-              <div className="h-[280px] flex items-center justify-center text-muted-foreground text-sm">No data</div>
+              <ReportEmptyState title="No branch mix data yet" height={280} />
             )}
           </CardContent>
         </Card>

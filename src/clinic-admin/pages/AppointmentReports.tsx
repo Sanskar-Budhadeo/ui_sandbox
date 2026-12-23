@@ -10,7 +10,7 @@ import { useBranchFilter } from '../hooks/useBranchFilter';
 import { supabase } from '@/integrations/supabase/client';
 import { Calendar, Clock, TrendingUp, Users, AlertTriangle, CheckCircle } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, subMonths, parseISO } from 'date-fns';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend } from 'recharts';
 import { useDoctorNameResolver } from '@/hooks/useDoctorNameResolver';
 import { useDrillDown } from '../components/reports/DrillDownProvider';
 import { noShowDateRange, NO_SHOW_STATUSES } from '@/lib/reports/noShowReport';
@@ -153,7 +153,7 @@ export const AppointmentReports = () => {
     });
   };
 
-  const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--accent))', 'hsl(var(--muted))'];
+  const COLORS = ['#059669', '#0f172a', '#0d9488', '#d97706', '#475569', '#047857'];
 
   // No-show rate counts only bookings whose time has passed (upcoming and cancelled are excluded).
   // Unmarked past bookings remain separate until explicitly marked no-show.
@@ -265,11 +265,11 @@ export const AppointmentReports = () => {
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={stats.byDay}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="day" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={{ stroke: '#e7e5e4' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '0.75rem', borderColor: '#e7e5e4', fontSize: '12px' }} />
+                <Bar dataKey="count" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -282,11 +282,11 @@ export const AppointmentReports = () => {
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
               <LineChart data={stats.byHour}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="hour" />
-                <YAxis />
-                <Tooltip />
-                <Line type="monotone" dataKey="count" stroke="hsl(var(--primary))" strokeWidth={2} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="hour" tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={{ stroke: '#e7e5e4' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '0.75rem', borderColor: '#e7e5e4', fontSize: '12px' }} />
+                <Line type="monotone" dataKey="count" stroke="#059669" strokeWidth={2.5} dot={{ r: 3, fill: '#059669' }} />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
@@ -298,15 +298,16 @@ export const AppointmentReports = () => {
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={stats.byDoctor.slice(0, 5)} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" width={100} />
-                <Tooltip />
+              <BarChart data={stats.byDoctor.slice(0, 5)} layout="vertical" margin={{ left: 8, right: 16 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                <XAxis type="number" tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={{ stroke: '#e7e5e4' }} />
+                <YAxis dataKey="name" type="category" width={110} tick={{ fontSize: 11, fill: '#334155' }} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ borderRadius: '0.75rem', borderColor: '#e7e5e4', fontSize: '12px' }} />
                 <Bar
                   dataKey="count"
-                  fill="hsl(var(--secondary))"
-                  radius={[0, 4, 4, 0]}
+                  fill="#059669"
+                  radius={[0, 6, 6, 0]}
+                  maxBarSize={32}
                   cursor="pointer"
                   onClick={(d: any) => {
                     if (!clinicId || !d?.doctorId || d.doctorId === 'unknown') return;
@@ -335,23 +336,45 @@ export const AppointmentReports = () => {
             <CardTitle className="text-lg">By Type</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={260}>
               <PieChart>
                 <Pie
                   data={stats.byType}
                   cx="50%"
-                  cy="50%"
-                  outerRadius={80}
-                  fill="hsl(var(--primary))"
+                  cy="45%"
+                  innerRadius={42}
+                  outerRadius={76}
+                  paddingAngle={2}
                   dataKey="count"
                   nameKey="type"
-                  label={({ type, percent }) => `${type}: ${(percent * 100).toFixed(0)}%`}
+                  label={({ x, y, textAnchor, type, percent }) => (
+                    <text
+                      x={x}
+                      y={y}
+                      textAnchor={textAnchor}
+                      fill="#334155"
+                      fontSize={11}
+                      fontWeight={500}
+                      dominantBaseline="central"
+                    >
+                      {`${String(type).replace(/_/g, ' ')}: ${(percent * 100).toFixed(0)}%`}
+                    </text>
+                  )}
+                  labelLine={{ stroke: '#cbd5e1' }}
                 >
                   {stats.byType.map((_, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{ borderRadius: '0.75rem', borderColor: '#e7e5e4', fontSize: '12px' }}
+                  formatter={(value: any, name: any) => [value, String(name).replace(/_/g, ' ')]}
+                />
+                <Legend
+                  verticalAlign="bottom"
+                  iconType="circle"
+                  formatter={(value) => <span className="text-xs text-slate-700 capitalize">{String(value).replace(/_/g, ' ')}</span>}
+                />
               </PieChart>
             </ResponsiveContainer>
           </CardContent>

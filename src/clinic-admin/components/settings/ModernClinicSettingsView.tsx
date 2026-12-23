@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   Check,
+  ChevronDown,
   Info,
-  MoreVertical,
   RotateCcw,
   Search,
   Settings,
@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import {
   Sheet,
   SheetContent,
@@ -55,25 +54,11 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
   renderContent,
 }) => {
   const [filter, setFilter] = useState('');
-  const [openMenuGroup, setOpenMenuGroup] = useState<string | null>(null);
-  const closeTimerRef = useRef<number | null>(null);
+  const [expandedGroup, setExpandedGroup] = useState<string | null>(activeGroup.id);
 
-  const cancelCloseTimer = () => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  };
-
-  const scheduleClose = () => {
-    cancelCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      setOpenMenuGroup(null);
-      closeTimerRef.current = null;
-    }, 180);
-  };
-
-  useEffect(() => () => cancelCloseTimer(), []);
+  useEffect(() => {
+    setExpandedGroup(activeGroup.id);
+  }, [activeGroup.id]);
 
   const currentKey = `${activeGroup.id}/${activeSection}`;
   const activeMeta = getSectionMeta(activeGroup.id, activeSection);
@@ -104,15 +89,14 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
   }, [q]);
 
   const handleOpen = (groupId: string, section: string) => {
-    cancelCloseTimer();
-    setOpenMenuGroup(null);
+    setExpandedGroup(groupId);
     onSelectSection(groupId, section);
   };
 
   return (
     <div className="clinic-settings-report-theme flex min-w-0 flex-col gap-3.5 md:flex-row md:items-start bg-[#FCFCFB] p-2.5 sm:p-3.5 rounded-2xl">
-      {/* Left Navigation Bar with 3-Dots Hover Submenus */}
-      <aside className="md:w-[292px] lg:w-[312px] shrink-0 rounded-2xl border border-stone-200 bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-2.5 md:sticky md:top-3 md:min-h-[calc(100vh-7.5rem)] md:max-h-[calc(100vh-7.5rem)]">
+      {/* Left Navigation Bar with Inline Expandable List View */}
+      <aside className="md:w-[292px] lg:w-[304px] shrink-0 rounded-2xl border border-stone-200 bg-white p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col gap-2 md:sticky md:top-3 md:max-h-[calc(100vh-7.5rem)]">
         <div className="relative shrink-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-600 pointer-events-none" />
           <Input
@@ -120,7 +104,7 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter settings…"
             aria-label="Filter settings"
-            className="h-10 pl-9 pr-8 text-sm bg-[#FCFCFB] border-stone-200 text-slate-900 placeholder:text-stone-600 focus-visible:ring-emerald-600"
+            className="h-9 pl-9 pr-8 text-sm bg-[#FCFCFB] border-stone-200 text-slate-900 placeholder:text-stone-600 focus-visible:ring-emerald-600"
           />
           {filter && (
             <button
@@ -136,10 +120,7 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
 
         <nav
           aria-label="Settings categories"
-          className={cn(
-            'flex flex-1 min-h-0 flex-col gap-2 overflow-y-auto pr-0.5',
-            !q && 'justify-between',
-          )}
+          className="flex flex-1 min-h-0 flex-col gap-1 overflow-y-auto pr-0.5"
         >
           {filteredGroups.map((g) => {
             const groupMeta = GROUP_META[g.id];
@@ -154,150 +135,127 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
                     item.keywords.some((kw) => kw.toLowerCase().includes(q)),
                 )
               : [];
-            const isMenuOpen = openMenuGroup === g.id;
+            const isExpanded = q ? matchingItems.length > 0 : expandedGroup === g.id;
 
             return (
               <div
                 key={g.id}
-                className={cn(!q ? 'flex-1 flex flex-col' : 'space-y-1.5')}
+                className={cn(
+                  'rounded-xl border transition-colors duration-150',
+                  active
+                    ? 'bg-[#FEFEFD] border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
+                    : 'bg-white border-stone-200/80 hover:border-stone-300',
+                )}
               >
-                <Popover
-                  open={isMenuOpen}
-                  onOpenChange={(open) => {
-                    if (!open) setOpenMenuGroup((prev) => (prev === g.id ? null : prev));
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (q) {
+                      handleOpen(g.id, (matchingItems[0] || groupItems[0]).section);
+                    } else {
+                      setExpandedGroup((prev) => (prev === g.id ? null : g.id));
+                    }
                   }}
+                  aria-current={active ? 'page' : undefined}
+                  aria-expanded={isExpanded}
+                  aria-controls={`settings-group-${g.id}`}
+                  className="group/nav w-full flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-left transition-colors hover:bg-stone-50/80"
                 >
-                  <PopoverAnchor asChild>
+                  <div
+                    className={cn(
+                      'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors border',
+                      active
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-stone-100 text-stone-700 border-stone-200 group-hover/nav:bg-white group-hover/nav:text-slate-900',
+                    )}
+                  >
+                    <GroupIcon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
                     <div
                       className={cn(
-                        'group/nav flex items-center gap-1.5 rounded-xl border px-2 py-2 transition-all duration-150',
-                        !q && 'flex-1',
-                        active
-                          ? 'bg-[#FEFEFD] border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
-                          : 'bg-white border-stone-200/80 hover:bg-stone-50/80 hover:border-stone-300',
+                        'text-sm truncate leading-tight',
+                        active ? 'font-semibold text-slate-900' : 'font-medium text-slate-800',
                       )}
                     >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleOpen(g.id, (matchingItems[0] || groupItems[0]).section)
-                        }
-                        aria-current={active ? 'page' : undefined}
-                        className="flex flex-1 min-w-0 items-center gap-2.5 text-left py-0.5 pl-0.5"
-                      >
-                        <div
-                          className={cn(
-                            'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors border',
-                            active
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : 'bg-stone-100 text-stone-700 border-stone-200 group-hover/nav:bg-white group-hover/nav:text-slate-900',
-                          )}
-                        >
-                          <GroupIcon className="h-[17px] w-[17px]" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div
-                            className={cn(
-                              'text-sm truncate leading-snug',
-                              active ? 'font-semibold text-slate-900' : 'font-medium text-slate-800',
-                            )}
-                          >
-                            {g.label}
-                          </div>
-                          {active && (
-                            <div className="text-xs font-medium text-stone-600 truncate mt-0.5">
-                              {sectionLabel}
-                            </div>
-                          )}
-                        </div>
-                      </button>
-
-                      <span className="text-xs font-semibold text-stone-700 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5 tabular-nums shrink-0">
-                        {g.sections.length}
-                      </span>
-
-                      {/* 3-Dots Hover Menu Trigger */}
-                      <button
-                        type="button"
-                        aria-label={`${g.label} options`}
-                        aria-expanded={isMenuOpen}
-                        aria-haspopup="menu"
-                        onMouseEnter={() => {
-                          cancelCloseTimer();
-                          setOpenMenuGroup(g.id);
-                        }}
-                        onMouseLeave={scheduleClose}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          cancelCloseTimer();
-                          setOpenMenuGroup((prev) => (prev === g.id ? null : g.id));
-                        }}
-                        className={cn(
-                          'h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition-all duration-150',
-                          isMenuOpen
-                            ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-600/20'
-                            : 'text-stone-600 hover:bg-emerald-600 hover:text-white',
-                        )}
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </button>
+                      {g.label}
                     </div>
-                  </PopoverAnchor>
+                    {active && !isExpanded && (
+                      <div className="text-[11px] font-medium text-stone-600 truncate mt-0.5 leading-tight">
+                        {sectionLabel}
+                      </div>
+                    )}
+                  </div>
 
-                  <PopoverContent
-                    side="right"
-                    align="start"
-                    sideOffset={8}
-                    onMouseEnter={cancelCloseTimer}
-                    onMouseLeave={scheduleClose}
-                    onOpenAutoFocus={(e) => e.preventDefault()}
-                    role="menu"
-                    aria-label={`${g.label} menu`}
-                    className="clinic-settings-report-theme w-64 p-1.5 bg-white border border-stone-200 rounded-xl shadow-lg"
+                  <span className="text-[11px] font-semibold text-stone-600 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5 tabular-nums shrink-0">
+                    {g.sections.length}
+                  </span>
+
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-stone-500 transition-transform duration-200',
+                      isExpanded && 'rotate-180 text-emerald-700',
+                    )}
+                  />
+                </button>
+
+                {/* Inline Expandable Sub-options List */}
+                {!q && (
+                  <div
+                    id={`settings-group-${g.id}`}
+                    className={cn(
+                      'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+                      isExpanded
+                        ? 'grid-rows-[1fr] opacity-100 visible'
+                        : 'grid-rows-[0fr] opacity-0 invisible',
+                    )}
                   >
-                    <div className="px-2.5 py-1.5 mb-1 border-b border-stone-200 flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-stone-700">
-                        {g.label}
-                      </span>
-                      <span className="text-xs font-semibold text-stone-700 bg-stone-100 border border-stone-200 rounded px-1.5 py-0.5 tabular-nums">
-                        {groupItems.length}
-                      </span>
-                    </div>
-                    <div className="max-h-80 overflow-y-auto space-y-0.5">
-                      {groupItems.map((item) => {
-                        const ItemIcon = item.icon;
-                        const isSelected = active && item.section === activeSection;
-                        return (
-                          <button
-                            key={item.section}
-                            type="button"
-                            role="menuitem"
-                            onClick={() => handleOpen(g.id, item.section)}
-                            className={cn(
-                              'w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-all duration-150',
-                              isSelected
-                                ? 'bg-emerald-600 text-white font-medium shadow-sm'
-                                : 'text-stone-700 hover:bg-emerald-50 hover:text-emerald-800 hover:translate-x-[1px]',
-                            )}
-                          >
-                            <ItemIcon
+                    <div className="overflow-hidden">
+                      <div
+                        role="region"
+                        aria-label={`${g.label} options`}
+                        className="px-2 pb-2 pt-1 space-y-0.5 border-t border-stone-100"
+                      >
+                        {groupItems.map((item) => {
+                          const ItemIcon = item.icon;
+                          const isSelected = active && item.section === activeSection;
+                          return (
+                            <button
+                              key={item.section}
+                              type="button"
+                              onClick={() => handleOpen(g.id, item.section)}
+                              aria-current={isSelected ? 'true' : undefined}
                               className={cn(
-                                'h-4 w-4 shrink-0',
-                                isSelected ? 'text-white' : 'text-stone-600',
+                                'w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-all duration-150',
+                                isSelected
+                                  ? 'bg-emerald-600 text-white font-medium shadow-sm'
+                                  : 'text-stone-700 hover:bg-emerald-50 hover:text-emerald-800',
                               )}
-                            />
-                            <span className="flex-1 truncate">{item.label}</span>
-                            {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-white/95" />}
-                          </button>
-                        );
-                      })}
+                            >
+                              <ItemIcon
+                                className={cn(
+                                  'h-3.5 w-3.5 shrink-0',
+                                  isSelected ? 'text-white' : 'text-stone-500',
+                                )}
+                              />
+                              <span className="flex-1 truncate">{item.label}</span>
+                              {isSelected && (
+                                <Check className="h-3.5 w-3.5 shrink-0 text-white/95" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </PopoverContent>
-                </Popover>
+                  </div>
+                )}
 
                 {/* Inline Search Matches when filtering */}
                 {q && matchingItems.length > 0 && (
-                  <div className="pl-3 pr-1 py-0.5 space-y-1">
+                  <div
+                    id={`settings-group-${g.id}`}
+                    className="px-2 pb-2 pt-1 space-y-0.5 border-t border-stone-100"
+                  >
                     {matchingItems.map((item) => {
                       const ItemIcon = item.icon;
                       const isSelected = active && item.section === activeSection;
@@ -309,11 +267,16 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
                           className={cn(
                             'w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',
                             isSelected
-                              ? 'bg-emerald-600 text-white font-medium'
+                              ? 'bg-emerald-600 text-white font-medium shadow-sm'
                               : 'text-stone-700 hover:bg-emerald-50 hover:text-emerald-800',
                           )}
                         >
-                          <ItemIcon className={cn('h-3.5 w-3.5 shrink-0', isSelected ? 'text-white' : 'text-stone-600')} />
+                          <ItemIcon
+                            className={cn(
+                              'h-3.5 w-3.5 shrink-0',
+                              isSelected ? 'text-white' : 'text-stone-500',
+                            )}
+                          />
                           <span className="truncate">{item.label}</span>
                         </button>
                       );
@@ -332,7 +295,7 @@ export const ModernClinicSettingsView: React.FC<ModernClinicSettingsViewProps> =
         </nav>
       </aside>
 
-      {/* Main Content Panel (No top pill bar clutter — options live in nav 3-dots) */}
+      {/* Main Content Panel */}
       <div className="flex min-w-0 flex-1 flex-col rounded-2xl border border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
         {/* Top Header with Logo & Title */}
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#FEFEFD] px-4 sm:px-5 py-3">

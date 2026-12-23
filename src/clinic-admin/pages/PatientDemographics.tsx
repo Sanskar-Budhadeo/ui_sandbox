@@ -258,7 +258,7 @@ export const PatientDemographics = () => {
                 <XAxis type="number" />
                 <YAxis dataKey="city" type="category" width={80} />
                 <Tooltip />
-                <Bar dataKey="count" fill="hsl(var(--secondary))" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" fill="#059669" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

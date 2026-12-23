@@ -16,6 +16,10 @@ import { BudgetsSheet } from '@/clinic-admin/components/BudgetsSheet';
 import { useExecutiveBudgets, indexBudgets } from '@/clinic-admin/hooks/useExecutiveBudgets';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  readReportsSamplePreview,
+  REPORTS_SAMPLE_PREVIEW_EVENT,
+} from '@/clinic-admin/components/reports/ModernReportsHubView';
 
 const fmtINR = (n: number) => `₹${(n / 100000).toFixed(2)} L`;
 const fmtPct = (n: number) => `${n.toFixed(1)}%`;
@@ -34,11 +38,26 @@ export default function CFODashboard() {
   const { data: budgetRows } = useExecutiveBudgets(clinicId || undefined, selectedBranchId, new Date());
   const budgets = indexBudgets(budgetRows);
 
+  const [samplePreview, setSamplePreview] = useState(readReportsSamplePreview);
+  React.useEffect(() => {
+    const onSync = () => setSamplePreview(readReportsSamplePreview());
+    window.addEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+    return () => window.removeEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+  }, []);
+
   // AR aging buckets from open invoices
   const { data: aging } = useQuery({
-    queryKey: ['cfo-aging', clinicId, selectedBranchId],
-    enabled: !!clinicId,
+    queryKey: ['cfo-aging', clinicId, selectedBranchId, samplePreview],
+    enabled: !!clinicId || samplePreview,
     queryFn: async () => {
+      if (samplePreview) {
+        return [
+          { name: '0-30', value: 128000 },
+          { name: '31-60', value: 64000 },
+          { name: '61-90', value: 27000 },
+          { name: '90+', value: 13000 },
+        ];
+      }
       let q = supabase
         .from('invoices')
         .select('balance_amount, invoice_date, payment_status')

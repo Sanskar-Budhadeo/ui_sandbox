@@ -1,4 +1,5 @@
 import React from 'react';
+import { ReportEmptyState } from '@/clinic-admin/components/reports/ReportEmptyState';
 
 export type CohortRow = { cohort: string; size: number; values: (number | null)[] };
 
@@ -7,11 +8,14 @@ export const CohortHeatmap: React.FC<{
   periodLabels: string[];
   format?: (v: number) => string;
 }> = ({ rows, periodLabels, format = (v) => `${Math.round(v * 100)}%` }) => {
+  if (!rows?.length) {
+    return <ReportEmptyState title="No cohort retention data yet" height={220} />;
+  }
   const colorFor = (v: number | null) => {
     if (v === null || v === undefined) return 'hsl(var(--muted))';
     const t = Math.max(0, Math.min(1, v));
-    // blue gradient using primary hue
-    return `hsl(217 91% ${Math.round(85 - t * 45)}%)`;
+    // emerald gradient matching portal report theme
+    return `hsl(161 75% ${Math.round(86 - t * 50)}%)`;
   };
   return (
     <div className="overflow-x-auto">

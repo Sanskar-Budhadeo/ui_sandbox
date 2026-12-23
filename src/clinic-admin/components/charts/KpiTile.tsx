@@ -64,21 +64,22 @@ export const KpiTile: React.FC<{
       : 'text-foreground';
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-xs uppercase tracking-wide text-muted-foreground truncate">{label}</div>
-            <div className={cn('text-2xl font-semibold mt-1', toneColor)}>{value}</div>
-            {hint && <div className="text-[11px] text-muted-foreground mt-1">{hint}</div>}
+    <Card className="overflow-hidden border-stone-200 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+      <CardContent className="p-3.5">
+        <div className="text-[11px] font-medium uppercase tracking-wide text-stone-500 leading-tight">
+          {label}
+        </div>
+        <div className="flex items-baseline justify-between gap-2 mt-1.5 flex-wrap">
+          <div className={cn('text-xl font-bold tracking-tight whitespace-nowrap', toneColor)}>
+            {value}
           </div>
           {compareDelta !== undefined && (
             <span
               className={cn(
-                'text-xs font-medium inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded',
+                'text-[11px] font-medium inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded shrink-0',
                 trendUp && 'bg-scoring-good/10 text-scoring-good',
                 trendDown && 'bg-scoring-poor/10 text-scoring-poor',
-                !trendUp && !trendDown && 'bg-muted text-muted-foreground',
+                !trendUp && !trendDown && 'bg-stone-100 text-stone-600',
               )}
             >
               {trendUp ? <ArrowUpRight className="w-3 h-3" /> : trendDown ? <ArrowDownRight className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
@@ -86,6 +87,7 @@ export const KpiTile: React.FC<{
             </span>
           )}
         </div>
+        {hint && <div className="text-[11px] text-stone-500 mt-1 leading-tight">{hint}</div>}
         {compareLabel && <div className="mt-1">{compareLabel}</div>}
         {spark && spark.length > 1 && (
           <div className="h-10 mt-2 -mx-1">

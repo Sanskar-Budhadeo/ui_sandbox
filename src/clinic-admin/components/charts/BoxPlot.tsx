@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { ReportEmptyState } from '@/clinic-admin/components/reports/ReportEmptyState';
 
 export type BoxPlotSeries = {
   label: string;
@@ -50,6 +51,9 @@ export const BoxPlot: React.FC<{
   valueFormatter?: (n: number) => string;
 }> = ({ series, height = 280, valueFormatter = (n) => `${Math.round(n)}` }) => {
   const stats = useMemo(() => series.map(computeStats), [series]);
+  if (!series?.length) {
+    return <ReportEmptyState title="No variance data available" height={height} />;
+  }
   const allVals = stats.flatMap((s) => [s.min, s.max, ...s.outliers]);
   const yMin = Math.min(...allVals, 0);
   const yMax = Math.max(...allVals, 1);

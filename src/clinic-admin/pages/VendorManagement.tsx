@@ -186,7 +186,7 @@ const VendorManagement = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="flex justify-end">
         <BranchSelect value={selectedBranchId} onChange={() => {}} />
       </div>
