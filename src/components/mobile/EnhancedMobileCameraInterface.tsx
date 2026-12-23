@@ -12,12 +12,21 @@ import { useCameraControls, ZoomPills, defaultFacingFor } from '@/hooks/useCamer
 import { Capacitor } from '@capacitor/core';
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { AnalysisLoaderOverlay } from '@/components/mobile/AnalysisLoaderOverlay';
+import {
+  MobileCameraScannerRedesign,
+  type ScannerMode,
+} from "@/consumer/components/scan/MobileCameraScannerRedesign";
 
 interface EnhancedMobileCameraInterfaceProps {
   onPhotoTaken: (scanId: string, imageUrl: string) => Promise<void>;
   category: ProductCategory;
   onBack: () => void;
   isProcessing?: boolean;
+  initialSource?: "camera" | "gallery";
+  // A data URL handed off by MobileScanRedesign's gallery sheet (via
+  // location.state in Scan.tsx). Auto-uploaded once on mount — the live
+  // camera is never shown.
+  initialDataUrl?: string;
 }
 
 type CameraStatus = 'loading' | 'ready' | 'permission_denied' | 'not_available' | 'error';
@@ -26,7 +35,9 @@ export const EnhancedMobileCameraInterface = ({
   onPhotoTaken, 
   category, 
   onBack,
-  isProcessing: externalProcessing = false 
+  isProcessing: externalProcessing = false,
+  initialSource = "camera",
+  initialDataUrl,
 }: EnhancedMobileCameraInterfaceProps) => {
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>('loading');
   const [webcamKey, setWebcamKey] = useState(0);
@@ -62,6 +73,32 @@ export const EnhancedMobileCameraInterface = ({
 
   const isNative = Capacitor.isNativePlatform();
   const isProcessing = externalProcessing || uploadProcessing;
+
+  // --- Handed-off gallery image handling -------------------------------
+  // MobileScanRedesign's gallery sheet navigates to /scan?category=… with
+  // location.state.preselectedDataUrl. Scan.tsx forwards that here as
+  // initialDataUrl. We auto-upload it once and skip the live camera until
+  // the loader overlay takes over.
+  const handledInitialDataUrlRef = useRef(false);
+  // True while we're still "ramping up" to handle initialDataUrl — flips to
+  // false once isProcessing or showAnalysisLoader becomes true. Prevents the
+  // live camera from flashing between mount and the first state update.
+  const [pendingInitialData, setPendingInitialData] = useState(Boolean(initialDataUrl));
+
+  useEffect(() => {
+    if (initialDataUrl && !handledInitialDataUrlRef.current) {
+      handledInitialDataUrlRef.current = true;
+      handleMobileImageUpload(initialDataUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDataUrl]);
+
+  useEffect(() => {
+    if (pendingInitialData && (showAnalysisLoader || isProcessing)) {
+      setPendingInitialData(false);
+    }
+  }, [pendingInitialData, showAnalysisLoader, isProcessing]);
+  // --------------------------------------------------------------------
 
   // Monitor network connectivity
   useEffect(() => {
@@ -433,6 +470,29 @@ export const EnhancedMobileCameraInterface = ({
           setShowAnalysisLoader(false);
           onBack();
         }}
+      />
+    );
+  }
+
+  // Guard: while a handed-off image is still ramping up (before the loader
+  // overlay takes over), render nothing — never let the live camera flash.
+  if (pendingInitialData) {
+    return null;
+  }
+
+  // Redesigned in-app scanner for modes that opt in. The legacy camera UI
+  // below stays intact for all remaining categories.
+  const REDESIGNED_MODES: ScannerMode[] = ["skin", "hair", "cosmetic", "medicine"];
+  if (REDESIGNED_MODES.includes(category as ScannerMode)) {
+    return (
+      <MobileCameraScannerRedesign
+        mode={category as ScannerMode}
+        initialSource={initialSource}
+        onCapture={async (dataUrl) => {
+          await handleMobileImageUpload(dataUrl);
+        }}
+        onBack={onBack}
+        isProcessing={isProcessing}
       />
     );
   }

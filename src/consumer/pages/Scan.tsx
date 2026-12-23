@@ -23,6 +23,8 @@ const Scan = () => {
   const queryParams = new URLSearchParams(location.search);
   // Support both ?category= and ?mode= for deep links (e.g. /scan?mode=skin)
   const urlCategory = (queryParams.get('category') || queryParams.get('mode')) as ProductCategory | null;
+  const urlSource: "camera" | "gallery" =
+    queryParams.get("source") === "gallery" ? "gallery" : "camera";
   const showSelection = queryParams.get('select') === 'true';
   const { isMobile } = useMobileDetection();
 
@@ -49,12 +51,12 @@ const Scan = () => {
         navigate('/scan?select=true', { replace: true });
       }
     } else {
-      if (showSelection) {
-        navigate('/scan?category=medicine', { replace: true });
-        return;
+      // Desktop
+      if (showSelection && window.innerWidth >= 768) {
+        navigate("/scan?category=medicine", { replace: true });
+      } else if (!showSelection) {
+        setSelectedCategory(urlCategory || "medicine");
       }
-      
-      setSelectedCategory(urlCategory || 'medicine');
     }
   }, [isMobile, urlCategory, showSelection, navigate]);
 
@@ -109,7 +111,8 @@ const Scan = () => {
 
   const handleCategorySelect = (
     category: ProductCategory,
-    source: 'hero' | 'grid' | 'wide' | 'desktop' | 'mobile' = 'desktop'
+    source: 'hero' | 'grid' | 'wide' | 'desktop' | 'mobile' = 'desktop',
+    captureSource?: "camera" | "gallery"
   ) => {
     if (category === 'neutral') return;
 
@@ -128,7 +131,10 @@ const Scan = () => {
     });
 
     setSelectedCategory(category);
-    navigate(`/scan?category=${category}`, { replace: true });
+    navigate(
+      `/scan?category=${category}${captureSource === "gallery" ? "&source=gallery" : ""}`,
+      { replace: true }
+    );
   };
 
   const handleBack = () => {
@@ -156,6 +162,7 @@ const Scan = () => {
           category={selectedCategory}
           onBack={handleBack}
           isProcessing={isProcessing || isAnalyzing}
+          initialSource={urlSource}
         />
         <AnalysisProgressOverlay open={isProcessing || isAnalyzing} />
       </>
@@ -173,7 +180,9 @@ const Scan = () => {
           noIndex={true}
         />
         <MobileScanRedesign
-          onSelectCategory={(cat) => handleCategorySelect(cat, "mobile")}
+          onSelectCategory={(cat, captureSource) =>
+            handleCategorySelect(cat, "mobile", captureSource)
+          }
         />
       </>
     );

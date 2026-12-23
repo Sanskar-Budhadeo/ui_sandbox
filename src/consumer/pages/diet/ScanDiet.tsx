@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Camera, Image as ImageIcon, Loader2, X, ChevronDown, Lightbulb,
   AlertTriangle, CheckCircle2, Check, Plus, Minus, Sparkles, Utensils, ScanLine,
@@ -15,7 +15,8 @@ import Webcam from "react-webcam";
 import { useCameraControls, ZoomPills } from "@/hooks/useCameraZoom";
 import { Zap, ZapOff } from "lucide-react";
 import AnalysisProgressOverlay from "@/consumer/components/scan/AnalysisProgressOverlay";
-
+import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { MobileCameraScannerRedesign } from "@/consumer/components/scan/MobileCameraScannerRedesign";
 
 
 type Mode = "meal" | "label";
@@ -58,12 +59,19 @@ const MODE_META: Record<Mode, { title: string; subtitle: string; cta: string; ti
 
 const ScanDiet = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [params, setParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const webcamRef = useRef<Webcam>(null);
+  const { isMobile } = useMobileDetection();
+
+  // File handed off from MobileScanRedesign's gallery sheet (via location.state).
+  const handledPreselectedRef = useRef(false);
+  const preselectedFile = (location.state as { preselectedFile?: File } | null)
+    ?.preselectedFile;
 
   const initialMode = (params.get("mode") === "label" ? "label" : "meal") as Mode;
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -126,6 +134,17 @@ const ScanDiet = () => {
     r.onload = () => setImageDataUrl(r.result as string);
     r.readAsDataURL(file);
   };
+
+  // Ingest the file handed off from MobileScanRedesign's gallery sheet.
+  // Runs once per mount — the ref guards against re-runs when handleFile
+  // identity changes every render.
+  useEffect(() => {
+    if (preselectedFile && !handledPreselectedRef.current) {
+      handledPreselectedRef.current = true;
+      handleFile(preselectedFile);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectedFile]);
 
   const dataUrlToFile = (dataUrl: string, fileName: string) => {
     const [header, data] = dataUrl.split(",");
@@ -428,6 +447,31 @@ const ScanDiet = () => {
   const ModeIcon = meta.icon;
 
   const lockScroll = !imageDataUrl && !hasResult;
+
+  // Mobile flow: show the fullscreen redesigned scanner until a photo exists —
+  // either captured in-app or handed off from MobileScanRedesign's gallery sheet.
+  if (
+    isMobile &&
+    !imageDataUrl &&
+    !preselectedFile &&
+    !mealResult &&
+    !labelResult
+  ) {
+    return (
+      <MobileCameraScannerRedesign
+        mode={mode}
+        isProcessing={analyzing}
+        onBack={() => navigate("/scan")}
+        onCapture={(dataUrl, file) => {
+          if (file) {
+            handleFile(file);
+          } else {
+            setImageDataUrl(dataUrl);
+          }
+        }}
+      />
+    );
+  }
 
   return (
     <div
