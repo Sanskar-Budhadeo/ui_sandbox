@@ -480,7 +480,7 @@ const PurchaseOrders = () => {
   }, [setActions, clearActions, checkingReplenishment, orders]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Create / Edit dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(o) => { if (!o) resetForm(); else setIsDialogOpen(o); }}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">

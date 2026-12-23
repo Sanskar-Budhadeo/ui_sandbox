@@ -1,5 +1,5 @@
 import { StaffDeskPickerDialog } from '@/components/layout/StaffDeskPickerDialog';
-import { ReactNode, useState, useEffect, useMemo } from 'react';
+import { ReactNode, useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClinic } from '@/hooks/useClinic';
@@ -50,6 +50,7 @@ import {
   LogOut,
   Menu,
   X,
+  ChevronDown,
   ChevronRight,
   Pill,
   TrendingUp,
@@ -139,6 +140,18 @@ const SIDEBAR_COLLAPSED_KEY = 'clinicAdminSidebarCollapsed';
  * collapsed portal switcher. Every legacy screen is still reachable from the
  * hub it belongs to (and by its old URL).
  */
+const sectionIcons: Record<string, typeof Calendar> = {
+  home: Calendar,
+  patients: Users,
+  billing: CreditCard,
+  inventory: Package,
+  staff: Stethoscope,
+  reports: BarChart3,
+  marketing: Megaphone,
+  settings: Settings,
+  portals: ArrowLeftRight,
+};
+
 const navigationSections: (NavSection & { defaultOpen?: boolean; group: string })[] = [
   {
     title: 'Today',
@@ -317,11 +330,18 @@ const ClinicAdminLayoutInner = ({ children }: ClinicAdminLayoutProps) => {
       return true;
     }
   });
-  const [expandedSections, setExpandedSections] = useState<string[]>(() => {
-    return navigationSections
-      .filter(s => s.defaultOpen)
-      .map(s => s.title);
+  const [expandedSection, setExpandedSection] = useState<string | null>(() => {
+    const def = navigationSections.find(s => s.defaultOpen);
+    return def ? def.title : null;
   });
+  const hoverTimerRef = useRef<number | null>(null);
+  const clearHoverTimer = () => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+  useEffect(() => () => clearHoverTimer(), []);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
@@ -392,17 +412,20 @@ const ClinicAdminLayoutInner = ({ children }: ClinicAdminLayoutProps) => {
   };
 
   const toggleSection = (title: string) => {
-    setExpandedSections(prev => 
-      prev.includes(title) 
-        ? prev.filter(s => s !== title) 
-        : [...prev, title]
-    );
+    setExpandedSection(prev => (prev === title ? null : title));
   };
 
   const isActiveItem = (href: string) => {
     return location.pathname === href || 
       (href !== '/clinic-admin' && location.pathname.startsWith(href));
   };
+
+  useEffect(() => {
+    const activeSec = effectiveSections.find(s => s.items.some(item => isActiveItem(item.href)));
+    if (activeSec) {
+      setExpandedSection(activeSec.title);
+    }
+  }, [location.pathname]);
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -419,15 +442,25 @@ const ClinicAdminLayoutInner = ({ children }: ClinicAdminLayoutProps) => {
         {/* Sidebar */}
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-nav sidebar-modern transform transition-all duration-200 ease-in-out md:translate-x-0",
-            sidebarCollapsed ? "md:w-14" : "md:w-60",
+            "fixed inset-y-0 left-0 z-nav border-r border-stone-200 bg-[#FCFCFB] transform transition-[width,transform] duration-200 ease-out md:translate-x-0",
+            sidebarCollapsed ? "md:w-14" : "md:w-64",
             "w-64",
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           )}
-          onMouseEnter={() => sidebarCollapsed && setSidebarCollapsed(false)}
+          onMouseEnter={() => {
+            clearHoverTimer();
+            if (sidebarCollapsed) {
+              hoverTimerRef.current = window.setTimeout(() => {
+                setSidebarCollapsed(false);
+              }, 90);
+            }
+          }}
           onMouseLeave={() => {
-            setSidebarCollapsed(true);
-            try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'true'); } catch {}
+            clearHoverTimer();
+            hoverTimerRef.current = window.setTimeout(() => {
+              setSidebarCollapsed(true);
+              try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'true'); } catch {}
+            }, 180);
           }}
         >
           <div className="flex flex-col h-full">
@@ -482,107 +515,131 @@ const ClinicAdminLayoutInner = ({ children }: ClinicAdminLayoutProps) => {
             )}
 
             {/* Navigation */}
-            <nav className="flex-1 px-1.5 py-2 overflow-y-auto no-scrollbar">
-              <div className="space-y-0.5">
+            <nav className="flex-1 px-2 py-2.5 overflow-y-auto no-scrollbar">
+              <div className={cn(sidebarCollapsed ? "flex flex-col items-center gap-1.5" : "space-y-1.5")}>
                 {effectiveSections.map((section) => {
-                  const isExpanded = expandedSections.includes(section.title) || 
-                    section.items.some(item => isActiveItem(item.href));
-                  const groupActiveClass = activeClassMap[section.group] || 'sidebar-item-active-modern';
+                  const hasActiveItem = section.items.some(item => isActiveItem(item.href));
+                  const isExpanded = expandedSection === section.title;
+                  const SectionIcon = sectionIcons[section.group] || Settings;
+
+                  if (sidebarCollapsed) {
+                    return (
+                      <Tooltip key={section.title}>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={section.title}
+                            onClick={() => {
+                              clearHoverTimer();
+                              setExpandedSection(section.title);
+                              setSidebarCollapsed(false);
+                            }}
+                            className={cn(
+                              "w-9 h-9 rounded-xl flex items-center justify-center transition-colors border",
+                              hasActiveItem
+                                ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                                : "bg-stone-100/80 text-stone-700 border-stone-200/80 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-200"
+                            )}
+                          >
+                            <SectionIcon className="h-4 w-4" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="right" className="font-medium text-xs">
+                          {section.title}
+                        </TooltipContent>
+                      </Tooltip>
+                    );
+                  }
                   
                   return (
-                    <div key={section.title}>
+                    <div
+                      key={section.title}
+                      className={cn(
+                        "rounded-xl border transition-colors duration-150",
+                        hasActiveItem
+                          ? "bg-white border-stone-300 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          : "bg-white border-stone-200/80 hover:border-stone-300"
+                      )}
+                    >
                       {/* Section Header */}
-                      {!sidebarCollapsed && (
-                        <button
-                          onClick={() => toggleSection(section.title)}
-                          className="w-full flex items-center justify-between px-2.5 py-1 text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-[0.12em] hover:text-foreground transition-colors"
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <div className={cn("sidebar-group-dot", groupDotColors[section.group] || 'bg-muted-foreground')} />
-                            <span>{section.title}</span>
-                          </div>
-                          <ChevronRight 
-                            className={cn(
-                              "h-3 w-3 transition-transform duration-200",
-                              isExpanded && "rotate-90"
-                            )} 
-                          />
-                        </button>
-                      )}
-
-                      {/* Collapsed: colored dot separator */}
-                      {sidebarCollapsed && (
-                        <div className="flex justify-center py-1">
-                          <div className={cn("sidebar-group-dot", groupDotColors[section.group] || 'bg-muted-foreground')} />
-                        </div>
-                      )}
-                      
-                      {/* Section Items */}
-                      {sidebarCollapsed ? (
-                        <ul className="space-y-0.5">
-                          {section.items.map((item) => {
-                            const isActive = isActiveItem(item.href);
-                            return (
-                              <li key={item.name}>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Link
-                                      to={item.href}
-                                      onClickCapture={(e) => { if (item.name === 'Staff Portal') { e.preventDefault(); setDeskPickerOpen(true); } }}
-                                      target={section.group === 'portals' && (item as NavItem).external !== false ? '_blank' : undefined}
-                                      className={cn(
-                                        "sidebar-item-modern justify-center !px-0 mx-auto w-9 h-8",
-                                        isActive && groupActiveClass
-                                      )}
-                                    >
-                                      <item.icon className="h-3.5 w-3.5" />
-                                    </Link>
-                                  </TooltipTrigger>
-                                  <TooltipContent side="right" className="font-medium text-xs">
-                                    {item.name}
-                                  </TooltipContent>
-                                </Tooltip>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      ) : (
-                        // Expanded: collapsible sections with animation
-                        <AnimatePresence initial={false}>
-                          {isExpanded && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.2 }}
-                              className="overflow-hidden"
-                            >
-                              <ul className="space-y-0.5 pb-1">
-                                {section.items.map((item) => {
-                                  const isActive = isActiveItem(item.href);
-                                  return (
-                                    <li key={item.name}>
-                                      <Link
-                                        to={item.href}
-                                        onClickCapture={(e) => { if (item.name === 'Staff Portal') { e.preventDefault(); setDeskPickerOpen(true); } }}
-                                        target={section.group === 'portals' && (item as NavItem).external !== false ? '_blank' : undefined}
-                                        className={cn(
-                                          "sidebar-item-modern",
-                                          isActive && groupActiveClass
-                                        )}
-                                        onClick={() => setSidebarOpen(false)}
-                                      >
-                                        <item.icon className="h-3.5 w-3.5 flex-shrink-0" />
-                                        {item.name}
-                                      </Link>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </motion.div>
+                      <button
+                        type="button"
+                        onClick={() => toggleSection(section.title)}
+                        aria-expanded={isExpanded}
+                        aria-controls={`nav-section-${section.group}`}
+                        className="group/nav w-full flex items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-stone-50/80"
+                      >
+                        <div
+                          className={cn(
+                            "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors border",
+                            hasActiveItem
+                              ? "bg-slate-900 text-white border-slate-900"
+                              : "bg-stone-100 text-stone-700 border-stone-200 group-hover/nav:bg-white group-hover/nav:text-slate-900"
                           )}
-                        </AnimatePresence>
-                      )}
+                        >
+                          <SectionIcon className="h-4 w-4" />
+                        </div>
+                        <span
+                          className={cn(
+                            "flex-1 truncate text-[13px] leading-tight",
+                            hasActiveItem ? "font-semibold text-slate-900" : "font-medium text-slate-800"
+                          )}
+                        >
+                          {section.title}
+                        </span>
+                        <span className="text-[11px] font-semibold text-stone-600 bg-stone-100 border border-stone-200 rounded-md px-1.5 py-0.5 tabular-nums shrink-0 leading-none">
+                          {section.items.length}
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            "h-4 w-4 shrink-0 text-stone-500 transition-transform duration-200",
+                            isExpanded && "rotate-180 text-emerald-700"
+                          )}
+                        />
+                      </button>
+
+                      {/* Section Items */}
+                      <div
+                        id={`nav-section-${section.group}`}
+                        className={cn(
+                          "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                          isExpanded
+                            ? "grid-rows-[1fr] opacity-100 visible"
+                            : "grid-rows-[0fr] opacity-0 invisible"
+                        )}
+                      >
+                        <div className="overflow-hidden">
+                          <ul className="px-1.5 pb-1.5 pt-1 space-y-0.5 border-t border-stone-100">
+                            {section.items.map((item) => {
+                              const isActive = isActiveItem(item.href);
+                              return (
+                                <li key={item.name}>
+                                  <Link
+                                    to={item.href}
+                                    onClickCapture={(e) => { if (item.name === 'Staff Portal') { e.preventDefault(); setDeskPickerOpen(true); } }}
+                                    target={section.group === 'portals' && (item as NavItem).external !== false ? '_blank' : undefined}
+                                    className={cn(
+                                      "w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-all duration-150",
+                                      isActive
+                                        ? "bg-emerald-600 text-white font-medium shadow-sm"
+                                        : "text-stone-700 hover:bg-emerald-50 hover:text-emerald-800"
+                                    )}
+                                    onClick={() => setSidebarOpen(false)}
+                                  >
+                                    <item.icon
+                                      className={cn(
+                                        "h-3.5 w-3.5 flex-shrink-0",
+                                        isActive ? "text-white" : "text-stone-500"
+                                      )}
+                                    />
+                                    <span className="truncate">{item.name}</span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -593,8 +650,8 @@ const ClinicAdminLayoutInner = ({ children }: ClinicAdminLayoutProps) => {
 
         {/* Main content */}
         <div className={cn(
-          "flex flex-col h-full min-w-0 transition-all duration-200",
-          sidebarCollapsed ? "md:pl-14" : "md:pl-60"
+          "flex flex-col h-full min-w-0 transition-[padding] duration-200 ease-out",
+          sidebarCollapsed ? "md:pl-14" : "md:pl-64"
         )}>
           {/* Header */}
           <header className="shrink-0 z-30 header-frosted">

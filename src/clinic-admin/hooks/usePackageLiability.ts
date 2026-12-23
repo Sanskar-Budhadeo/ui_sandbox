@@ -1,12 +1,62 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { differenceInDays, format, parseISO } from 'date-fns';
+import {
+  readReportsSamplePreview,
+  REPORTS_SAMPLE_PREVIEW_EVENT,
+} from '@/clinic-admin/components/reports/ModernReportsHubView';
 
 export const usePackageLiability = (clinicId?: string, branchId?: string | null) => {
+  const [samplePreview, setSamplePreview] = useState(readReportsSamplePreview);
+  useEffect(() => {
+    const onSync = () => setSamplePreview(readReportsSamplePreview());
+    window.addEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+    return () => window.removeEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+  }, []);
+
   return useQuery({
-    queryKey: ['package-liability', clinicId, branchId || 'all'],
-    enabled: !!clinicId,
+    queryKey: ['package-liability', clinicId, branchId || 'all', samplePreview],
+    enabled: !!clinicId || samplePreview,
     queryFn: async () => {
+      if (samplePreview) {
+        return {
+          totalLiability: 485000,
+          totalRecognized: 892000,
+          totalSold: 1377000,
+          activeCount: 38,
+          expiredCount: 4,
+          expiring30Count: 6,
+          expiring30Liability: 92000,
+          expiring60Liability: 158000,
+          expiring90Liability: 245000,
+          breakageRisk: 64000,
+          categoryRows: [
+            { category: 'Laser Hair Reduction', count: 16, liability: 215000 },
+            { category: 'HydraFacial & Glow', count: 12, liability: 142000 },
+            { category: 'PRP Hair Restoration', count: 10, liability: 128000 },
+          ],
+          atRisk: [
+            {
+              id: 'pkg-1',
+              remaining: 3,
+              used: 3,
+              liability: 24000,
+              daysToExpiry: 14,
+              treatment_packages: { package_name: '6-Session LHR Full Body' },
+            },
+            {
+              id: 'pkg-2',
+              remaining: 2,
+              used: 2,
+              liability: 16000,
+              daysToExpiry: 22,
+              treatment_packages: { package_name: '4-Session PRP Growth' },
+            },
+          ],
+          all: [],
+        };
+      }
       // If branch scoped, resolve invoice ids for the branch first
       let invoiceIdFilter: string[] | null = null;
       if (branchId) {

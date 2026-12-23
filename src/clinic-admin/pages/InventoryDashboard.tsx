@@ -2,8 +2,10 @@ import { fetchAllRows, fetchAllRowsIn } from '@/lib/supabase/fetchAllRows';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useClinicAdminAuth } from '../hooks/useClinicAdminAuth';
+import { useClinicAdminHeaderActions } from '../hooks/useClinicAdminHeaderActions';
 import { useBranchFilter } from '../hooks/useBranchFilter';
 import { BranchSelect } from '../components/BranchSelect';
+import { ReportEmptyState } from '../components/reports/ReportEmptyState';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { AnalyticsChart } from '@/shared/components/metrics';
@@ -248,6 +250,7 @@ export default function InventoryDashboard() {
   const { clinicId } = useClinicAdminAuth();
   const { user } = useAuth();
   const { selectedBranchId, setSelectedBranchId } = useBranchFilter();
+  const { setActions, clearActions } = useClinicAdminHeaderActions();
   const navigate = useNavigate();
 
   const [items, setItems] = useState<any[]>([]);
@@ -424,113 +427,136 @@ export default function InventoryDashboard() {
       .slice(0, 10);
   }, [items]);
 
+  // Register contextual actions into fixed hub header
+  useEffect(() => {
+    setActions(
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 px-2.5 text-xs"
+          onClick={() => setIsLive(prev => !prev)}
+          title={isLive ? 'Pause live updates' : 'Resume live updates'}
+        >
+          {isLive ? <Wifi className="h-3.5 w-3.5 mr-1 text-emerald-600" /> : <RefreshCcw className="h-3.5 w-3.5 mr-1" />}
+          {isLive ? 'Live' : 'Paused'}
+        </Button>
+        <MasterBulkImportButton
+          entity="inventory_batch"
+          clinicId={clinicId}
+          branchId={selectedBranchId}
+          onComplete={fetchAll}
+          label="Import Opening Stock"
+        />
+        <MasterBulkImportButton
+          entity="auto_replenishment_rule"
+          clinicId={clinicId}
+          branchId={selectedBranchId}
+          onComplete={fetchAll}
+          label="Import Reorder Rules"
+        />
+        <Button size="sm" className="h-8 px-3 text-xs" onClick={() => setAdjustDialogOpen(true)}>
+          <SlidersHorizontal className="h-3.5 w-3.5 mr-1.5" /> Adjust Stock
+        </Button>
+        <BranchSelect value={selectedBranchId} onChange={setSelectedBranchId} />
+      </div>
+    );
+    return () => clearActions();
+  }, [isLive, clinicId, selectedBranchId, fetchAll, setActions, clearActions, setSelectedBranchId]);
+
   // ── Render ────────────────────────────────────────────────────────────────
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-8 w-64" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-28" />)}
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
         </div>
-        <Skeleton className="h-80" />
+        <Skeleton className="h-72 rounded-xl" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="sr-only">Inventory Dashboard</h1>
-          <p className="text-sm text-muted-foreground flex items-center gap-2">
-            Real-time stock levels, alerts & transactions
-            {isLive && (
-              <span className="inline-flex items-center gap-1 text-scoring-excellent text-xs font-medium">
-                <Wifi className="h-3 w-3" /> Live
-              </span>
-            )}
-          </p>
+    <div className="space-y-4">
+      {loadError && (
+        <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-700">
+          <span role="alert">Inventory could not be refreshed.</span>
+          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => fetchAll(true)}>Retry</Button>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {loadError && <span role="alert" className="text-destructive text-sm">Inventory could not be refreshed.</span>}
-          {loadError && <Button variant="outline" size="sm" onClick={() => fetchAll(true)}>Retry</Button>}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsLive(prev => !prev)}
-            title={isLive ? 'Pause live updates' : 'Resume live updates'}
-          >
-            {isLive ? <Wifi className="h-4 w-4 mr-1" /> : <RefreshCcw className="h-4 w-4 mr-1" />}
-            {isLive ? 'Live' : 'Paused'}
-          </Button>
-          <MasterBulkImportButton
-            entity="inventory_batch"
-            clinicId={clinicId}
-            branchId={selectedBranchId}
-            onComplete={fetchAll}
-            label="Import Opening Stock"
-          />
-          <MasterBulkImportButton
-            entity="auto_replenishment_rule"
-            clinicId={clinicId}
-            branchId={selectedBranchId}
-            onComplete={fetchAll}
-            label="Import Reorder Rules"
-          />
-          <Button size="sm" onClick={() => setAdjustDialogOpen(true)}>
-            <SlidersHorizontal className="h-4 w-4 mr-1" /> Adjust Stock
-          </Button>
-          <BranchSelect value={selectedBranchId} onChange={setSelectedBranchId} />
-        </div>
-      </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Total SKUs', value: kpis.totalSKUs, sub: 'Active inventory items', icon: Package, gradient: 'from-primary/15 to-primary/5', border: 'border-t-primary', iconBg: 'bg-primary/15', iconColor: 'text-primary' },
-          { label: 'Total Value', value: `₹${kpis.totalValue.toLocaleString('en-IN')}`, sub: 'At cost price', icon: IndianRupee, gradient: 'from-scoring-excellent/15 to-scoring-excellent/5', border: 'border-t-scoring-excellent', iconBg: 'bg-scoring-excellent/15', iconColor: 'text-scoring-excellent' },
-          { label: 'Low Stock Alerts', value: kpis.lowStockCount, sub: 'Below reorder level', icon: AlertTriangle, gradient: 'from-scoring-poor/15 to-scoring-poor/5', border: 'border-t-scoring-poor', iconBg: 'bg-scoring-poor/15', iconColor: 'text-scoring-poor' },
-          { label: 'Expiring Soon', value: kpis.expiringCount, sub: 'Within 30 days', icon: Clock, gradient: 'from-scoring-average/15 to-scoring-average/5', border: 'border-t-scoring-average', iconBg: 'bg-scoring-average/15', iconColor: 'text-scoring-average' },
-        ].map((card, i) => (
-          <motion.div key={card.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
-            <Card className={cn('border-t-2 overflow-hidden', card.border)}>
-              <div className={cn('bg-gradient-to-br p-3', card.gradient)}>
-                <div className="flex items-center gap-2 mb-2">
-                  <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center', card.iconBg)}>
-                    <card.icon className={cn('h-3.5 w-3.5', card.iconColor)} />
-                  </div>
-                  <span className="text-xs font-medium text-muted-foreground">{card.label}</span>
-                </div>
-                <p className="text-xl font-bold text-foreground">{card.value}</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">{card.sub}</p>
+          {
+            label: 'Total SKUs',
+            value: kpis.totalSKUs,
+            sub: 'Active inventory items',
+            icon: Package,
+            iconClass: 'bg-slate-900 text-white border-slate-900',
+            valueClass: 'text-slate-900',
+          },
+          {
+            label: 'Total Value',
+            value: `₹${kpis.totalValue.toLocaleString('en-IN')}`,
+            sub: 'At cost price',
+            icon: IndianRupee,
+            iconClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+            valueClass: 'text-emerald-700',
+          },
+          {
+            label: 'Low Stock Alerts',
+            value: kpis.lowStockCount,
+            sub: 'Below reorder level',
+            icon: AlertTriangle,
+            iconClass: 'bg-rose-50 text-rose-700 border-rose-200/80',
+            valueClass: kpis.lowStockCount > 0 ? 'text-rose-700' : 'text-slate-900',
+          },
+          {
+            label: 'Expiring Soon',
+            value: kpis.expiringCount,
+            sub: 'Within 30 days',
+            icon: Clock,
+            iconClass: 'bg-amber-50 text-amber-700 border-amber-200/80',
+            valueClass: kpis.expiringCount > 0 ? 'text-amber-700' : 'text-slate-900',
+          },
+        ].map((card) => (
+          <Card key={card.label} className="border-stone-200 rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+            <CardContent className="p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-stone-500">{card.label}</p>
+                <p className={cn('text-xl font-bold tracking-tight mt-0.5 tabular-nums', card.valueClass)}>{card.value}</p>
+                <p className="text-[11px] text-stone-500 mt-0.5">{card.sub}</p>
               </div>
-            </Card>
-          </motion.div>
+              <div className={cn('w-9 h-9 rounded-lg border flex items-center justify-center shrink-0', card.iconClass)}>
+                <card.icon className="h-4 w-4" />
+              </div>
+            </CardContent>
+          </Card>
         ))}
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <AnalyticsChart
           title="Stock by Category"
           description="Current quantity per category"
           data={categoryData}
           type="bar"
-          dataKeys={[{ key: 'quantity', color: '#8b5cf6', name: 'Quantity' }]}
+          dataKeys={[{ key: 'quantity', color: '#059669', name: 'Quantity' }]}
           xAxisKey="name"
           yAxisLabel="Units"
         />
 
-        <Card className="card-elevated">
+        <Card className="border-stone-200 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <PieChartIcon className="h-5 w-5 text-primary" /> Value Distribution
+              <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900">
+                <PieChartIcon className="h-4 w-4 text-emerald-600" /> Value Distribution
               </CardTitle>
               {totalChartValue > 0 && (
-                <Badge variant="outline" className="font-mono text-xs">
+                <Badge variant="outline" className="font-mono text-xs border-stone-200">
                   Total: ₹{totalChartValue.toLocaleString('en-IN')}
                 </Badge>
               )}
@@ -538,7 +564,12 @@ export default function InventoryDashboard() {
           </CardHeader>
           <CardContent>
             {valueDistributionData.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12 text-sm">No inventory value recorded</p>
+              <ReportEmptyState
+                title="No inventory value recorded"
+                description="Add cost prices or opening stock batches to see value distribution by category."
+                height={230}
+                showSampleCta={false}
+              />
             ) : (
               <div className="space-y-4">
                 <div className="relative h-[220px] w-full">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Sankey, Tooltip, ResponsiveContainer, Rectangle, Layer } from 'recharts';
+import { ReportEmptyState } from '@/clinic-admin/components/reports/ReportEmptyState';
 
 export type SankeyData = {
   nodes: { name: string }[];
@@ -7,18 +8,18 @@ export type SankeyData = {
 };
 
 const COLORS = [
-  'hsl(217 91% 60%)',
-  'hsl(262 83% 58%)',
-  'hsl(142 71% 45%)',
-  'hsl(38 92% 50%)',
-  'hsl(0 84% 60%)',
-  'hsl(199 89% 48%)',
+  '#059669',
+  '#0f172a',
+  '#0d9488',
+  '#d97706',
+  '#475569',
+  '#047857',
 ];
 
 const SankeyNode = ({ x, y, width, height, index, payload }: any) => (
   <Layer>
     <Rectangle x={x} y={y} width={width} height={height} fill={COLORS[index % COLORS.length]} fillOpacity={0.9} />
-    <text x={x + width + 6} y={y + height / 2 + 4} fontSize={11} fill="hsl(var(--foreground))">
+    <text x={x + width + 6} y={y + height / 2 + 4} fontSize={11} fill="#334155" stroke="none">
       {payload.name}
     </text>
   </Layer>
@@ -30,7 +31,7 @@ export const SankeyChart: React.FC<{
   valueFormatter?: (n: number) => string;
 }> = ({ data, height = 360, valueFormatter = (n) => `₹${(n / 1000).toFixed(0)}k` }) => {
   if (!data?.nodes?.length || !data?.links?.length) {
-    return <div className="text-sm text-muted-foreground p-4 text-center">No flow data available</div>;
+    return <ReportEmptyState title="No flow data available" height={height} />;
   }
   return (
     <ResponsiveContainer width="100%" height={height}>

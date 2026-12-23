@@ -1,17 +1,75 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows, fetchAllRowsIn } from '@/lib/supabase/fetchAllRows';
 import { startOfMonth, format, subMonths, parseISO, differenceInDays } from 'date-fns';
+import {
+  readReportsSamplePreview,
+  REPORTS_SAMPLE_PREVIEW_EVENT,
+} from '@/clinic-admin/components/reports/ModernReportsHubView';
 
 export type EconRange = '3m' | '6m' | '12m' | '24m';
 
 const monthsFor = (r: EconRange) => ({ '3m': 3, '6m': 6, '12m': 12, '24m': 24 }[r]);
 
 export const usePatientEconomics = (clinicId?: string, branchId?: string, range: EconRange = '12m') => {
+  const [samplePreview, setSamplePreview] = useState(readReportsSamplePreview);
+  useEffect(() => {
+    const onSync = () => setSamplePreview(readReportsSamplePreview());
+    window.addEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+    return () => window.removeEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+  }, []);
+
   return useQuery({
-    queryKey: ['patient-economics', clinicId, branchId, range],
-    enabled: !!clinicId,
+    queryKey: ['patient-economics', clinicId, branchId, range, samplePreview],
+    enabled: !!clinicId || samplePreview,
     queryFn: async () => {
+      if (samplePreview) {
+        return {
+          totalPatients: 486,
+          totalRevenue: 4285000,
+          ltv: 8816,
+          avgVisits: 3.4,
+          repeatPatients: 312,
+          repeatRate: 64.2,
+          segments: [
+            { name: 'Champions', count: 94, revenue: 1680000 },
+            { name: 'Loyal', count: 142, revenue: 1340000 },
+            { name: 'Recent', count: 118, revenue: 720000 },
+            { name: 'At Risk', count: 84, revenue: 395000 },
+            { name: 'Dormant', count: 48, revenue: 150000 },
+          ],
+          segmentMembers: {
+            Champions: [{ id: 's1', name: 'Ananya Sharma', monetary: 68500, frequency: 8 }],
+            Loyal: [{ id: 's2', name: 'Rohan Mehta', monetary: 42000, frequency: 5 }],
+            Recent: [{ id: 's3', name: 'Priya Nair', monetary: 18500, frequency: 2 }],
+            'At Risk': [{ id: 's4', name: 'Vikram Kapoor', monetary: 24000, frequency: 3 }],
+            Dormant: [{ id: 's5', name: 'Neha Joshi', monetary: 11200, frequency: 1 }],
+          },
+          cohortRows: [
+            { cohort: '2026-07', size: 62, values: [0.68, 0.54, 0.45, 0.38, 0.32] },
+            { cohort: '2026-08', size: 74, values: [0.71, 0.58, 0.49, 0.41, null] },
+            { cohort: '2026-09', size: 81, values: [0.74, 0.61, 0.52, null, null] },
+            { cohort: '2026-10', size: 89, values: [0.76, 0.63, null, null, null] },
+            { cohort: '2026-11', size: 95, values: [0.79, null, null, null, null] },
+          ],
+          cohortPeriods: ['M+1', 'M+2', 'M+3', 'M+4', 'M+5'],
+          trend: [
+            { month: '2026-08', total: 148, newPatients: 52, returning: 96, revenue: 680000 },
+            { month: '2026-09', total: 164, newPatients: 58, returning: 106, revenue: 745000 },
+            { month: '2026-10', total: 182, newPatients: 64, returning: 118, revenue: 890000 },
+            { month: '2026-11', total: 196, newPatients: 69, returning: 127, revenue: 960000 },
+            { month: '2026-12', total: 218, newPatients: 74, returning: 144, revenue: 1010000 },
+          ],
+          top: [
+            { id: 's1', name: 'Ananya Sharma', revenue: 68500, visits: 8 },
+            { id: 's2', name: 'Rohan Mehta', revenue: 42000, visits: 5 },
+            { id: 's6', name: 'Kavya Iyer', revenue: 39400, visits: 6 },
+            { id: 's7', name: 'Siddharth Rao', revenue: 35800, visits: 4 },
+            { id: 's4', name: 'Vikram Kapoor', revenue: 24000, visits: 3 },
+          ],
+        };
+      }
       const months = monthsFor(range);
       const from = startOfMonth(subMonths(new Date(), months - 1));
       const fromISO = format(from, 'yyyy-MM-dd');

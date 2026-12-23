@@ -161,7 +161,7 @@ describe('Clinic Settings UI optimization & view switcher', () => {
     expect(screen.getByTestId('probe-b')).toHaveTextContent('classic:false');
   });
 
-  it('shows Clinic Information with logo in header and opens all Clinic & Team options with icons on 3-dots hover', () => {
+  it('shows Clinic Information with logo in header and toggles inline list view when clicking a category', () => {
     const onSelectSection = vi.fn();
     const onSwitchToClassic = vi.fn();
 
@@ -184,33 +184,43 @@ describe('Clinic Settings UI optimization & view switcher', () => {
       MOCK_CLINIC.clinic_logo_url,
     );
 
-    // Top horizontal sub-option pill bar is gone until 3-dots hover
-    expect(screen.queryByRole('menuitem', { name: 'Branches' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: 'Letterhead' })).not.toBeInTheDocument();
+    // 3-dots hover menu is removed
+    expect(screen.queryByRole('button', { name: 'Clinic & Team options' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 
-    // Hovering 3 dots populates all 8 Clinic & Team options with their own icons and Reports green highlight
-    const threeDotsTrigger = screen.getByRole('button', { name: 'Clinic & Team options' });
-    expect(threeDotsTrigger.className).toContain('hover:bg-emerald-600');
-    fireEvent.mouseEnter(threeDotsTrigger);
-    expect(threeDotsTrigger.className).toContain('bg-emerald-600');
-
-    // Left sidebar uses expanded width to prevent nav truncation and calm light stone borders
+    // Left sidebar uses expanded width and calm light stone borders
     const navAside = screen.getByRole('navigation', { name: 'Settings categories' }).closest('aside');
     expect(navAside?.className).toContain('md:w-[292px]');
     expect(navAside?.className).toContain('border-stone-200');
     const clinicNavBtn = screen.getByRole('button', { name: /Clinic & Team/i, current: 'page' });
+    expect(clinicNavBtn).toHaveAttribute('aria-expanded', 'true');
     expect(clinicNavBtn.innerHTML).toContain('text-sm');
 
-    const menu = screen.getByRole('menu', { name: 'Clinic & Team menu' });
+    // Active group's inline list is visible with all 8 Clinic & Team options and icons
+    const clinicList = screen.getByRole('region', { name: 'Clinic & Team options' });
     const clinicLabels = SETTINGS_GROUPS[0].sections.map(([, label]) => label);
     for (const label of clinicLabels) {
-      const item = screen.getByRole('menuitem', { name: label });
-      expect(menu).toContainElement(item);
+      const item = screen.getByRole('button', { name: label });
+      expect(clinicList).toContainElement(item);
       expect(item.querySelector('svg')).not.toBeNull();
     }
-    expect(screen.getByRole('menuitem', { name: 'Profile & Logo' }).className).toContain('bg-emerald-600');
+    expect(screen.getByRole('button', { name: 'Profile & Logo' }).className).toContain('bg-emerald-600');
 
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Branches' }));
+    // Clicking Clinic & Team collapses its list; clicking again expands it
+    fireEvent.click(clinicNavBtn);
+    expect(clinicNavBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(clinicNavBtn);
+    expect(clinicNavBtn).toHaveAttribute('aria-expanded', 'true');
+
+    // Clicking another group expands its list and collapses Clinic & Team
+    const schedulingNavBtn = screen.getByRole('button', { name: /Scheduling/i });
+    fireEvent.click(schedulingNavBtn);
+    expect(schedulingNavBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(clinicNavBtn).toHaveAttribute('aria-expanded', 'false');
+
+    // Clicking Clinic & Team again re-opens it, then clicking Branches selects it
+    fireEvent.click(clinicNavBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Branches' }));
     expect(onSelectSection).toHaveBeenCalledWith('clinic', 'branches');
 
     fireEvent.click(screen.getByRole('button', { name: 'Classic View' }));

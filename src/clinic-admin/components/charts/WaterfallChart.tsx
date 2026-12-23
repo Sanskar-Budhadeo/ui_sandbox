@@ -1,5 +1,6 @@
 import React from 'react';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine, CartesianGrid } from 'recharts';
+import { ReportEmptyState } from '@/clinic-admin/components/reports/ReportEmptyState';
 
 export type WaterfallItem = { name: string; value: number; isTotal?: boolean };
 
@@ -8,6 +9,9 @@ export const WaterfallChart: React.FC<{ data: WaterfallItem[]; height?: number; 
   height = 280,
   valueFormatter = (n) => `₹${(n / 1000).toFixed(0)}k`,
 }) => {
+  if (!data?.length || data.every((d) => d.value === 0)) {
+    return <ReportEmptyState title="No waterfall data for this period" height={height} />;
+  }
   let running = 0;
   const rows = data.map((d) => {
     if (d.isTotal) {
@@ -23,15 +27,17 @@ export const WaterfallChart: React.FC<{ data: WaterfallItem[]; height?: number; 
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={rows} margin={{ top: 16, right: 12, bottom: 8, left: 0 }}>
-        <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-        <YAxis tickFormatter={valueFormatter} tick={{ fontSize: 11 }} />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+        <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={{ stroke: '#e7e5e4' }} />
+        <YAxis tickFormatter={valueFormatter} tick={{ fontSize: 11, fill: '#475569' }} tickLine={false} axisLine={false} />
         <Tooltip
+          contentStyle={{ borderRadius: '0.75rem', borderColor: '#e7e5e4', fontSize: '12px' }}
           formatter={(_v, _n, p: any) => [valueFormatter(p.payload.value), p.payload.name]}
           labelFormatter={() => ''}
         />
-        <ReferenceLine y={0} stroke="hsl(var(--border))" />
-        <Bar dataKey="base" stackId="a" fill="transparent" />
-        <Bar dataKey="delta" stackId="a" radius={[4, 4, 0, 0]}>
+        <ReferenceLine y={0} stroke="#e7e5e4" />
+        <Bar dataKey="base" stackId="a" fill="transparent" maxBarSize={64} />
+        <Bar dataKey="delta" stackId="a" radius={[6, 6, 4, 4]} maxBarSize={64}>
           {rows.map((r, i) => (
             <Cell
               key={i}

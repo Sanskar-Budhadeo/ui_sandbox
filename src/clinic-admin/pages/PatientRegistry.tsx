@@ -217,92 +217,90 @@ export default function PatientRegistry() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <Card>
-          <CardContent className="flex items-center gap-3 p-3">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <Users className="h-4 w-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-xl font-bold">{(stats?.total ?? 0).toLocaleString()}</p>
-              <p className="text-[11px] text-muted-foreground">Total Registered</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-3">
-            <div className="p-2 rounded-lg bg-scoring-excellent/10">
-              <UserPlus className="h-4 w-4 text-scoring-excellent" />
-            </div>
-            <div>
-              <p className="text-xl font-bold">
-                {(stats?.new_this_month ?? 0).toLocaleString()}
-              </p>
-              <p className="text-[11px] text-muted-foreground">New This Month</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-3">
-            <div className="p-2 rounded-lg bg-scoring-average/10">
-              <CheckCircle className="h-4 w-4 text-scoring-average" />
-            </div>
-            <div>
-              <p className="text-xl font-bold">
-                {(stats?.consented ?? 0).toLocaleString()}
-              </p>
-              <p className="text-[11px] text-muted-foreground">Consented</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-3">
-            <div className="p-2 rounded-lg bg-blue-500/10">
-              <MapPin className="h-4 w-4 text-blue-500" />
-            </div>
-            <div>
-              <p className="text-xl font-bold">
-                {(stats?.with_address ?? 0).toLocaleString()}
-              </p>
-              <p className="text-[11px] text-muted-foreground">With Address</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3 p-3">
-            <div className="p-2 rounded-lg bg-red-500/10">
-              <FileText className="h-4 w-4 text-red-500" />
-            </div>
-            <div>
-              <p className="text-xl font-bold">
-                {(stats?.with_docs ?? 0).toLocaleString()}
-              </p>
-              <p className="text-[11px] text-muted-foreground">With PDFs / Docs</p>
-            </div>
-          </CardContent>
-        </Card>
+    <div className="space-y-2">
+      {/* Compact Unified KPI Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-stone-200 rounded-xl border border-stone-200 bg-[#FCFCFB] overflow-hidden">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 truncate">Total Registered</p>
+            <p className="text-sm font-bold text-slate-900 tabular-nums leading-tight">{(stats?.total ?? 0).toLocaleString()}</p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <Users className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 truncate">New This Month</p>
+            <p className="text-sm font-bold text-emerald-700 tabular-nums leading-tight">
+              {(stats?.new_this_month ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/70 text-emerald-700 flex items-center justify-center shrink-0">
+            <UserPlus className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 truncate">Consented</p>
+            <p className="text-sm font-bold text-slate-900 tabular-nums leading-tight">
+              {(stats?.consented ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 text-stone-700 flex items-center justify-center shrink-0">
+            <CheckCircle className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 truncate">With Address</p>
+            <p className="text-sm font-bold text-slate-900 tabular-nums leading-tight">
+              {(stats?.with_address ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-200/70 text-teal-700 flex items-center justify-center shrink-0">
+            <MapPin className="h-3.5 w-3.5" />
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-500 truncate">With PDFs / Docs</p>
+            <p className="text-sm font-bold text-slate-900 tabular-nums leading-tight">
+              {(stats?.with_docs ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200/70 text-amber-700 flex items-center justify-center shrink-0">
+            <FileText className="h-3.5 w-3.5" />
+          </div>
+        </div>
       </div>
 
-      {/* Segment chips */}
-      <PatientSegmentChips active={segment} onChange={setSegment} />
-      <Button variant={temporaryOnly ? 'default' : 'outline'} size="sm" aria-pressed={temporaryOnly} onClick={() => setTemporaryOnly((v) => !v)}>
-        Auto-generated IDs ({stats?.temporary ?? 0})
-      </Button>
+      {/* Segment chips + Auto-generated IDs aligned in one compact row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-[#FCFCFB] px-2.5 py-1.5">
+        <PatientSegmentChips active={segment} onChange={setSegment} />
+        <Button
+          variant={temporaryOnly ? 'default' : 'outline'}
+          size="sm"
+          aria-pressed={temporaryOnly}
+          onClick={() => setTemporaryOnly((v) => !v)}
+          className="h-7 px-2.5 text-xs shrink-0"
+        >
+          Auto-generated IDs ({stats?.temporary ?? 0})
+        </Button>
+      </div>
 
       {/* Search + Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[280px] max-w-lg">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="relative flex-1 min-w-[260px] max-w-md">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             placeholder="Search by name, ID, phone, email, address, occupation, reference, PDF..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
+            className="h-8 pl-8 text-xs"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
@@ -310,7 +308,7 @@ export default function PatientRegistry() {
               setScanTargetPatient(null);
               setCasesheetScanOpen(true);
             }}
-            className="gap-1.5 text-xs border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+            className="h-8 px-2.5 gap-1.5 text-xs border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20"
           >
             <ScanLine className="h-3.5 w-3.5 text-amber-600" />
             Upload Scanned Case Sheet (AI OCR)
@@ -320,7 +318,7 @@ export default function PatientRegistry() {
             size="sm"
             onClick={handleExportCSV}
             disabled={exporting}
-            className="gap-1.5 text-xs"
+            className="h-8 px-2.5 gap-1.5 text-xs"
           >
             <Download className="h-3.5 w-3.5" />
             {exporting ? 'Exporting…' : `Export CSV (${totalItems.toLocaleString()})`}
@@ -334,39 +332,28 @@ export default function PatientRegistry() {
       )}
 
       {/* Patient List */}
-      <Card>
-        <CardHeader className="pb-3 flex flex-row items-center justify-between">
-          <CardTitle className="text-base font-semibold">
-            Patient Registry ({totalItems.toLocaleString()}){pageLoading ? ' · loading…' : ''}
-          </CardTitle>
-          <span className="text-xs text-muted-foreground">
-            Showing {paginatedData.length ? `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, totalItems)} of ${totalItems}` : '0'}
-          </span>
-        </CardHeader>
+      <Card className="border-stone-200 rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.02)] overflow-hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="border-b bg-muted/40 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  <th className="text-left px-3 py-3 w-[110px]">Patient ID</th>
-                  <th className="text-left px-3 py-3 min-w-[180px]">Patient Name & Demographics</th>
-                  <th className="text-left px-3 py-3 min-w-[160px]">Contact Info</th>
-                  <th className="text-left px-3 py-3 min-w-[180px]">Address</th>
-                  <th className="text-left px-3 py-3 min-w-[130px]">Occupation & Ref</th>
-                  <th className="text-left px-3 py-3 min-w-[120px]">Doctor</th>
-                  <th className="text-left px-3 py-3 min-w-[130px]">Documents / PDF</th>
-                  <th className="text-left px-3 py-3 w-[100px]">Status</th>
-                  <th className="text-left px-3 py-3 w-[100px]">Registered</th>
-                  <th className="text-center px-3 py-3 w-[80px]">Action</th>
+                <tr className="border-b border-stone-200 bg-[#FCFCFB] text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
+                  <th className="text-left px-3.5 py-2 whitespace-nowrap">Patient ID</th>
+                  <th className="text-left px-3.5 py-2">Patient</th>
+                  <th className="text-left px-3.5 py-2">Contact &amp; Location</th>
+                  <th className="text-left px-3.5 py-2">Doctor &amp; Info</th>
+                  <th className="text-left px-3.5 py-2">Status &amp; Docs</th>
+                  <th className="text-left px-3.5 py-2 whitespace-nowrap">Registered</th>
+                  <th className="text-right px-3.5 py-2">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-stone-100">
                 {paginatedData.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="text-center py-12 text-muted-foreground">
+                    <td colSpan={7} className="text-center py-12 text-stone-500">
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Users className="h-8 w-8 text-muted-foreground/50" />
-                        <p className="font-medium text-sm">
+                        <Users className="h-8 w-8 text-stone-300" />
+                        <p className="font-medium text-sm text-slate-700">
                           {searchTerm ? 'No patients match your search criteria' : 'No patients found for this clinic'}
                         </p>
                         {searchTerm && (
@@ -381,191 +368,178 @@ export default function PatientRegistry() {
                   paginatedData.map((patient) => {
                     const displayId = patient.clinic_patient_id || patient.patient_code || 'Not assigned';
                     const cleanPhone = patient.phone ? patient.phone.replace(/[^0-9]/g, '').slice(-10) : '';
+                    const initials = (patient.full_name || 'P')
+                      .split(' ')
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase();
+                    const locationText = [patient.city, patient.state, patient.postal_code].filter(Boolean).join(', ');
+                    const email = patientContactEmail(patient.email);
 
                     return (
                       <tr
                         key={patient.id}
-                        className="hover:bg-muted/30 transition-colors group cursor-pointer"
+                        className="hover:bg-emerald-50/30 transition-colors group cursor-pointer"
                         onClick={() => setSelectedPatientId(patient.patient_id)}
                       >
-                        {/* Patient ID */}
-                        <td className="px-3 py-3 align-top">
-                          <span className="font-mono text-xs font-semibold px-2 py-1 rounded bg-muted text-foreground border border-border/60 inline-block">
+                        {/* Dedicated Patient ID Column */}
+                        <td className="px-3.5 py-2 align-middle whitespace-nowrap">
+                          <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-stone-100 text-slate-800 border border-stone-200 inline-block whitespace-nowrap">
                             #{displayId}
                           </span>
-                          {patient.is_temporary_id && <Badge variant="secondary" className="mt-1 text-xs">Auto-generated</Badge>}
+                          {patient.is_temporary_id && (
+                            <Badge variant="secondary" className="mt-1 block w-fit text-[10px] px-1.5 py-0">
+                              Auto ID
+                            </Badge>
+                          )}
                         </td>
 
-                        {/* Name & Demographics */}
-                        <td className="px-3 py-3 align-top">
-                          <div className="space-y-1">
-                            <p className="font-medium text-foreground group-hover:text-primary transition-colors">
-                              {patient.full_name}
-                            </p>
-                            <div className="flex items-center gap-1.5 flex-wrap text-xs text-muted-foreground">
-                              {patient.age !== null && patient.age !== undefined && (
-                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-normal">
-                                  {patient.age}y
-                                </Badge>
-                              )}
-                              {patient.gender && (
-                                <span className="capitalize text-xs">
-                                  {patient.gender}
-                                </span>
-                              )}
-                              {patient.blood_group && (
-                                <span className="font-mono text-[10px] px-1 py-0 rounded bg-red-500/10 text-red-600 font-medium">
-                                  {patient.blood_group}
-                                </span>
-                              )}
+                        {/* Patient: Avatar + Name + Demographics */}
+                        <td className="px-3.5 py-2 align-middle">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="h-8 w-8 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center text-xs font-semibold shrink-0">
+                              {initials}
+                            </div>
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">
+                                {patient.full_name}
+                              </div>
+                              <div className="flex items-center gap-1.5 flex-wrap text-xs text-stone-500">
+                                {patient.age !== null && patient.age !== undefined && (
+                                  <span className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-700 text-[11px] font-medium">
+                                    {patient.age}y
+                                  </span>
+                                )}
+                                {patient.gender && (
+                                  <span className="capitalize">{patient.gender}</span>
+                                )}
+                                {patient.blood_group && (
+                                  <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200/70 font-medium">
+                                    {patient.blood_group}
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </td>
 
-                        {/* Contact Info */}
-                        <td className="px-3 py-3 align-top">
+                        {/* Contact & Location */}
+                        <td className="px-4 py-3 align-middle">
                           <div className="space-y-1 text-xs">
                             {patient.phone ? (
-                              <div className="flex items-center gap-1.5">
-                                <Phone className="h-3 w-3 text-muted-foreground shrink-0" />
-                                <span className="font-mono">{patient.phone}</span>
+                              <div className="flex items-center gap-1.5 text-slate-800">
+                                <Phone className="h-3 w-3 text-stone-400 shrink-0" />
+                                <span className="font-mono whitespace-nowrap">{patient.phone}</span>
                                 {cleanPhone && (
                                   <a
                                     href={`https://wa.me/91${cleanPhone}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="text-scoring-excellent hover:opacity-80 p-0.5"
+                                    className="text-emerald-600 hover:text-emerald-700 p-0.5"
                                     title="Open WhatsApp chat"
                                   >
-                                    <MessageCircle className="h-3 w-3" />
+                                    <MessageCircle className="h-3.5 w-3.5" />
                                   </a>
                                 )}
                               </div>
-                            ) : (
-                              <span className="text-muted-foreground/60">—</span>
-                            )}
-                            {patientContactEmail(patient.email) && (
-                              <div className="flex items-center gap-1.5 text-muted-foreground truncate max-w-[190px]" title={patientContactEmail(patient.email)}>
-                                <Mail className="h-3 w-3 shrink-0" />
-                                <span className="truncate">{patientContactEmail(patient.email)}</span>
+                            ) : null}
+                            {email && (
+                              <div className="flex items-center gap-1.5 text-stone-500 truncate max-w-[210px]" title={email}>
+                                <Mail className="h-3 w-3 text-stone-400 shrink-0" />
+                                <span className="truncate">{email}</span>
                               </div>
+                            )}
+                            {(locationText || patient.address_line1) && (
+                              <div className="flex items-center gap-1.5 text-stone-500 truncate max-w-[210px]" title={patient.address_line1 || locationText}>
+                                <MapPin className="h-3 w-3 text-teal-600 shrink-0" />
+                                <span className="truncate">{locationText || patient.address_line1}</span>
+                              </div>
+                            )}
+                            {!patient.phone && !email && !locationText && !patient.address_line1 && (
+                              <span className="text-stone-400">—</span>
                             )}
                           </div>
                         </td>
 
-                        {/* Address */}
-                        <td className="px-3 py-3 align-top">
-                          {patient.address_line1 || patient.city ? (
-                            <div className="flex items-start gap-1.5 text-xs text-muted-foreground max-w-[240px]">
-                              <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                              <div className="leading-snug">
-                                {patient.address_line1 && <p className="text-foreground line-clamp-2">{patient.address_line1}</p>}
-                                <p className="text-[11px] text-muted-foreground">
-                                  {[patient.city, patient.state, patient.postal_code].filter(Boolean).join(', ')}
-                                </p>
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground/50">Not recorded</span>
-                          )}
-                        </td>
-
-                        {/* Occupation & Reference */}
-                        <td className="px-3 py-3 align-top">
+                        {/* Doctor & Info */}
+                        <td className="px-4 py-3 align-middle">
                           <div className="space-y-1 text-xs">
-                            {patient.occupation ? (
-                              <div className="flex items-center gap-1.5 text-foreground truncate max-w-[140px]" title={patient.occupation}>
-                                <Briefcase className="h-3 w-3 text-muted-foreground shrink-0" />
+                            {patient.registered_by_doctor_name ? (
+                              <span className="font-medium text-slate-800 block truncate max-w-[160px]">
+                                {patient.registered_by_doctor_name}
+                              </span>
+                            ) : (
+                              <span className="text-stone-400 block">Direct Clinic</span>
+                            )}
+                            {patient.occupation && (
+                              <div className="flex items-center gap-1 text-stone-500 truncate max-w-[160px]" title={patient.occupation}>
+                                <Briefcase className="h-3 w-3 shrink-0" />
                                 <span className="truncate">{patient.occupation}</span>
                               </div>
-                            ) : null}
-                            {patient.reference ? (
-                              <div className="flex items-center gap-1.5 text-muted-foreground truncate max-w-[140px]" title={`Ref: ${patient.reference}`}>
+                            )}
+                            {patient.reference && (
+                              <div className="flex items-center gap-1 text-stone-500 truncate max-w-[160px]" title={`Ref: ${patient.reference}`}>
                                 <Tag className="h-3 w-3 shrink-0" />
                                 <span className="truncate">{patient.reference}</span>
                               </div>
-                            ) : null}
-                            {!patient.occupation && !patient.reference && (
-                              <span className="text-xs text-muted-foreground/50">—</span>
                             )}
                           </div>
                         </td>
 
-                        {/* Registered Doctor */}
-                        <td className="px-3 py-3 align-top text-xs text-muted-foreground">
-                          {patient.registered_by_doctor_name ? (
-                            <span className="font-medium text-foreground">
-                              {patient.registered_by_doctor_name}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground/50">Direct Clinic</span>
-                          )}
-                        </td>
-
-                        {/* Documents / PDF */}
-                        <td className="px-3 py-3 align-top">
-                          {(patient.document_count ?? 0) > 0 ? (
-                            <div className="space-y-1">
-                              <Badge
-                                variant="outline"
-                                className="gap-1 text-xs border-red-500/30 text-red-600 bg-red-500/5 hover:bg-red-500/15 cursor-pointer transition-colors"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedPatientId(patient.patient_id);
-                                }}
-                                title={`${patient.document_count} total file(s), ${patient.pdf_count || 0} PDF(s). Click to view files.`}
-                              >
-                                <FileText className="h-3 w-3 text-red-500" />
-                                {patient.pdf_count ? `${patient.pdf_count} PDF` : `${patient.document_count} Doc`}
-                                {patient.has_historical_doc && (
-                                  <span className="text-[9px] px-1 py-0 rounded bg-amber-500/20 text-amber-800 font-semibold ml-0.5">
-                                    History
-                                  </span>
-                                )}
-                              </Badge>
-                              <p className="text-[10px] text-muted-foreground whitespace-nowrap">
-                                {patient.document_count} file{(patient.document_count ?? 0) > 1 ? 's' : ''} tied
-                              </p>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-muted-foreground/40">—</span>
-                          )}
-                        </td>
-
-                        {/* Status & Consent */}
-                        <td className="px-3 py-3 align-top">
+                        {/* Status & Docs */}
+                        <td className="px-4 py-3 align-middle">
                           <div className="space-y-1">
-                            <Badge
-                              variant={patient.relationship_status === 'suspended' ? 'destructive' : patient.relationship_status === 'active' ? 'default' : 'secondary'}
-                              className="text-[10px] uppercase tracking-wider px-1.5 py-0 font-normal"
-                            >
-                              {patient.relationship_status || 'active'}
-                            </Badge>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                                  patient.relationship_status === 'suspended'
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                }`}
+                              >
+                                {patient.relationship_status || 'active'}
+                              </span>
+                              {(patient.document_count ?? 0) > 0 && (
+                                <Badge
+                                  variant="outline"
+                                  className="gap-1 text-[10px] border-amber-300/70 text-amber-800 bg-amber-50 hover:bg-amber-100 cursor-pointer"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedPatientId(patient.patient_id);
+                                  }}
+                                  title={`${patient.document_count} total file(s), ${patient.pdf_count || 0} PDF(s). Click to view files.`}
+                                >
+                                  <FileText className="h-3 w-3 text-amber-600" />
+                                  {patient.pdf_count ? `${patient.pdf_count} PDF` : `${patient.document_count} Doc`}
+                                </Badge>
+                              )}
+                            </div>
                             {patient.consent_given ? (
-                              <div className="flex items-center gap-1 text-[10px] text-scoring-excellent font-medium">
-                                <CheckCircle className="h-2.5 w-2.5" /> Consented
+                              <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                                <CheckCircle className="h-3 w-3" /> Consented
                               </div>
                             ) : (
-                              <div className="flex items-center gap-1 text-[10px] text-scoring-average font-medium">
-                                <AlertCircle className="h-2.5 w-2.5" /> Pending
+                              <div className="flex items-center gap-1 text-[11px] text-amber-600 font-medium">
+                                <AlertCircle className="h-3 w-3" /> Pending consent
                               </div>
                             )}
                           </div>
                         </td>
 
                         {/* Registered Date */}
-                        <td className="px-3 py-3 align-top text-xs text-muted-foreground whitespace-nowrap">
+                        <td className="px-4 py-3 align-middle text-xs text-stone-600 whitespace-nowrap">
                           {patient.created_at ? format(new Date(patient.created_at), 'dd MMM yyyy') : '—'}
                         </td>
 
-                        {/* Action */}
-                        <td className="px-3 py-3 align-top text-center" onClick={(e) => e.stopPropagation()}>
-                          <div className="flex items-center justify-end gap-1">
+                        {/* Actions */}
+                        <td className="px-4 py-3 align-middle text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <div className="inline-flex items-center justify-end gap-1">
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-7 w-7 p-0 text-muted-foreground hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+                              className="h-7 w-7 p-0 text-stone-500 hover:text-amber-700 hover:bg-amber-50"
                               title="Upload Scanned Case Sheet (AI OCR)"
                               onClick={() => {
                                 setScanTargetPatient({ id: patient.patient_id, name: patient.full_name });
@@ -580,8 +554,8 @@ export default function PatientRegistry() {
                               disabled={suspending === patient.patient_id}
                               className={`h-7 w-7 p-0 ${
                                 patient.relationship_status === 'suspended'
-                                  ? 'text-scoring-excellent hover:text-scoring-excellent hover:bg-scoring-excellent/10'
-                                  : 'text-muted-foreground hover:text-destructive hover:bg-destructive/10'
+                                  ? 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'
+                                  : 'text-stone-500 hover:text-rose-600 hover:bg-rose-50'
                               }`}
                               title={patient.relationship_status === 'suspended' ? 'Reactivate patient' : 'Suspend patient'}
                               onClick={() => handleSuspendToggle(patient)}
@@ -591,9 +565,8 @@ export default function PatientRegistry() {
                                 : <Ban className="h-3.5 w-3.5" />}
                             </Button>
                             <Button
-                              variant="ghost"
                               size="sm"
-                              className="h-7 px-2 text-xs font-medium hover:text-primary gap-1"
+                              className="h-7 px-2.5 text-xs gap-1 bg-slate-900 text-white hover:bg-slate-800 rounded-lg"
                               onClick={() => setSelectedPatientId(patient.patient_id)}
                             >
                               View

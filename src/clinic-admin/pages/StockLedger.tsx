@@ -181,7 +181,7 @@ const StockLedger = () => {
   }, [setActions, clearActions, filteredEntries.length]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -1,6 +1,11 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, subMonths, format, differenceInDays, subDays } from 'date-fns';
+import {
+  readReportsSamplePreview,
+  REPORTS_SAMPLE_PREVIEW_EVENT,
+} from '@/clinic-admin/components/reports/ModernReportsHubView';
 
 export type ExecRange = 'mtd' | '30d' | '90d' | 'qtd' | 'ytd';
 
@@ -26,11 +31,50 @@ const rangeBounds = (range: ExecRange) => {
 const iso = (d: Date) => format(d, 'yyyy-MM-dd');
 
 export const useExecutiveData = (clinicId?: string, branchId?: string, range: ExecRange = 'mtd') => {
+  const [samplePreview, setSamplePreview] = useState<boolean>(readReportsSamplePreview);
+
+  useEffect(() => {
+    const onSync = () => setSamplePreview(readReportsSamplePreview());
+    window.addEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+    return () => window.removeEventListener(REPORTS_SAMPLE_PREVIEW_EVENT, onSync);
+  }, []);
+
   return useQuery({
-    queryKey: ['exec-data', clinicId, branchId, range],
-    enabled: !!clinicId,
+    queryKey: ['exec-data', clinicId, branchId, range, samplePreview],
+    enabled: !!clinicId || samplePreview,
     queryFn: async () => {
       const { from, to, prevFrom, prevTo } = rangeBounds(range);
+      if (samplePreview) {
+        return {
+          range,
+          from,
+          to,
+          prevFrom,
+          prevTo,
+          revenue: 1842000,
+          revenueDelta: 14.2,
+          collected: 1610000,
+          outstanding: 232000,
+          discounts: 64500,
+          tax: 280983,
+          appointments: 342,
+          appointmentsDelta: 9.8,
+          completed: 308,
+          noShow: 18,
+          cancelled: 16,
+          noShowRate: 5.3,
+          patients: 218,
+          patientsDelta: 6.4,
+          avgTicket: 5980,
+          revByBranch: [
+            { name: 'Flagship Branch', value: 745000 },
+            { name: 'Bandra West', value: 512000 },
+            { name: 'Indiranagar', value: 368000 },
+            { name: 'Jubilee Hills', value: 217000 },
+          ],
+          spark: [42000, 58000, 51000, 69000, 74000, 63000, 82000, 91000, 88000, 104000],
+        };
+      }
 
       const invQ = (a: Date, b: Date) => {
         let q = supabase
