@@ -115,42 +115,75 @@ const EducationLibrary: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="flex items-center justify-between">
+    <div className="min-h-full bg-white space-y-5 w-full">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="sr-only">
-            <BookOpen className="h-6 w-6 text-primary" />
-            Education Library
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">Create and manage patient education content with auto-triggers and WhatsApp delivery.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Patient Education</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Create and manage patient education content with auto-triggers and WhatsApp delivery.
+          </p>
         </div>
-        <Button onClick={() => { setEditItem(null); setShowForm(true); }}>
-          <Plus className="h-4 w-4 mr-1" /> New Content
-        </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search content..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
+      {/* Toolbar: Search, Category Filter & New Content */}
+      <Card className="rounded-xl border border-neutral-200 bg-[#FAF8F4]/60 p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
+            <Input
+              placeholder="Search content..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-9 h-9 rounded-lg border-neutral-200 bg-white focus-visible:ring-neutral-950 text-sm"
+            />
+          </div>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-full sm:w-[170px] h-9 rounded-lg border-neutral-200 bg-white text-xs sm:text-sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Button
+            size="sm"
+            onClick={() => { setEditItem(null); setShowForm(true); }}
+            className="h-9 px-4 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-sm transition-all duration-150 text-xs sm:text-sm font-medium shrink-0"
+          >
+            <Plus className="h-4 w-4 mr-1.5" /> New Content
+          </Button>
         </div>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
+      </Card>
 
-      {/* Content List */}
+      {/* Content List / Empty State */}
       {loading ? (
-        <p className="text-muted-foreground text-center py-12">Loading...</p>
+        <p className="text-neutral-500 text-center py-12 text-sm">Loading...</p>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 space-y-2">
-          <BookOpen className="h-10 w-10 mx-auto text-muted-foreground/50" />
-          <p className="text-muted-foreground">No education content yet. Create your first article.</p>
-        </div>
+        <Card className="rounded-xl border border-neutral-200 bg-[#FAF8F4]/60 shadow-none">
+          <CardContent className="py-10 px-6 text-center">
+            <div className="max-w-md mx-auto space-y-3">
+              <div className="h-11 w-11 rounded-xl bg-white border border-neutral-200 mx-auto flex items-center justify-center">
+                <BookOpen className="h-5 w-5 text-neutral-700" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-semibold text-neutral-950">No education content yet</h3>
+                <p className="text-xs sm:text-sm text-neutral-500 leading-relaxed">
+                  Create your first patient education article to configure auto-triggers and WhatsApp delivery.
+                </p>
+              </div>
+              <div className="pt-1">
+                <Button
+                  size="sm"
+                  onClick={() => { setEditItem(null); setShowForm(true); }}
+                  className="h-9 px-4 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-sm transition-all duration-150 text-xs sm:text-sm font-medium"
+                >
+                  <Plus className="h-4 w-4 mr-1.5" /> Create First Article
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map(item => (
