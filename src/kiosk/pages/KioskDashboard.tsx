@@ -1029,14 +1029,14 @@ export const KioskDashboard = () => {
               {kioskData?.kiosk_name || 'Loading...'}
             </h2>
             {kioskData?.doctor_name && (
-              <p className="text-sm text-muted-foreground">
-                Dr. {kioskData.doctor_name}
+              <p className="text-sm text-neutral-600 font-medium">
+                {kioskData.doctor_name.trim().toLowerCase().startsWith('dr.') ? kioskData.doctor_name.trim() : `Dr. ${kioskData.doctor_name.trim()}`}
               </p>
             )}
             {(activePractitioner?.name || kioskSession?.staffName) && (
-              <p className="text-xs text-primary font-medium mt-1 flex items-center gap-2">
+              <p className="text-xs text-emerald-700 font-medium mt-1 flex items-center justify-center gap-2">
                 <span>At the desk: {activePractitioner?.name || kioskSession?.staffName}</span>
-                <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={lock}>
+                <Button variant="outline" size="sm" className="h-6 px-2.5 text-xs rounded-md border-neutral-200 hover:bg-neutral-950 hover:text-white" onClick={lock}>
                   Switch
                 </Button>
               </p>
@@ -1118,29 +1118,31 @@ export const KioskDashboard = () => {
                   exit={{ opacity: 0, y: -20 }}
                   className="space-y-4"
                 >
-                  <div className="text-center space-y-4">
-                    <div className="space-y-2">
-                      <h2 className="text-3xl font-bold text-foreground">
+                  <div className="text-center space-y-5">
+                    <div className="space-y-2 rounded-2xl border border-neutral-200 bg-[#FAF8F4]/70 px-6 py-5">
+                      <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-950">
                         Welcome to {kioskData?.kiosk_name || 'Our Clinic'}
                       </h2>
-                      {kioskData?.doctor_name && (
-                        <p className="text-xl text-primary font-semibold">
-                          With Dr. {kioskData.doctor_name}
-                        </p>
-                      )}
-                      {kioskData?.branch_name && (
-                        <div className="flex items-center justify-center gap-2 text-muted-foreground">
-                          <MapPin className="w-4 h-4" />
-                          <p className="text-sm font-medium">{kioskData.branch_name} Branch</p>
-                        </div>
-                      )}
-                      <p className="text-lg text-muted-foreground">
+                      <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                        {kioskData?.doctor_name && (
+                          <span className="inline-flex items-center rounded-full bg-neutral-950 text-white px-3.5 py-1 text-sm font-semibold">
+                            With {kioskData.doctor_name.trim().toLowerCase().startsWith('dr.') ? kioskData.doctor_name.trim() : `Dr. ${kioskData.doctor_name.trim()}`}
+                          </span>
+                        )}
+                        {kioskData?.branch_name && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 px-3 py-1 text-xs font-medium">
+                            <MapPin className="w-3.5 h-3.5" />
+                            {kioskData.branch_name} Branch
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm sm:text-base text-neutral-600 pt-1">
                         Please select your session type
                       </p>
                     </div>
                     
-                    {/* Three Session Mode Buttons */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
+                    {/* Session Mode Grid (Balanced 3x2 on desktop, 2x3 on tablet, 1-col on mobile) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
                       {/* Appointment Check-In */}
                       <Card 
                         className="cursor-pointer hover:border-category-cosmetic transition-all hover:shadow-lg"

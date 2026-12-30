@@ -55,19 +55,29 @@ export const UserGuide = () => {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-3 no-print">
+    <div className="min-h-full bg-white space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <div>
-          <h1 className="sr-only">{title}</h1>
-          <p className="text-sm text-muted-foreground">{desc}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">{title}</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">{desc}</p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={handlePrint}>
-            <Printer className="h-4 w-4 mr-2" />
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handlePrint}
+            className="h-9 px-3.5 rounded-lg border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 transition-all duration-150 text-xs sm:text-sm font-medium"
+          >
+            <Printer className="h-4 w-4 mr-1.5" />
             Print
           </Button>
-          <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
-            {isGeneratingPdf ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+          <Button
+            size="sm"
+            onClick={handleDownloadPdf}
+            disabled={isGeneratingPdf}
+            className="h-9 px-4 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-sm transition-all duration-150 text-xs sm:text-sm font-medium"
+          >
+            {isGeneratingPdf ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Download className="h-4 w-4 mr-1.5" />}
             {isGeneratingPdf ? 'Generating...' : 'Download PDF'}
           </Button>
         </div>
