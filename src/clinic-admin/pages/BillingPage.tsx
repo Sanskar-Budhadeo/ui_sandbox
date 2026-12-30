@@ -315,70 +315,161 @@ export default function BillingPage() {
           {createInvoiceDisabledReason}
         </div>
       )}
-      {/* Filters */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search by invoice number or patient..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-9" />
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Billing &amp; Invoices</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Create invoices, collect payments, and track clinic billing status
+          </p>
         </div>
-        <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Invoice Type" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="mixed">Mixed</SelectItem>
-            <SelectItem value="consultation">Consultation</SelectItem>
-            <SelectItem value="procedure">Procedure</SelectItem>
-            <SelectItem value="lab">Lab</SelectItem>
-            <SelectItem value="pharmacy">Pharmacy</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Status" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
-            <SelectItem value="issued">Issued</SelectItem>
-            <SelectItem value="partially_paid">Partial</SelectItem>
-            <SelectItem value="paid">Paid</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button
-          variant="default"
-          disabled={!permissions.canCreateInvoice}
-          title={createInvoiceDisabledReason}
-          onClick={() => {
-            setQuickCollectInvoiceId(undefined);
-            setQuickCollectOpen(true);
-          }}
-          className="gap-1.5 shrink-0"
-        >
-          <IndianRupee className="h-4 w-4" /> Quick Collect
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!permissions.canCreateInvoice}
+            title={createInvoiceDisabledReason}
+            onClick={() => {
+              setQuickCollectInvoiceId(undefined);
+              setQuickCollectOpen(true);
+            }}
+            className="h-9 px-3.5 rounded-lg border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 transition-all duration-150 gap-1.5 text-xs sm:text-sm font-medium"
+          >
+            <IndianRupee className="h-4 w-4" /> Quick Collect
+          </Button>
+          <Button
+            size="sm"
+            disabled={!permissions.canCreateInvoice}
+            title={createInvoiceDisabledReason}
+            onClick={() => setCreateOpen(true)}
+            className="h-9 px-4 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-sm transition-all duration-150 gap-1.5 text-xs sm:text-sm font-medium"
+          >
+            <Plus className="h-4 w-4" /> Create Invoice
+          </Button>
+        </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-4">
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Total Invoices</p><p className="text-2xl font-bold">{Number(kpis?.invoice_count || 0)}</p></div><FileText className="h-8 w-8 text-primary" /></div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Total Amount</p><p className="text-2xl font-bold">₹{(Number(kpis?.total_revenue || 0) + Number(kpis?.total_outstanding || 0)).toLocaleString('en-IN')}</p></div><IndianRupee className="h-8 w-8 text-green-500" /></div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Collected</p><p className="text-2xl font-bold">₹{Number(kpis?.total_revenue || 0).toLocaleString('en-IN')}</p></div><CreditCard className="h-8 w-8 text-blue-500" /></div></CardContent></Card>
-        <Card><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Pending</p><p className="text-2xl font-bold text-destructive">₹{Number(kpis?.total_outstanding || 0).toLocaleString('en-IN')}</p></div><Receipt className="h-8 w-8 text-orange-500" /></div></CardContent></Card>
-      </div>
-
-      {/* Invoice Table */}
-      <Card className="w-full overflow-hidden">
-        <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 pb-3">
+      {/* Compact 4-Metric Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-[#FAF8F4] border border-neutral-200 flex items-center justify-center shrink-0">
+            <FileText className="h-4 w-4 text-neutral-800" />
+          </div>
           <div>
-            <CardTitle className="text-base font-semibold">Invoices</CardTitle>
-            <CardDescription className="text-xs">{matchingTotal} invoices found</CardDescription>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">{Number(kpis?.invoice_count || 0)}</div>
+            <div className="text-xs text-neutral-500 mt-1">Total Invoices</div>
+          </div>
+        </div>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-[#FAF8F4] border border-neutral-200 flex items-center justify-center shrink-0">
+            <IndianRupee className="h-4 w-4 text-neutral-800" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">
+              ₹{(Number(kpis?.total_revenue || 0) + Number(kpis?.total_outstanding || 0)).toLocaleString('en-IN')}
+            </div>
+            <div className="text-xs text-neutral-500 mt-1">Total Amount</div>
+          </div>
+        </div>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0">
+            <CreditCard className="h-4 w-4 text-emerald-700" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">
+              ₹{Number(kpis?.total_revenue || 0).toLocaleString('en-IN')}
+            </div>
+            <div className="text-xs text-neutral-500 mt-1">Collected</div>
+          </div>
+        </div>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
+            <Receipt className="h-4 w-4 text-amber-700" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">
+              ₹{Number(kpis?.total_outstanding || 0).toLocaleString('en-IN')}
+            </div>
+            <div className="text-xs text-neutral-500 mt-1">Pending</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Invoices Workspace */}
+      <Card className="w-full rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        {/* Compact Filter Toolbar */}
+        <div className="p-3.5 border-b border-neutral-200 bg-[#FAF8F4]/60 flex flex-col md:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400 pointer-events-none" />
+            <Input
+              placeholder="Search by invoice number or patient..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-9 rounded-lg border-neutral-200 bg-white focus-visible:ring-neutral-950 text-sm"
+            />
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Select value={filterType} onValueChange={setFilterType}>
+              <SelectTrigger className="w-full sm:w-[155px] h-9 rounded-lg border-neutral-200 bg-white text-xs sm:text-sm">
+                <SelectValue placeholder="Invoice Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="mixed">Mixed</SelectItem>
+                <SelectItem value="consultation">Consultation</SelectItem>
+                <SelectItem value="procedure">Procedure</SelectItem>
+                <SelectItem value="lab">Lab</SelectItem>
+                <SelectItem value="pharmacy">Pharmacy</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-full sm:w-[155px] h-9 rounded-lg border-neutral-200 bg-white text-xs sm:text-sm">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="issued">Issued</SelectItem>
+                <SelectItem value="partially_paid">Partial</SelectItem>
+                <SelectItem value="paid">Paid</SelectItem>
+                <SelectItem value="cancelled">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-4 py-3 border-b border-neutral-100">
+          <div>
+            <CardTitle className="text-sm font-semibold text-neutral-950">Invoices</CardTitle>
+            <CardDescription className="text-xs text-neutral-500">{matchingTotal} invoices found</CardDescription>
           </div>
           <ExportButtons name="Invoices" rows={exportAllMatching} />
         </CardHeader>
         <CardContent className="p-0">
           {filteredInvoices.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <FileText className="mx-auto h-12 w-12 mb-4 opacity-50" />
-              <p>No invoices found</p>
+            <div className="p-6">
+              <div className="rounded-lg border border-dashed border-neutral-200 bg-[#FAF8F4]/60 px-6 py-8 text-center">
+                <div className="max-w-md mx-auto space-y-3">
+                  <div className="h-10 w-10 rounded-xl bg-white border border-neutral-200 mx-auto flex items-center justify-center">
+                    <FileText className="h-5 w-5 text-neutral-700" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-neutral-950">No invoices found</p>
+                    <p className="text-xs text-neutral-500">
+                      No invoices match the current filters. Create a new invoice to get started.
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    disabled={!permissions.canCreateInvoice}
+                    title={createInvoiceDisabledReason}
+                    onClick={() => setCreateOpen(true)}
+                    className="h-8 px-3.5 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 text-xs font-medium"
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1.5" /> Create Invoice
+                  </Button>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="w-full">
