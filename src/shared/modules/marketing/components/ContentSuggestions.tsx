@@ -107,42 +107,53 @@ export const ContentSuggestions: React.FC = () => {
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-2">
-        <Lightbulb className="h-3.5 w-3.5" />
-        <span>AI Suggestions</span>
+    <Card className="rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Lightbulb className="h-4 w-4 text-neutral-800" />
+          <h2 className="text-sm font-semibold text-neutral-950">AI Suggestions</h2>
+        </div>
+        <span className="text-[11px] text-neutral-500">{suggestions.length} recommendations</span>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-[#FAF8F4]/40">
         {suggestions.map((suggestion: any) => (
-          <Card key={suggestion.id} variant="minimal" className="p-3 hover:border-primary/50 transition-colors relative border">
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-5 w-5 absolute top-2 right-2"
-              onClick={() => dismissMutation.mutate(suggestion.id)}
-            >
-              <X className="h-3 w-3" />
-            </Button>
-            <div className="flex items-start gap-2 mb-2">
-              <div className="p-1.5 rounded bg-primary/10">
-                <suggestion.icon className="h-3.5 w-3.5 text-primary" />
+          <div
+            key={suggestion.id}
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 hover:bg-[#FAF8F4] transition-colors"
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="p-1.5 rounded-md bg-white border border-neutral-200 shrink-0 mt-0.5">
+                <suggestion.icon className="h-3.5 w-3.5 text-neutral-800" />
               </div>
-              <h4 className="text-xs font-semibold flex-1">{suggestion.title}</h4>
+              <div className="min-w-0">
+                <h4 className="text-xs font-semibold text-neutral-950">{suggestion.title}</h4>
+                <p className="text-xs text-neutral-500 mt-0.5 leading-snug">
+                  {suggestion.description}
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
-              {suggestion.description}
-            </p>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={suggestion.actionFn}
-              className="text-xs h-7 w-full"
-            >
-              {suggestion.action}
-            </Button>
-          </Card>
+            <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={suggestion.actionFn}
+                className="h-7 px-2.5 rounded-md border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150 text-xs font-medium"
+              >
+                {suggestion.action}
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7 rounded-md text-neutral-400 hover:text-neutral-950 hover:bg-neutral-100"
+                onClick={() => dismissMutation.mutate(suggestion.id)}
+                aria-label={`Dismiss ${suggestion.title}`}
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
         ))}
       </div>
-    </div>
+    </Card>
   );
 };

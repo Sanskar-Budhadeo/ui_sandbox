@@ -8,7 +8,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { ClinicBotInbox } from '@/components/marketing/ClinicBotInbox';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, MessageCircle, Phone, ArrowLeft } from 'lucide-react';
+import { Loader2, MessageCircle, Phone, ArrowLeft, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { LiveWhatsAppInquiries } from '@/components/whatsapp/LiveWhatsAppInquiries';
+import TeamChatPage from '@/components/team/TeamChatPage';
 import { useWhatsAppVoip } from '@/contexts/WhatsAppVoipContext';
 import { isDevEnvironment } from '@/lib/env/supabaseEnvironment';
 
@@ -19,6 +22,8 @@ export default function WhatsAppCommunicationHubPage() {
   const { staffProfile, loading: staffLoading } = useStaffAuth();
   const { callsEnabled } = useWhatsAppVoip();
 
+  const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState<'whatsapp' | 'inquiries' | 'team'>('whatsapp');
   const [clinicId, setClinicId] = useState<string | null>(null);
   const [clinicName, setClinicName] = useState<string>('');
   const [resolving, setResolving] = useState(true);
@@ -171,28 +176,86 @@ export default function WhatsAppCommunicationHubPage() {
           </div>
         </div>
 
+        {/* One-Click Section Switcher */}
+        <div className="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+          <Button
+            size="sm"
+            variant={activeSection === 'whatsapp' ? 'default' : 'ghost'}
+            className={`h-7 px-3 text-xs rounded-md ${activeSection === 'whatsapp' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : ''}`}
+            onClick={() => setActiveSection('whatsapp')}
+          >
+            <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+            WhatsApp Chat
+          </Button>
+          <Button
+            size="sm"
+            variant={activeSection === 'inquiries' ? 'default' : 'ghost'}
+            className={`h-7 px-3 text-xs rounded-md ${activeSection === 'inquiries' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : ''}`}
+            onClick={() => setActiveSection('inquiries')}
+          >
+            WhatsApp Inquiries
+          </Button>
+          <Button
+            size="sm"
+            variant={activeSection === 'team' ? 'default' : 'ghost'}
+            className={`h-7 px-3 text-xs rounded-md ${activeSection === 'team' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : ''}`}
+            onClick={() => setActiveSection('team')}
+          >
+            <Users className="h-3.5 w-3.5 mr-1.5" />
+            Team Chat
+          </Button>
+        </div>
+
         <div className="flex items-center gap-2">
           <Button
             size="sm"
             variant="outline"
             className="h-8 text-xs gap-1.5"
-            onClick={() => {
-              if (window.opener) {
-                window.close();
-              } else {
-                window.history.back();
-              }
-            }}
+            onClick={() => navigate('/doctor')}
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Calendar
           </Button>
         </div>
       </header>
 
+      {/* Mobile Section Switcher */}
+      <div className="md:hidden flex items-center gap-1 bg-white border-b border-slate-200 px-3 py-2 overflow-x-auto">
+        <Button
+          size="sm"
+          variant={activeSection === 'whatsapp' ? 'default' : 'outline'}
+          className={`h-7 px-2.5 text-xs shrink-0 ${activeSection === 'whatsapp' ? 'bg-emerald-600 text-white' : ''}`}
+          onClick={() => setActiveSection('whatsapp')}
+        >
+          WhatsApp Chat
+        </Button>
+        <Button
+          size="sm"
+          variant={activeSection === 'inquiries' ? 'default' : 'outline'}
+          className={`h-7 px-2.5 text-xs shrink-0 ${activeSection === 'inquiries' ? 'bg-emerald-600 text-white' : ''}`}
+          onClick={() => setActiveSection('inquiries')}
+        >
+          WhatsApp Inquiries
+        </Button>
+        <Button
+          size="sm"
+          variant={activeSection === 'team' ? 'default' : 'outline'}
+          className={`h-7 px-2.5 text-xs shrink-0 ${activeSection === 'team' ? 'bg-emerald-600 text-white' : ''}`}
+          onClick={() => setActiveSection('team')}
+        >
+          Team Chat
+        </Button>
+      </div>
+
       {/* Main Container */}
       <main className="flex-1 p-3 md:p-5 flex flex-col min-h-0">
         <div className="flex-1 w-full max-w-7xl mx-auto flex flex-col">
-          <ClinicBotInbox clinicId={clinicId} />
+          {activeSection === 'whatsapp' && <ClinicBotInbox clinicId={clinicId} />}
+          {activeSection === 'inquiries' && (
+            <div className="bg-white rounded-xl border border-slate-200 p-4">
+              <LiveWhatsAppInquiries clinicId={clinicId} />
+            </div>
+          )}
+          {activeSection === 'team' && <TeamChatPage clinicId={clinicId} />}
         </div>
       </main>
     </div>

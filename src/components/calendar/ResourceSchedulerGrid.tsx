@@ -1555,33 +1555,63 @@ export const ResourceSchedulerGrid: React.FC<ResourceSchedulerGridProps> = ({
 
 
       {(() => {
-        const pills = QUICK_STATUS_PILLS.map((pill) => {
-          const active = pill.statuses.length === 0 ? statusFilters.length === 0 : pill.statuses.every((st) => statusFilters.includes(st)) && statusFilters.length === pill.statuses.length;
-          const count = providerFilteredAppointments.filter(a => calendarStatusVisible(a.status, pill.statuses)).length;
-          return (
-            <button
-              key={pill.label}
-              type="button"
-              title={pill.title || pill.label}
-              onClick={() => setStatusFilters(active && pill.statuses.length ? [] : pill.statuses)}
-              className={cn(
-                'rounded-lg px-2.5 py-1 !min-h-0 text-xs font-medium transition-all duration-150 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5',
-                active
-                  ? 'bg-neutral-950 text-white shadow-sm hover:bg-neutral-800'
-                  : count === 0
-                    ? 'bg-transparent text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950 dark:text-muted-foreground/70'
-                    : 'bg-white border border-neutral-200 text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm'
-              )}
-            >
-              <span className={cn('w-2 h-2 rounded-full shrink-0', active ? 'bg-white' : pill.dotClass)} />
-              <span>{pill.label}</span>
-              <span className={cn('text-[11px] tabular-nums font-semibold', active ? 'text-neutral-300' : 'text-current opacity-70')}>{count}</span>
-            </button>
-          );
-        });
+        const totalCount = providerFilteredAppointments.filter(a => calendarStatusVisible(a.status, [])).length;
+        const activePill = QUICK_STATUS_PILLS.find((pill) =>
+          pill.statuses.length === 0
+            ? statusFilters.length === 0
+            : pill.statuses.every((st) => statusFilters.includes(st)) && statusFilters.length === pill.statuses.length
+        ) || QUICK_STATUS_PILLS[0];
+        const activeCount = providerFilteredAppointments.filter(a => calendarStatusVisible(a.status, activePill.statuses)).length;
+
         return (
-          <div className="flex items-center justify-between gap-2 px-3 py-2 bg-white dark:bg-muted/20 border-b border-neutral-200 dark:border-border shrink-0">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 w-full">{pills}</div>
+          <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white dark:bg-muted/20 border-b border-neutral-200 dark:border-border shrink-0">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-900 hover:bg-neutral-50 transition-colors"
+                >
+                  <span className={cn('w-2 h-2 rounded-full shrink-0', activePill.dotClass)} />
+                  <span>Status: {activePill.label}</span>
+                  <span className="rounded-full bg-neutral-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-neutral-700">
+                    {activeCount}
+                  </span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-60 p-1.5">
+                <div className="space-y-0.5">
+                  {QUICK_STATUS_PILLS.map((pill) => {
+                    const active = pill.statuses.length === 0
+                      ? statusFilters.length === 0
+                      : pill.statuses.every((st) => statusFilters.includes(st)) && statusFilters.length === pill.statuses.length;
+                    const count = pill.statuses.length === 0
+                      ? totalCount
+                      : providerFilteredAppointments.filter(a => calendarStatusVisible(a.status, pill.statuses)).length;
+                    return (
+                      <button
+                        key={pill.label}
+                        type="button"
+                        onClick={() => setStatusFilters(active && pill.statuses.length ? [] : pill.statuses)}
+                        className={cn(
+                          'w-full flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors',
+                          active
+                            ? 'bg-neutral-950 text-white'
+                            : 'text-neutral-800 hover:bg-neutral-100'
+                        )}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className={cn('w-2 h-2 rounded-full shrink-0', active ? 'bg-white' : pill.dotClass)} />
+                          <span>{pill.title || pill.label}</span>
+                        </span>
+                        <span className={cn('tabular-nums text-[11px] font-semibold', active ? 'text-neutral-300' : 'text-neutral-500')}>
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
           </div>
         );
       })()}

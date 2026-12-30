@@ -419,46 +419,72 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ variant 
 
   // Full page variant
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Notifications</h2>
+    <div className="min-h-full bg-white space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Notifications</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Stay up to date on appointment changes, patient follow-ups, and billing alerts
+          </p>
+        </div>
         {unreadCount > 0 && (
-          <Button variant="outline" size="sm" onClick={markAllAsRead}>
-            <CheckCheck className="h-4 w-4 mr-2" />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={markAllAsRead}
+            className="h-9 px-3.5 rounded-lg border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150 text-xs sm:text-sm font-medium shrink-0"
+          >
+            <CheckCheck className="h-4 w-4 mr-1.5" />
             Mark all as read
           </Button>
         )}
       </div>
 
-      <Tabs defaultValue="unread">
-        <TabsList>
-          <TabsTrigger value="unread">
+      <Tabs defaultValue="unread" className="space-y-4">
+        <TabsList className="h-auto bg-[#FAF8F4] border border-neutral-200 p-1 rounded-xl inline-flex flex-wrap justify-start gap-1">
+          <TabsTrigger
+            value="unread"
+            className="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium text-neutral-600 data-[state=active]:bg-neutral-950 data-[state=active]:text-white"
+          >
             Unread
             {unreadCount > 0 && (
-              <Badge variant="secondary" className="ml-2">
+              <span className="ml-1.5 rounded-full bg-black/15 px-1.5 py-0.5 text-[10px] tabular-nums">
                 {unreadCount}
-              </Badge>
+              </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="billing">
+          <TabsTrigger
+            value="all"
+            className="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium text-neutral-600 data-[state=active]:bg-neutral-950 data-[state=active]:text-white"
+          >
+            All
+          </TabsTrigger>
+          <TabsTrigger
+            value="billing"
+            className="rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium text-neutral-600 data-[state=active]:bg-neutral-950 data-[state=active]:text-white"
+          >
             Bills &amp; payments
             {billingNotifications.filter(n => !n.is_read).length > 0 && (
-              <Badge variant="secondary" className="ml-2">
+              <span className="ml-1.5 rounded-full bg-black/15 px-1.5 py-0.5 text-[10px] tabular-nums">
                 {billingNotifications.filter(n => !n.is_read).length}
-              </Badge>
+              </span>
             )}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="unread" className="mt-4">
+        <TabsContent value="unread" className="mt-0">
           {unreadNotifications.length === 0 ? (
-            <div className="p-8 text-center border rounded-lg">
-              <Check className="h-8 w-8 mx-auto text-scoring-excellent mb-2" />
-              <p className="text-muted-foreground">All caught up!</p>
+            <div className="rounded-xl border border-neutral-200 bg-[#FAF8F4]/60 px-6 py-10 text-center">
+              <div className="max-w-sm mx-auto space-y-2">
+                <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-200/80 mx-auto flex items-center justify-center">
+                  <Check className="h-5 w-5 text-emerald-700" />
+                </div>
+                <p className="text-sm font-semibold text-neutral-950">All caught up!</p>
+                <p className="text-xs text-neutral-500">You have no unread notifications.</p>
+              </div>
             </div>
           ) : (
-            <div className="border rounded-lg divide-y">
+            <div className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-neutral-100 overflow-hidden">
               <AnimatePresence>
                 {unreadNotifications.map(notification => (
                   <NotificationItem key={notification.id} notification={notification} />
@@ -468,14 +494,19 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ variant 
           )}
         </TabsContent>
 
-        <TabsContent value="all" className="mt-4">
+        <TabsContent value="all" className="mt-0">
           {notifications.length === 0 ? (
-            <div className="p-8 text-center border rounded-lg">
-              <Bell className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-              <p className="text-muted-foreground">No notifications</p>
+            <div className="rounded-xl border border-neutral-200 bg-[#FAF8F4]/60 px-6 py-10 text-center">
+              <div className="max-w-sm mx-auto space-y-2">
+                <div className="h-10 w-10 rounded-xl bg-white border border-neutral-200 mx-auto flex items-center justify-center">
+                  <Bell className="h-5 w-5 text-neutral-700" />
+                </div>
+                <p className="text-sm font-semibold text-neutral-950">No notifications</p>
+                <p className="text-xs text-neutral-500">Appointment, follow-up, and billing updates will appear here.</p>
+              </div>
             </div>
           ) : (
-            <div className="border rounded-lg divide-y">
+            <div className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-neutral-100 overflow-hidden">
               <AnimatePresence>
                 {notifications.map(notification => (
                   <NotificationItem key={notification.id} notification={notification} />
@@ -485,16 +516,21 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({ variant 
           )}
         </TabsContent>
 
-        <TabsContent value="billing" className="mt-4">
+        <TabsContent value="billing" className="mt-0">
           {billingNotifications.length === 0 ? (
-            <div className="p-8 text-center border rounded-lg">
-              <Receipt className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-              <p className="text-muted-foreground">
-                No bill updates yet. You'll see a note here when a bill is raised, part-paid or fully settled.
-              </p>
+            <div className="rounded-xl border border-neutral-200 bg-[#FAF8F4]/60 px-6 py-10 text-center">
+              <div className="max-w-md mx-auto space-y-2">
+                <div className="h-10 w-10 rounded-xl bg-white border border-neutral-200 mx-auto flex items-center justify-center">
+                  <Receipt className="h-5 w-5 text-neutral-700" />
+                </div>
+                <p className="text-sm font-semibold text-neutral-950">No bill updates yet</p>
+                <p className="text-xs text-neutral-500 leading-relaxed">
+                  You'll see a note here when a bill is raised, part-paid or fully settled.
+                </p>
+              </div>
             </div>
           ) : (
-            <div className="border rounded-lg divide-y">
+            <div className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] divide-y divide-neutral-100 overflow-hidden">
               <AnimatePresence>
                 {billingNotifications.map(notification => (
                   <NotificationItem key={notification.id} notification={notification} />

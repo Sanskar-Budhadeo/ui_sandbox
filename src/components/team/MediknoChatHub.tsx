@@ -1083,8 +1083,9 @@ export function MediknoChatHub({
 
                   {group.items.map((m) => {
                     const isMe = m.sender_id === currentUserId;
-                    const isUrgentMsg = m.isUrgent || m.body.startsWith('[URGENT]');
-                    const cleanBody = isUrgentMsg && m.body.startsWith('[URGENT]') ? m.body.replace('[URGENT]', '').trim() : m.body;
+                    const msgBody = m.body || '';
+                    const isUrgentMsg = m.isUrgent || msgBody.startsWith('[URGENT]');
+                    const cleanBody = isUrgentMsg && msgBody.startsWith('[URGENT]') ? msgBody.replace('[URGENT]', '').trim() : msgBody;
                     const senderName = nameOfUser(m.sender_id);
                     const senderRole = roleOfUser(m.sender_id);
                     const timeStr = format(new Date(m.created_at), 'h:mm a');

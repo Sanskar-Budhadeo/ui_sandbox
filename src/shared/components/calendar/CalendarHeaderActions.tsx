@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Plus,
   ChevronLeft,
@@ -170,6 +171,7 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
   clinicId,
   branchId,
 }) => {
+  const navigate = useNavigate();
   const { data: waitlistCount = 0 } = useQuery({
     queryKey: ['calendar-waitlist-count', clinicId, branchId],
     enabled: !!clinicId,
@@ -205,20 +207,12 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
     onDateChange?.(date);
   };
 
-  const clinicalCareActions = [
-    { label: 'Procedure', Icon: Syringe, onClick: onBookProcedure },
-    { label: 'Sell Package', Icon: Package, onClick: onSellPackage },
-  ].filter((a): a is { label: string; Icon: LucideIcon; onClick: () => void } => Boolean(a.onClick));
-
-  const billingActions = [
-    { label: 'Invoice', Icon: FileText, onClick: onCreateInvoice },
-    { label: 'Collect', Icon: IndianRupee, onClick: onCollectPayment },
+  // Essential clinical & billing actions are rendered directly as 1-click buttons.
+  // Less-frequent cash adjustments (estimate: Refund, Expense) stay in the More menu.
+  const secondaryBillingActions = [
     { label: 'Refund', Icon: RotateCcw, onClick: onRefund },
     { label: 'Expense', Icon: Receipt, onClick: onAddExpense },
   ].filter((a): a is { label: string; Icon: LucideIcon; onClick: () => void } => Boolean(a.onClick));
-
-  const hasBillingMenu =
-    clinicalCareActions.length > 0 || billingActions.length > 0 || (quickAddItems && quickAddItems.length > 0);
 
   return (
     <HeaderActionsContainer className="w-full flex-col items-stretch gap-1">
@@ -591,209 +585,239 @@ export const CalendarHeaderActions: React.FC<CalendarHeaderActionsProps> = ({
           {!isList && extraActions}
         </div>
 
-        {/* Right Group: Live Inquiries, Patients, Billing Menu, More Menu, Walk-in, Quick Book */}
-        <div className="flex flex-wrap items-center gap-1 ml-auto shrink-0">
-          {clinicId && !isList && (
-            <div className="shrink-0">
-              <LiveWhatsAppInquiries key={clinicId} clinicId={clinicId} />
+        {/* Right Group: Grouped 1-Click Operational Actions + Calendar Settings */}
+        <div className="flex flex-wrap items-center gap-1.5 ml-auto">
+          {/* Appointments Group (Primary): Quick Book, Walk-in, Patients */}
+          <div className="flex flex-wrap items-center gap-1">
+            {/* Quick Book — Primary Action */}
+            <Button
+              onClick={onQuickBook}
+              size="sm"
+              type="button"
+              className="gap-1.5 h-8 px-3.5 rounded-lg shadow-sm relative z-[60] pointer-events-auto text-xs font-semibold bg-neutral-950 hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-white"
+            >
+              <Plus size={14} /> Quick Book
+            </Button>
+
+            {/* Walk-in */}
+            <Button
+              onClick={onQuickBook}
+              size="sm"
+              variant="outline"
+              type="button"
+              className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-300 text-neutral-900 bg-white hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 font-medium"
+            >
+              <UserPlus size={13} /> Walk-in
+            </Button>
+
+            {/* Patients */}
+            {onAddPatient ? (
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                onClick={onAddPatient}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Patients</span>
+              </Button>
+            ) : doctorId && onPatientAdded ? (
+              <AddPatientDialog doctorId={doctorId} onPatientAdded={onPatientAdded} />
+            ) : null}
+          </div>
+
+          {/* Single Chat Button -> navigates to /whatsapp-hub */}
+          <div className="flex flex-wrap items-center gap-1 pl-1 border-l border-neutral-200">
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              onClick={() => navigate('/whatsapp-hub')}
+              className="gap-1.5 h-8 px-3 rounded-lg text-xs border-emerald-200 bg-emerald-50/60 text-emerald-900 hover:bg-emerald-700 hover:text-white hover:border-emerald-700 transition-all duration-150 font-medium"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
+              <span>Chat</span>
+            </Button>
+          </div>
+
+          {/* Clinic Desk Group */}
+          {!isList && (
+            <div className="flex flex-wrap items-center gap-1 pl-1 border-l border-neutral-200">
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={() => setWaitlistOpen(true)}
+                className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+              >
+                <Clock className="w-3.5 h-3.5 text-amber-500" />
+                <span>Waitlist</span>
+                {waitlistCount > 0 && (
+                  <span className="min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[10px] font-semibold inline-flex items-center justify-center">
+                    {waitlistCount > 99 ? '99+' : waitlistCount}
+                  </span>
+                )}
+              </Button>
+              {clinicId && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={() => window.open(`/clinic-admin/waiting-room?clinic=${clinicId}`, '_blank', 'noopener')}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                  title="Waiting Room Display"
+                >
+                  <MonitorPlay className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">Waiting Room Display</span>
+                </Button>
+              )}
             </div>
           )}
 
-          {/* Patients */}
-          {onAddPatient ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              className="gap-1.5 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground"
-              onClick={onAddPatient}
-            >
-              <UserPlus className="w-3.5 h-3.5 text-neutral-900 dark:text-primary" />
-              <span>Patients</span>
-            </Button>
-          ) : doctorId && onPatientAdded ? (
-            <AddPatientDialog doctorId={doctorId} onPatientAdded={onPatientAdded} />
-          ) : null}
+          {/* Care & Sales Group */}
+          {(onBookProcedure || onSellPackage) && (
+            <div className="flex flex-wrap items-center gap-1 pl-1 border-l border-neutral-200">
+              {onBookProcedure && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={onBookProcedure}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                >
+                  <Syringe className="w-3.5 h-3.5" />
+                  <span>Procedure</span>
+                </Button>
+              )}
+              {onSellPackage && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={onSellPackage}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                >
+                  <Package className="w-3.5 h-3.5" />
+                  <span>Sell Package</span>
+                </Button>
+              )}
+            </div>
+          )}
 
-          {/* Billing & Care Overflow Menu */}
-          {hasBillingMenu && (
+          {/* Billing Group */}
+          {(onCreateInvoice || onCollectPayment || onRefund || onAddExpense) && (
+            <div className="flex flex-wrap items-center gap-1 pl-1 border-l border-neutral-200">
+              {onCreateInvoice && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={onCreateInvoice}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Invoice</span>
+                </Button>
+              )}
+              {onCollectPayment && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={onCollectPayment}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                >
+                  <IndianRupee className="w-3.5 h-3.5" />
+                  <span>Collect</span>
+                </Button>
+              )}
+              {onRefund && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={onRefund}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Refund</span>
+                </Button>
+              )}
+              {onAddExpense && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={onAddExpense}
+                  className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150"
+                >
+                  <Receipt className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Expense</span>
+                </Button>
+              )}
+            </div>
+          )}
+
+          {/* Display & Layout Settings Toggle (Status Legends, Layout, Auto Adjust) */}
+          {!isList && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
                   size="sm"
                   type="button"
-                  className="gap-1 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground"
+                  className="gap-1 h-8 px-2.5 rounded-lg text-xs text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150"
+                  title="Status Legends, Calendar Layout & Auto Adjust"
                 >
-                  <IndianRupee className="w-3.5 h-3.5 text-neutral-900 dark:text-primary" />
-                  <span>Billing</span>
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline">Calendar Settings</span>
                   <ChevronDown className="w-3 h-3 text-neutral-500" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 z-popup bg-popover">
-                {clinicalCareActions.length > 0 && (
+              <DropdownMenuContent align="end" className="w-60 z-popup bg-popover">
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Display Preferences
+                </DropdownMenuLabel>
+                <DropdownMenuItem onClick={onLegendsToggle} className="gap-2 cursor-pointer">
+                  <Info className="w-4 h-4 text-muted-foreground" />
+                  <span className="flex-1">Status Legends</span>
+                  {legendsOpen && <Check className="w-3.5 h-3.5 text-primary" />}
+                </DropdownMenuItem>
+                {layoutMode && onLayoutModeChange && (
                   <>
+                    <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                      Clinical & Packages
+                      Calendar Layout
                     </DropdownMenuLabel>
-                    {clinicalCareActions.map(({ label, Icon, onClick }) => (
-                      <DropdownMenuItem key={label} onClick={onClick} className="gap-2 cursor-pointer">
-                        <Icon className="w-4 h-4 text-primary" />
-                        <span>{label}</span>
+                    {LAYOUT_OPTIONS.map(({ mode, label, Icon }) => (
+                      <DropdownMenuItem
+                        key={mode}
+                        onClick={() => onLayoutModeChange(mode)}
+                        className="gap-2 cursor-pointer"
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span className="flex-1">{label}</span>
+                        {mode === layoutMode && <Check className="w-3.5 h-3.5 text-primary" />}
                       </DropdownMenuItem>
                     ))}
-                  </>
-                )}
-                {clinicalCareActions.length > 0 && billingActions.length > 0 && <DropdownMenuSeparator />}
-                {billingActions.length > 0 && (
-                  <>
-                    <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                      Billing & Cash
-                    </DropdownMenuLabel>
-                    {billingActions.map(({ label, Icon, onClick }) => (
-                      <DropdownMenuItem key={label} onClick={onClick} className="gap-2 cursor-pointer">
-                        <Icon className="w-4 h-4 text-primary" />
-                        <span>{label}</span>
-                      </DropdownMenuItem>
-                    ))}
-                  </>
-                )}
-                {quickAddItems && quickAddItems.length > 0 && (
-                  <>
-                    {(clinicalCareActions.length > 0 || billingActions.length > 0) && <DropdownMenuSeparator />}
-                    <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                      Quick Add
-                    </DropdownMenuLabel>
-                    {quickAddItems.map(({ label, description, Icon, onClick }) => (
-                      <DropdownMenuItem key={label} onClick={onClick} className="gap-2 items-start cursor-pointer">
-                        <Icon className="w-4 h-4 mt-0.5 text-primary" />
-                        <span className="flex flex-col">
-                          <span>{label}</span>
-                          {description && <span className="text-xs text-muted-foreground">{description}</span>}
-                        </span>
-                      </DropdownMenuItem>
-                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onSelect={(e) => {
+                        e.preventDefault();
+                        toggleAutoAdjust();
+                      }}
+                      className="gap-2 cursor-pointer"
+                      title="Widen doctor columns automatically when bookings overlap"
+                    >
+                      <span className="flex-1">Auto Adjust columns</span>
+                      <Switch checked={autoAdjust} className="pointer-events-none scale-75" />
+                    </DropdownMenuItem>
                   </>
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-
-          {/* Tools / Overflow Menu (WhatsApp Hub, Team Chat, Waitlist, Display, Layout, Auto Adjust) */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                type="button"
-                className="gap-1 h-8 px-2.5 rounded-lg text-xs text-neutral-900 hover:bg-neutral-100 hover:text-neutral-950 transition-all duration-150 dark:text-foreground"
-                title="Communication, Waitlist, Display & Calendar Layout"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-neutral-700" />
-                <span>More</span>
-                {waitlistCount > 0 && (
-                  <span className="min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-primary-foreground text-[10px] font-semibold inline-flex items-center justify-center">
-                    {waitlistCount > 99 ? '99+' : waitlistCount}
-                  </span>
-                )}
-                <ChevronDown className="w-3 h-3 text-neutral-500" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-60 z-popup bg-popover">
-              <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                Communication
-              </DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => window.open('/whatsapp-hub', '_blank')} className="gap-2 cursor-pointer">
-                <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>WhatsApp Hub</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => window.open('/chat-hub', '_blank')} className="gap-2 cursor-pointer">
-                <MessageSquare className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span>Team Chat</span>
-              </DropdownMenuItem>
-
-              {!isList && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Clinic Desk
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => setWaitlistOpen(true)} className="gap-2 cursor-pointer">
-                    <Clock className="w-4 h-4 text-amber-500" />
-                    <span className="flex-1">Waitlist</span>
-                    <span className="text-xs font-medium text-muted-foreground">{waitlistCount}</span>
-                  </DropdownMenuItem>
-                  {clinicId && (
-                    <DropdownMenuItem
-                      onClick={() => window.open(`/clinic-admin/waiting-room?clinic=${clinicId}`, '_blank', 'noopener')}
-                      className="gap-2 cursor-pointer"
-                    >
-                      <MonitorPlay className="w-4 h-4 text-primary" />
-                      <span>Waiting Room Display</span>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={onLegendsToggle} className="gap-2 cursor-pointer">
-                    <Info className="w-4 h-4 text-muted-foreground" />
-                    <span className="flex-1">Status Legends</span>
-                    {legendsOpen && <Check className="w-3.5 h-3.5 text-primary" />}
-                  </DropdownMenuItem>
-                </>
-              )}
-
-              {!isList && layoutMode && onLayoutModeChange && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                    Calendar Layout
-                  </DropdownMenuLabel>
-                  {LAYOUT_OPTIONS.map(({ mode, label, Icon }) => (
-                    <DropdownMenuItem
-                      key={mode}
-                      onClick={() => onLayoutModeChange(mode)}
-                      className="gap-2 cursor-pointer"
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span className="flex-1">{label}</span>
-                      {mode === layoutMode && <Check className="w-3.5 h-3.5 text-primary" />}
-                    </DropdownMenuItem>
-                  ))}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={(e) => {
-                      e.preventDefault();
-                      toggleAutoAdjust();
-                    }}
-                    className="gap-2 cursor-pointer"
-                    title="Widen doctor columns automatically when bookings overlap"
-                  >
-                    <span className="flex-1">Auto Adjust columns</span>
-                    <Switch checked={autoAdjust} className="pointer-events-none scale-75" />
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Walk-in */}
-          <Button
-            onClick={onQuickBook}
-            size="sm"
-            variant="outline"
-            type="button"
-            className="gap-1.5 h-8 px-2.5 rounded-lg text-xs border-neutral-300 text-neutral-900 bg-white hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 font-medium ml-0.5"
-          >
-            <UserPlus size={13} /> Walk-in
-          </Button>
-
-          {/* Quick Book — Primary Action */}
-          <Button
-            onClick={onQuickBook}
-            size="sm"
-            type="button"
-            className="gap-1.5 h-8 px-3.5 rounded-lg shadow-sm relative z-[60] pointer-events-auto text-xs font-semibold bg-neutral-950 hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-white"
-          >
-            <Plus size={14} /> Quick Book
-          </Button>
         </div>
       </div>
 

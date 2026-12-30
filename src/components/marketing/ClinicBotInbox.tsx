@@ -560,7 +560,8 @@ export function ClinicBotInbox({ clinicId, className, initialConversationId }: {
             filteredConvs.map(c => {
               const isSelected = active?.id === c.id;
               const isHuman = c.status === 'human';
-              const name = c.patient_name || (c.phone.startsWith('+') ? c.phone : `+${c.phone}`);
+              const phoneStr = c.phone || '';
+              const name = c.patient_name || (phoneStr ? (phoneStr.startsWith('+') ? phoneStr : `+${phoneStr}`) : 'Unknown');
               const initials = (name.replace(/\D/g, '').length === name.length)
                 ? 'WA'
                 : name.split(' ').map((p: string) => p[0]).join('').slice(0, 2).toUpperCase();
