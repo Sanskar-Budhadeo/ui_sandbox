@@ -21,26 +21,35 @@ const OutcomeDashboard: React.FC = () => {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-6"
+      className="min-h-full bg-white space-y-5"
     >
       <div>
-        <h1 className="sr-only">Treatment Outcomes</h1>
-        <p className="text-body-sm text-muted-foreground mt-1">
+        <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Treatment Outcomes</h1>
+        <p className="text-sm text-neutral-500 mt-0.5">
           Track patient improvement trends, protocol efficacy, and generate progress reports
         </p>
       </div>
 
-      <Tabs defaultValue="patients" className="w-full">
-        <TabsList className="grid w-full h-auto grid-cols-2 sm:grid-cols-3 lg:grid-cols-3">
-          <TabsTrigger value="patients" className="flex items-center gap-2">
+      <Tabs defaultValue="patients" className="w-full space-y-4">
+        <TabsList className="h-auto bg-[#FAF8F4] border border-neutral-200 p-1 rounded-xl inline-flex flex-wrap justify-start gap-1">
+          <TabsTrigger
+            value="patients"
+            className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium text-neutral-600 data-[state=active]:bg-neutral-950 data-[state=active]:text-white"
+          >
             <TrendingUp className="h-4 w-4" />
             Patient Outcomes
           </TabsTrigger>
-          <TabsTrigger value="efficacy" className="flex items-center gap-2">
+          <TabsTrigger
+            value="efficacy"
+            className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium text-neutral-600 data-[state=active]:bg-neutral-950 data-[state=active]:text-white"
+          >
             <BarChart3 className="h-4 w-4" />
             Protocol Efficacy
           </TabsTrigger>
-          <TabsTrigger value="report" className="flex items-center gap-2">
+          <TabsTrigger
+            value="report"
+            className="flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-medium text-neutral-600 data-[state=active]:bg-neutral-950 data-[state=active]:text-white"
+          >
             <FileText className="h-4 w-4" />
             Progress Report
           </TabsTrigger>

@@ -288,31 +288,7 @@ export default function PatientAnalytics() {
     currentPage * ITEMS_PER_PAGE
   );
 
-  // Header actions
-  useEffect(() => {
-    setActions(
-      <div className="flex items-center gap-2">
-        <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search patients..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-8 w-[200px]"
-          />
-        </div>
-        <Button
-          onClick={handleExportExcel}
-          disabled={exporting || patients.length === 0}
-          className="gap-2"
-        >
-          <FileSpreadsheet className="h-4 w-4" />
-          {exporting ? 'Exporting...' : 'Export Excel'}
-        </Button>
-      </div>
-    );
-    return () => clearActions();
-  }, [searchTerm, exporting, patients.length, setActions, clearActions]);
+  // Page-level search and export controls are rendered in the Patient Analytics header.
 
   const handleExportExcel = async () => {
     if (patients.length === 0) {
@@ -423,95 +399,127 @@ export default function PatientAnalytics() {
   }
 
   return (
-    <div className="p-4 space-y-4">
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
-              <div>
-                <p className="text-xs text-muted-foreground">Total Patients</p>
-                <p className="text-xl font-bold">{totalPatients}</p>
-              </div>
+    <div className="min-h-full bg-white p-4 sm:p-6 space-y-6">
+      {/* Page Header & Search/Export Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-neutral-200">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Patient Analytics</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Monitor clinic patient activity, scan coverage, and open individual clinical records
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <div className="relative sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
+            <Input
+              placeholder="Search patients..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 h-9 rounded-lg border-neutral-200 bg-[#FAF8F4]/70 focus:bg-white focus-visible:ring-neutral-950 text-sm"
+            />
+          </div>
+          <Button
+            size="sm"
+            onClick={handleExportExcel}
+            disabled={exporting || filteredPatients.length === 0}
+            className="h-9 px-4 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-sm transition-all duration-150 text-xs sm:text-sm font-medium shrink-0"
+          >
+            <FileSpreadsheet className="h-4 w-4 mr-1.5" />
+            {exporting ? 'Exporting...' : 'Export Excel'}
+          </Button>
+        </div>
+      </div>
+
+      {/* Distinct KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <Card className="rounded-xl border border-neutral-200 border-l-[3px] border-l-neutral-950 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <CardContent className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-neutral-500">Total Patients</p>
+              <p className="text-2xl font-bold text-neutral-950 mt-1 tabular-nums">{totalPatients}</p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center shrink-0">
+              <Users className="h-5 w-5 text-neutral-800" />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-primary" />
-              <div>
-                <p className="text-xs text-muted-foreground">Total Sessions</p>
-                <p className="text-xl font-bold">{totalSessions}</p>
-              </div>
+        <Card className="rounded-xl border border-neutral-200 border-l-[3px] border-l-sky-600 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <CardContent className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-neutral-500">Total Sessions</p>
+              <p className="text-2xl font-bold text-neutral-950 mt-1 tabular-nums">{totalSessions}</p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-sky-50 border border-sky-200/80 flex items-center justify-center shrink-0">
+              <Activity className="h-5 w-5 text-sky-700" />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-category-skin" />
-              <div>
-                <p className="text-xs text-muted-foreground">Facial Scans</p>
-                <p className="text-xl font-bold">{patientsWithFacial}</p>
-              </div>
+        <Card className="rounded-xl border border-neutral-200 border-l-[3px] border-l-emerald-600 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <CardContent className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-neutral-500">Facial Scans</p>
+              <p className="text-2xl font-bold text-neutral-950 mt-1 tabular-nums">{patientsWithFacial}</p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0">
+              <Stethoscope className="h-5 w-5 text-emerald-700" />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-category-hair" />
-              <div>
-                <p className="text-xs text-muted-foreground">Hair Scans</p>
-                <p className="text-xl font-bold">{patientsWithHair}</p>
-              </div>
+        <Card className="rounded-xl border border-neutral-200 border-l-[3px] border-l-amber-500 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <CardContent className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-neutral-500">Hair Scans</p>
+              <p className="text-2xl font-bold text-neutral-950 mt-1 tabular-nums">{patientsWithHair}</p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
+              <Stethoscope className="h-5 w-5 text-amber-700" />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-3">
-            <div className="flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-scoring-good" />
-              <div>
-                <p className="text-xs text-muted-foreground">Skin Scans</p>
-                <p className="text-xl font-bold">{patientsWithSkin}</p>
-              </div>
+        <Card className="rounded-xl border border-neutral-200 border-l-[3px] border-l-teal-600 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] col-span-2 sm:col-span-1">
+          <CardContent className="p-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-neutral-500">Skin Scans</p>
+              <p className="text-2xl font-bold text-neutral-950 mt-1 tabular-nums">{patientsWithSkin}</p>
+            </div>
+            <div className="h-10 w-10 rounded-xl bg-teal-50 border border-teal-200/80 flex items-center justify-center shrink-0">
+              <Stethoscope className="h-5 w-5 text-teal-700" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Patient Table */}
-      <Card>
-        <CardHeader className="py-3">
-          <CardTitle className="text-base">Patient Data Overview</CardTitle>
+      {/* Patient Data Overview */}
+      <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <CardHeader className="px-4 py-3 border-b border-neutral-100 flex flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-sm font-semibold text-neutral-950">Patient Data Overview</CardTitle>
+          <span className="text-xs text-neutral-500 tabular-nums">{filteredPatients.length} patients</span>
         </CardHeader>
         <CardContent className="p-0">
           {filteredPatients.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
-              <Users className="h-12 w-12 mx-auto mb-2 opacity-50" />
-              <p>No patients found</p>
+            <div className="p-8 text-center text-neutral-500">
+              <Users className="h-10 w-10 mx-auto mb-2 text-neutral-300" />
+              <p className="text-sm font-medium text-neutral-900">No patients found</p>
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              {/* Desktop & Tablet Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/50 border-b">
+                  <thead className="bg-[#FAF8F4] border-b border-neutral-200">
                     <tr>
-                      <th className="text-left p-3 font-medium">Patient</th>
-                      <th className="text-left p-3 font-medium">Contact</th>
-                      <th className="text-left p-3 font-medium">Last Visit Date</th>
-                      <th className="text-left p-3 font-medium">Branch</th>
-                      <th className="text-center p-3 font-medium">Sessions</th>
-                      <th className="text-left p-3 font-medium">Latest Facial</th>
-                      <th className="text-left p-3 font-medium">Latest Hair</th>
-                      <th className="text-left p-3 font-medium">Latest Skin</th>
-                      <th className="p-3" aria-label="Open" />
+                      <th className="text-left px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Patient</th>
+                      <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Contact</th>
+                      <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Last Visit Date</th>
+                      <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Branch</th>
+                      <th className="text-center px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Sessions</th>
+                      <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Latest Facial</th>
+                      <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Latest Hair</th>
+                      <th className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600">Latest Skin</th>
+                      <th className="px-3 py-2.5" aria-label="Open" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody className="divide-y divide-neutral-100">
                     {paginatedPatients.map((patient) => {
                       const goTo = (tab?: string) => {
                         const qs = tab ? `?tab=${tab}` : '';
@@ -520,118 +528,157 @@ export default function PatientAnalytics() {
                       return (
                       <tr
                         key={patient.id}
-                        className="hover:bg-muted/40 cursor-pointer transition-colors"
+                        className="hover:bg-[#FAF8F4]/70 cursor-pointer transition-colors"
                         onClick={() => goTo()}
                       >
-                        <td className="p-3">
+                        <td className="px-4 py-3">
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); goTo(); }}
                             className="text-left"
                           >
-                            <p className="font-medium text-primary hover:underline">
+                            <p className="font-semibold text-neutral-950 hover:underline">
                               {patient.full_name}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-neutral-500 mt-0.5">
                               {patient.gender || 'N/A'} · {patient.birth_date 
                                 ? format(new Date(patient.birth_date), 'dd MMM yyyy') 
                                 : 'DOB N/A'}
                             </p>
                           </button>
                         </td>
-                        <td className="p-3">
-                          <p className="text-xs">{patient.phone ? formatPhoneDisplay(patient.phone) : 'No phone'}</p>
-                          <p className="text-xs text-muted-foreground">{patient.email || 'No email'}</p>
+                        <td className="px-3 py-3">
+                          <p className="text-xs text-neutral-800 tabular-nums">{patient.phone ? formatPhoneDisplay(patient.phone) : 'No phone'}</p>
+                          <p className="text-xs text-neutral-500">{patient.email || 'No email'}</p>
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-3">
                           {patient.lastVisitDate ? (
-                            <span className="text-xs font-medium">
+                            <span className="text-xs font-medium text-neutral-800 tabular-nums">
                               {format(new Date(patient.lastVisitDate), 'dd MMM yyyy')}
                             </span>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-neutral-400">—</span>
                           )}
                         </td>
-                        <td className="p-3">
-                          <span className="text-xs">{patient.lastVisitBranch || '—'}</span>
+                        <td className="px-3 py-3">
+                          <span className="text-xs text-neutral-700">{patient.lastVisitBranch || '—'}</span>
                         </td>
-                        <td className="p-3 text-center">
+                        <td className="px-3 py-3 text-center">
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); goTo('overview'); }}
                             className="cursor-pointer"
                             title="View session history"
                           >
-                            <Badge variant="secondary" className="hover:bg-secondary/80">
+                            <Badge variant="outline" className="bg-[#FAF8F4] text-neutral-800 border-neutral-200 hover:bg-neutral-950 hover:text-white transition-colors tabular-nums">
                               {patient.totalSessions}
                             </Badge>
                           </button>
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-3">
                           {patient.latestFacialSession ? (
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); goTo('facial'); }}
                               className="text-left group"
                             >
-                              <p className="text-xs font-medium truncate max-w-[150px] group-hover:underline text-primary">
+                              <p className="text-xs font-medium truncate max-w-[150px] group-hover:underline text-emerald-700">
                                 {patient.latestFacialSession.diagnosis}
                               </p>
-                              <p className="text-xs text-muted-foreground">
+                              <p className="text-xs text-neutral-500 tabular-nums">
                                 {format(new Date(patient.latestFacialSession.date), 'dd MMM')}
                                 {patient.latestFacialSession.score && ` · ${patient.latestFacialSession.score}%`}
                               </p>
                             </button>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-neutral-400">—</span>
                           )}
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-3">
                           {patient.latestHairSession ? (
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); goTo('hair'); }}
                               className="text-left group"
                             >
-                              <p className="text-xs font-medium truncate max-w-[150px] group-hover:underline text-primary">
+                              <p className="text-xs font-medium truncate max-w-[150px] group-hover:underline text-emerald-700">
                                 {patient.latestHairSession.diagnosis}
                               </p>
-                              <p className="text-xs text-muted-foreground">
+                              <p className="text-xs text-neutral-500 tabular-nums">
                                 {format(new Date(patient.latestHairSession.date), 'dd MMM')}
                                 {patient.latestHairSession.score && ` · ${patient.latestHairSession.score}%`}
                               </p>
                             </button>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-neutral-400">—</span>
                           )}
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-3">
                           {patient.latestSkinSession ? (
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); goTo('targeted'); }}
                               className="text-left group"
                             >
-                              <p className="text-xs font-medium truncate max-w-[150px] group-hover:underline text-primary">
+                              <p className="text-xs font-medium truncate max-w-[150px] group-hover:underline text-emerald-700">
                                 {patient.latestSkinSession.diagnosis}
                               </p>
-                              <p className="text-xs text-muted-foreground">
+                              <p className="text-xs text-neutral-500 tabular-nums">
                                 {format(new Date(patient.latestSkinSession.date), 'dd MMM')}
                                 {patient.latestSkinSession.score && ` · ${patient.latestSkinSession.score}%`}
                               </p>
                             </button>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-neutral-400">—</span>
                           )}
                         </td>
-                        <td className="p-3 text-right">
-                          <ChevronRight className="h-4 w-4 text-muted-foreground inline-block" />
+                        <td className="px-3 py-3 text-right">
+                          <ChevronRight className="h-4 w-4 text-neutral-400 inline-block" />
                         </td>
                       </tr>
                       );
                     })}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Card List */}
+              <div className="md:hidden divide-y divide-neutral-100">
+                {paginatedPatients.map((patient) => {
+                  const goTo = (tab?: string) => {
+                    const qs = tab ? `?tab=${tab}` : '';
+                    navigate(`/doctor/patient/${patient.id}${qs}`);
+                  };
+                  return (
+                    <div
+                      key={patient.id}
+                      onClick={() => goTo()}
+                      className="p-3.5 space-y-2 bg-white active:bg-[#FAF8F4] cursor-pointer"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-sm text-neutral-950 truncate">{patient.full_name}</p>
+                          <p className="text-xs text-neutral-500">
+                            {patient.gender || 'N/A'} · {patient.birth_date ? format(new Date(patient.birth_date), 'dd MMM yyyy') : 'DOB N/A'}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Badge variant="outline" className="bg-[#FAF8F4] text-neutral-800 border-neutral-200 text-xs tabular-nums">
+                            {patient.totalSessions} sessions
+                          </Badge>
+                          <ChevronRight className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </div>
+                      <div className="text-xs text-neutral-600 tabular-nums">
+                        {patient.phone ? formatPhoneDisplay(patient.phone) : 'No phone'} · {patient.email || 'No email'}
+                      </div>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
+                        <span>Last Visit: {patient.lastVisitDate ? format(new Date(patient.lastVisitDate), 'dd MMM yyyy') : '—'}</span>
+                        <span>Branch: {patient.lastVisitBranch || '—'}</span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
               
               {/* Pagination */}
