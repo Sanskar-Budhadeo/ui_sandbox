@@ -161,74 +161,134 @@ export default function DoctorEnquiries() {
     return <div className="flex items-center justify-center py-12 text-muted-foreground">Loading...</div>;
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="sr-only">Walk-In Enquiries</h1>
-          <p className="text-muted-foreground">View all patient enquiries for your clinic</p>
-        </div>
-        <ExportDataButton
-          data={exportData}
-          filename={`enquiries-${format(new Date(), 'yyyy-MM-dd')}`}
-          columns={exportColumns}
-        />
-      </div>
+  const totalCount = enquiries.length;
+  const newCount = enquiries.filter((e: any) => (e.status || 'new') === 'new').length;
+  const contactedCount = enquiries.filter((e: any) => e.status === 'contacted').length;
+  const convertedCount = enquiries.filter((e: any) => e.status === 'converted').length;
+  const closedCount = enquiries.filter((e: any) => e.status === 'closed').length;
+  const hasActiveFilter = Boolean(searchQuery.trim() || statusFilter !== 'all');
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search by name, phone, email..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+  return (
+    <div className="min-h-full bg-white space-y-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Patient Enquiries</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">View all patient enquiries for your clinic</p>
+        </div>
+        <div className="shrink-0">
+          <ExportDataButton
+            data={exportData}
+            filename={`enquiries-${format(new Date(), 'yyyy-MM-dd')}`}
+            columns={exportColumns}
           />
         </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="new">New</SelectItem>
-            <SelectItem value="contacted">Contacted</SelectItem>
-            <SelectItem value="converted">Converted</SelectItem>
-            <SelectItem value="closed">Closed</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
-      <Card>
+      {/* Compact Summary Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        {[
+          { label: 'Total', value: totalCount, filter: 'all' },
+          { label: 'New', value: newCount, filter: 'new' },
+          { label: 'Contacted', value: contactedCount, filter: 'contacted' },
+          { label: 'Converted', value: convertedCount, filter: 'converted' },
+          { label: 'Closed', value: closedCount, filter: 'closed' },
+        ].map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => setStatusFilter(item.filter)}
+            className={`px-4 py-3 text-left transition-colors ${
+              statusFilter === item.filter ? 'bg-[#FAF8F4]' : 'bg-white hover:bg-[#FAF8F4]/50'
+            }`}
+          >
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">{item.label}</div>
+            <div className="text-lg font-bold text-neutral-950 leading-none mt-1 tabular-nums">{item.value}</div>
+          </button>
+        ))}
+      </div>
+
+      {/* Enquiries Workspace */}
+      <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        {/* Clean Filter Toolbar */}
+        <div className="p-3.5 border-b border-neutral-200 bg-[#FAF8F4]/60 flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
+            <Input
+              placeholder="Search by name, phone, email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 h-9 rounded-lg border-neutral-200 bg-white focus-visible:ring-neutral-950 text-sm"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full sm:w-[160px] h-9 rounded-lg border-neutral-200 bg-white text-xs sm:text-sm">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="new">New</SelectItem>
+              <SelectItem value="contacted">Contacted</SelectItem>
+              <SelectItem value="converted">Converted</SelectItem>
+              <SelectItem value="closed">Closed</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Phone</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Branch</TableHead>
-                <TableHead>Purpose</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">Loading...</TableCell>
-                </TableRow>
-              ) : filteredEnquiries.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
-                    <ClipboardList className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
-                    No enquiries found
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredEnquiries.map((e: any) => (
+          {isLoading ? (
+            <div className="text-center py-10 text-sm text-neutral-500">Loading...</div>
+          ) : filteredEnquiries.length === 0 ? (
+            <div className="p-6">
+              <div className="rounded-lg border border-dashed border-neutral-200 bg-[#FAF8F4]/60 px-6 py-8 text-center">
+                <div className="max-w-md mx-auto space-y-2.5">
+                  <div className="h-10 w-10 rounded-xl bg-white border border-neutral-200 mx-auto flex items-center justify-center">
+                    <ClipboardList className="h-5 w-5 text-neutral-700" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-950">
+                    {hasActiveFilter ? 'No matching enquiries' : 'No enquiries yet'}
+                  </h3>
+                  <p className="text-xs text-neutral-500 leading-relaxed">
+                    {hasActiveFilter
+                      ? 'No enquiries match your current search or status filter.'
+                      : 'Patient enquiries from walk-ins, website forms, and campaigns will appear here.'}
+                  </p>
+                  {hasActiveFilter && (
+                    <div className="pt-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setStatusFilter('all');
+                        }}
+                        className="h-8 px-3 rounded-lg border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white text-xs"
+                      >
+                        Clear Filters
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-[#FAF8F4] border-b border-neutral-200">
+                  <TableRow className="hover:bg-transparent border-neutral-200">
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Name</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Phone</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Email</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Branch</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Purpose</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Source</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Status</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Date</TableHead>
+                    <TableHead className="text-xs font-semibold uppercase tracking-wider text-neutral-600">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                {filteredEnquiries.map((e: any) => (
                   <TableRow key={e.id}>
                     <TableCell className="font-medium">{e.full_name}</TableCell>
                     <TableCell>{e.phone}</TableCell>
@@ -274,10 +334,11 @@ export default function DoctorEnquiries() {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          )}
         </CardContent>
       </Card>
 

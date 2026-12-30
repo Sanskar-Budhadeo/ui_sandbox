@@ -301,36 +301,66 @@ export const DoctorConsultationCalendar: React.FC = () => {
     const needsScan = !aiStatus || aiStatus === 'failed';
 
     return (
-      <Card 
+      <div
         className={cn(
-          'hover:shadow-md transition-all border-l-4',
-          needsScan ? 'border-l-amber-500 bg-amber-50/30' : 
-          aiStatus === 'completed' ? 'border-l-green-500' : 'border-l-blue-500'
+          'rounded-xl border border-neutral-200 bg-white p-4 transition-all duration-150 shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-neutral-400 hover:shadow-[0_4px_12px_rgba(0,0,0,0.05)] border-l-[3.5px]',
+          needsScan ? 'border-l-amber-500' :
+          aiStatus === 'completed' ? 'border-l-emerald-600' : 'border-l-sky-500'
         )}
       >
-        <CardContent className="p-4">
-          {/* Header: Name + Badges */}
-          <div className="flex items-start justify-between gap-2 mb-3">
-            <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10 bg-primary/10">
-                <AvatarFallback className="text-sm font-semibold text-primary">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 xl:gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 md:gap-4 min-w-0 flex-1">
+            {/* 1. Patient Identity */}
+            <div className="flex items-center gap-3.5 min-w-0 md:w-[210px] shrink-0">
+              <Avatar className="h-11 w-11 shrink-0 ring-1 ring-neutral-200">
+                <AvatarFallback className="text-sm font-bold bg-[#FAF8F4] text-neutral-900">
                   {appointment.patientName.split(' ').map(n => n[0]).join('').slice(0, 2)}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <h4 className="font-semibold text-sm">{appointment.patientName}</h4>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  {appointment.patientPhone && (
-                    <>
-                      <Phone size={10} />
-                      <span>{formatPhone(appointment.patientPhone)}</span>
-                    </>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-semibold text-[15px] text-neutral-950 truncate">{appointment.patientName}</h4>
+                  {appointment.hasPriorDoctorVisit && (
+                    <Badge variant="outline" className="text-[10px] gap-0.5 px-1.5 py-0 border-neutral-300 text-neutral-700 shrink-0">
+                      <FileText size={10} />
+                      Prior Rx
+                    </Badge>
                   )}
                 </div>
+                {appointment.patientPhone && (
+                  <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-0.5 tabular-nums">
+                    <Phone size={11} className="shrink-0" />
+                    <span className="truncate">{formatPhone(appointment.patientPhone)}</span>
+                  </div>
+                )}
               </div>
             </div>
-            <div className="flex flex-col items-end gap-1">
-              <AIScanBadgeLarge 
+
+            {/* 2. Service & Time */}
+            <div className="min-w-0 flex-1">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Service</div>
+              <div className="text-sm font-medium text-neutral-900 truncate mt-0.5">
+                {appointment.mergedServiceNames && appointment.mergedServiceNames.length > 1
+                  ? appointment.mergedServiceNames.join(' + ')
+                  : appointment.serviceName}
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500 mt-1 tabular-nums">
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={12} className="text-neutral-400" />
+                  {format(appointment.startTime, 'h:mm a')}
+                </span>
+                {appointment.checkedInAt && (
+                  <span className="inline-flex items-center gap-1 text-emerald-700">
+                    <CheckCircle2 size={12} />
+                    Checked in {getTimeSinceCheckIn(String(appointment.checkedInAt))}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Scan, Payment & Check-in Status */}
+            <div className="flex flex-wrap items-center md:justify-end gap-1.5 shrink-0">
+              <AIScanBadgeLarge
                 status={aiStatus}
                 onStartScan={() => handleStartScan(appointment)}
                 onRetryScan={() => handleStartScan(appointment)}
@@ -340,47 +370,16 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 const sc = getStatusColors(appointment.status);
                 const sl = getStatusLabel(appointment.status);
                 return (
-                  <Badge variant="outline" className={cn('text-[10px] px-1.5 py-0', sc.bg, sc.text, sc.border)}>
+                  <Badge variant="outline" className={cn('text-[10px] px-2 py-0.5 font-semibold', sc.bg, sc.text, sc.border)}>
                     {sl}
                   </Badge>
                 );
               })()}
             </div>
-              {/* Prior Doctor Visit Badge */}
-              {appointment.hasPriorDoctorVisit && (
-                <Badge variant="outline" className="text-[10px] gap-0.5 px-1.5 py-0 bg-category-medicine/10 text-category-medicine border-category-medicine/30">
-                  <FileText size={10} />
-                  Prior Rx
-                </Badge>
-              )}
-            </div>
-
-          {/* Services */}
-          <div className="mb-3">
-            <div className="text-xs font-medium text-muted-foreground mb-1">Services</div>
-            <div className="text-sm">
-              {appointment.mergedServiceNames && appointment.mergedServiceNames.length > 1
-                ? appointment.mergedServiceNames.join(' + ')
-                : appointment.serviceName}
-            </div>
           </div>
 
-          {/* Time Info */}
-          <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
-            <div className="flex items-center gap-1">
-              <Clock size={12} />
-              <span>{format(appointment.startTime, 'h:mm a')}</span>
-            </div>
-            {appointment.checkedInAt && (
-              <div className="flex items-center gap-1">
-                <CheckCircle2 size={12} className="text-green-500" />
-                <span>Checked in {getTimeSinceCheckIn(String(appointment.checkedInAt))}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2">
+          {/* 4. Action Buttons */}
+          <div className="flex flex-wrap items-center xl:justify-end gap-1.5 pt-3 xl:pt-0 border-t xl:border-t-0 border-neutral-100 shrink-0">
             {appointment.appointmentCategory === 'procedure' || appointment.procedureSessionId ? (
               <Button
                 size="sm"
@@ -388,10 +387,10 @@ export const DoctorConsultationCalendar: React.FC = () => {
                   e.stopPropagation();
                   handleStartProcedure(appointment);
                 }}
-                className="flex-1 gap-1 bg-category-medicine hover:bg-category-medicine/90"
+                className="h-8 px-3.5 rounded-lg gap-1.5 bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-xs font-semibold"
                 title="Consent must be signed before starting"
               >
-                <Syringe size={14} />
+                <Syringe size={13} />
                 Start Procedure
               </Button>
             ) : (
@@ -401,9 +400,9 @@ export const DoctorConsultationCalendar: React.FC = () => {
                   e.stopPropagation();
                   handleOpenDermaSheet(appointment);
                 }}
-                className="flex-1 gap-1"
+                className="h-8 px-3.5 rounded-lg gap-1.5 bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-md hover:-translate-y-[0.5px] active:translate-y-0 transition-all duration-150 text-xs font-semibold"
               >
-                <Stethoscope size={14} />
+                <Stethoscope size={13} />
                 Start Consultation
               </Button>
             )}
@@ -415,10 +414,10 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 e.stopPropagation();
                 handleQuickRx(appointment);
               }}
-              className="gap-1"
+              className="h-8 px-2.5 rounded-lg gap-1 border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 text-xs font-medium"
               title="Quick Prescription"
             >
-              <Pill size={14} />
+              <Pill size={13} />
               Rx
             </Button>
 
@@ -429,13 +428,13 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 e.stopPropagation();
                 setSelectedBcaAppointment(appointment);
               }}
-              className="gap-1"
+              className="h-8 px-2.5 rounded-lg gap-1 border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 text-xs font-medium"
               title="Capture BCA Report"
             >
-              <Camera size={14} />
+              <Camera size={13} />
               BCA
             </Button>
-            
+
             {needsScan ? (
               <Button
                 size="sm"
@@ -444,9 +443,9 @@ export const DoctorConsultationCalendar: React.FC = () => {
                   e.stopPropagation();
                   handleStartScan(appointment);
                 }}
-                className="gap-1 border-amber-300 text-amber-700 hover:bg-amber-50"
+                className="h-8 px-2.5 rounded-lg gap-1 border-amber-300 bg-white text-amber-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 text-xs font-medium"
               >
-                <ScanLine size={14} />
+                <ScanLine size={13} />
                 Scan
               </Button>
             ) : appointment.linkedAnalysisId ? (
@@ -457,35 +456,37 @@ export const DoctorConsultationCalendar: React.FC = () => {
                   e.stopPropagation();
                   handleViewReport(appointment);
                 }}
-                className="gap-1"
+                className="h-8 px-2.5 rounded-lg gap-1 border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 text-xs font-medium"
               >
-                <FileText size={14} />
+                <FileText size={13} />
                 Report
               </Button>
             ) : null}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   };
 
-  const SectionHeader: React.FC<{ 
-    title: string; 
-    count: number; 
+  const SectionHeader: React.FC<{
+    title: string;
+    count: number;
     icon: React.ReactNode;
     variant: 'warning' | 'info' | 'success';
   }> = ({ title, count, icon, variant }) => (
-    <div className={cn(
-      'flex items-center gap-2 py-2 px-3 rounded-lg mb-3',
-      variant === 'warning' && 'bg-amber-100 text-amber-800',
-      variant === 'info' && 'bg-blue-100 text-blue-800',
-      variant === 'success' && 'bg-green-100 text-green-800'
-    )}>
-      {icon}
-      <span className="font-semibold text-sm">{title}</span>
-      <Badge variant="secondary" className="ml-auto">
+    <div className="flex items-center gap-2.5 pb-2 mb-3 border-b border-neutral-200">
+      <div className={cn(
+        'h-7 w-7 rounded-lg flex items-center justify-center shrink-0',
+        variant === 'warning' && 'bg-amber-50 text-amber-700 border border-amber-200/70',
+        variant === 'info' && 'bg-sky-50 text-sky-700 border border-sky-200/70',
+        variant === 'success' && 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+      )}>
+        {icon}
+      </div>
+      <span className="font-semibold text-sm text-neutral-950">{title}</span>
+      <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-neutral-100 text-neutral-700 text-xs font-semibold tabular-nums ml-auto">
         {count}
-      </Badge>
+      </span>
     </div>
   );
 
@@ -585,21 +586,30 @@ export const DoctorConsultationCalendar: React.FC = () => {
   }
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Tab Toggle */}
-      <div className="px-4 pt-4 pb-0">
+    <div className="h-full flex flex-col bg-white dark:bg-background -m-2 md:-m-3 lg:-m-4 p-3 md:p-4 lg:p-5">
+      {/* Top Tabs + Quick Stats Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'queue' | 'all' | 'archived')}>
-          <TabsList className="grid w-full max-w-md h-auto grid-cols-2 sm:grid-cols-3 lg:grid-cols-3">
-            <TabsTrigger value="queue" className="gap-1.5 text-xs">
-              <Stethoscope size={14} />
+          <TabsList className="h-auto p-1 bg-neutral-100 border border-neutral-200 rounded-xl flex flex-wrap gap-1">
+            <TabsTrigger
+              value="queue"
+              className="gap-1.5 text-xs rounded-lg px-3 py-1.5 font-medium transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white data-[state=active]:shadow-sm"
+            >
+              <Stethoscope size={13} />
               Today's Appointments
             </TabsTrigger>
-            <TabsTrigger value="all" className="gap-1.5 text-xs">
-              <Users size={14} />
+            <TabsTrigger
+              value="all"
+              className="gap-1.5 text-xs rounded-lg px-3 py-1.5 font-medium transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white data-[state=active]:shadow-sm"
+            >
+              <Users size={13} />
               All Patients
             </TabsTrigger>
-            <TabsTrigger value="archived" className="gap-1.5 text-xs">
-              <Trash2 size={14} />
+            <TabsTrigger
+              value="archived"
+              className="gap-1.5 text-xs rounded-lg px-3 py-1.5 font-medium transition-all duration-150 hover:text-neutral-950 data-[state=active]:bg-neutral-950 data-[state=active]:text-white data-[state=active]:shadow-sm"
+            >
+              <Trash2 size={13} />
               Archived
               {archivedFiltered.length > 0 && (
                 <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">
@@ -609,6 +619,23 @@ export const DoctorConsultationCalendar: React.FC = () => {
             </TabsTrigger>
           </TabsList>
         </Tabs>
+
+        {activeTab === 'queue' && (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F4] border border-neutral-200 text-neutral-900 font-semibold tabular-nums">
+              <Users className="w-3.5 h-3.5 text-neutral-700" />
+              {filteredCheckedInAppointments.length} Waiting
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/70 text-amber-800 font-medium tabular-nums">
+              <AlertCircle size={13} />
+              {filteredGroupedAppointments.needsScan.length} Need Scan
+            </div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200/70 text-emerald-800 font-medium tabular-nums">
+              <CheckCircle2 size={13} />
+              {filteredGroupedAppointments.scanComplete.length} Ready
+            </div>
+          </div>
+        )}
       </div>
 
       {activeTab === 'all' && doctorId ? (
@@ -662,88 +689,68 @@ export const DoctorConsultationCalendar: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Header Stats */}
-          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 px-4 py-3 border-b bg-card">
-            <input
-              type="date"
-              value={format(selectedDate, 'yyyy-MM-dd')}
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v) setSelectedDate(new Date(v + 'T00:00:00'));
-              }}
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-              aria-label="Select date"
-            />
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="bg-muted p-0.5 rounded-md flex text-xs font-medium">
-                <button 
+          {/* Controls & Filters Toolbar */}
+          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2.5 py-3 border-b border-neutral-200 bg-white">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="date"
+                value={format(selectedDate, 'yyyy-MM-dd')}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v) setSelectedDate(new Date(v + 'T00:00:00'));
+                }}
+                className="h-8 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-900 hover:border-neutral-400 transition-colors"
+                aria-label="Select date"
+              />
+              <div className="bg-neutral-100 border border-neutral-200 p-0.5 rounded-lg flex text-xs font-medium">
+                <button
+                  type="button"
                   onClick={() => setAppointmentSubTab('clinical')}
                   className={cn(
-                    'px-3 py-1.5 rounded transition-all flex items-center gap-1.5',
-                    appointmentSubTab === 'clinical' 
-                      ? 'bg-background text-primary shadow-sm' 
-                      : 'text-muted-foreground hover:text-foreground'
+                    'px-3 py-1 rounded-md transition-all duration-150 flex items-center gap-1.5',
+                    appointmentSubTab === 'clinical'
+                      ? 'bg-neutral-950 text-white shadow-sm'
+                      : 'text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950'
                   )}
                 >
                   <Stethoscope size={12} />
                   Clinical
                 </button>
-                <button 
+                <button
+                  type="button"
                   onClick={() => setAppointmentSubTab('procedure')}
                   className={cn(
-                    'px-3 py-1.5 rounded transition-all flex items-center gap-1.5',
-                    appointmentSubTab === 'procedure' 
-                      ? 'bg-background text-primary shadow-sm' 
-                      : 'text-muted-foreground hover:text-foreground'
+                    'px-3 py-1 rounded-md transition-all duration-150 flex items-center gap-1.5',
+                    appointmentSubTab === 'procedure'
+                      ? 'bg-neutral-950 text-white shadow-sm'
+                      : 'text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-950'
                   )}
                 >
                   <Syringe size={12} />
                   Procedure
                 </button>
               </div>
-
-              <Separator orientation="vertical" className="h-6 hidden sm:block" />
-
-              <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-primary" />
-                <span className="text-sm font-medium whitespace-nowrap">
-                  {filteredCheckedInAppointments.length} Patients Waiting
-                </span>
-              </div>
-
-              <Separator orientation="vertical" className="h-6 hidden sm:block" />
-
-              <div className="flex items-center gap-4 text-xs">
-                <span className="flex items-center gap-1 text-amber-600 whitespace-nowrap">
-                  <AlertCircle size={14} />
-                  {filteredGroupedAppointments.needsScan.length} Need Scan
-                </span>
-                <span className="flex items-center gap-1 text-green-600 whitespace-nowrap">
-                  <CheckCircle2 size={14} />
-                  {filteredGroupedAppointments.scanComplete.length} Ready
-                </span>
-              </div>
             </div>
 
-            {/* Filters & Actions (right-aligned) */}
-            <div className="flex flex-nowrap items-center gap-2 ml-auto">
+            {/* Filters & Refresh */}
+            <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search patient name or phone…"
-                  className="pl-7 h-8 text-xs w-[220px]"
+                  placeholder="Search patient or phone…"
+                  className="pl-8 h-8 text-xs w-[210px] sm:w-[230px] rounded-lg border-neutral-300 bg-white"
                 />
               </div>
 
-              <div className="hidden md:flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-md whitespace-nowrap">
+              <div className="hidden md:flex items-center gap-1.5 text-xs text-neutral-700 bg-neutral-100 border border-neutral-200 px-2.5 py-1.5 rounded-lg whitespace-nowrap font-medium">
                 <Building2 size={12} />
                 <span className="truncate max-w-[140px]">{currentBranchName}</span>
               </div>
 
               <Select value={serviceFilter} onValueChange={setServiceFilter}>
-                <SelectTrigger className="w-[150px] h-8 text-xs">
+                <SelectTrigger className="w-[150px] h-8 text-xs rounded-lg border-neutral-300 bg-white hover:border-neutral-400 transition-colors">
                   <SelectValue placeholder="All Services" />
                 </SelectTrigger>
                 <SelectContent>
@@ -754,27 +761,32 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 </SelectContent>
               </Select>
 
-              <Button variant="outline" size="sm" onClick={() => fetchAppointments()} className="whitespace-nowrap">
-                <RefreshCw size={14} className="mr-1" />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => fetchAppointments()}
+                className="h-8 rounded-lg whitespace-nowrap border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 hover:shadow-sm transition-all duration-150 text-xs font-medium"
+              >
+                <RefreshCw size={13} className="mr-1.5" />
                 Refresh
               </Button>
             </div>
           </div>
 
           {/* Patient List */}
-          <ScrollArea className="flex-1 min-h-0 p-4 [&_[data-radix-scroll-area-thumb]]:bg-muted-foreground/40">
+          <ScrollArea className="flex-1 min-h-0 pt-4 [&_[data-radix-scroll-area-thumb]]:bg-muted-foreground/40">
             {filteredCheckedInAppointments.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-                <User className="w-12 h-12 mb-3 opacity-30" />
-                <p className="text-sm">No checked-in patients at the moment</p>
-                <p className="text-xs mt-1 mb-3">Patients will appear here after check-in</p>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-200 bg-[#FAF8F4]/50 py-12 px-4 text-center">
+                <User className="w-10 h-10 mb-3 text-neutral-400" />
+                <p className="text-sm font-semibold text-neutral-900">No checked-in patients at the moment</p>
+                <p className="text-xs text-neutral-500 mt-1 mb-3">Patients will appear here after check-in</p>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setActiveTab('all')}
-                  className="gap-1.5"
+                  className="gap-1.5 h-8 rounded-lg border-neutral-300 bg-white text-neutral-900 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 transition-all duration-150 text-xs font-medium"
                 >
-                  <Users size={14} />
+                  <Users size={13} />
                   View All Patients
                 </Button>
               </div>
@@ -783,13 +795,13 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 {/* Needs Scan Section */}
                 {filteredGroupedAppointments.needsScan.length > 0 && (
                   <div>
-                    <SectionHeader 
-                      title="Needs AI Scan" 
+                    <SectionHeader
+                      title="Needs AI Scan"
                       count={filteredGroupedAppointments.needsScan.length}
-                      icon={<AlertCircle size={16} />}
+                      icon={<AlertCircle size={15} />}
                       variant="warning"
                     />
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="space-y-2.5">
                       {filteredGroupedAppointments.needsScan.map(apt => (
                         <PatientCard key={apt.id} appointment={apt} />
                       ))}
@@ -800,13 +812,13 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 {/* Scan In Progress */}
                 {filteredGroupedAppointments.scanPending.length > 0 && (
                   <div>
-                    <SectionHeader 
-                      title="Scan In Progress" 
+                    <SectionHeader
+                      title="Scan In Progress"
                       count={filteredGroupedAppointments.scanPending.length}
-                      icon={<Loader2 size={16} className="animate-spin" />}
+                      icon={<Loader2 size={15} className="animate-spin" />}
                       variant="info"
                     />
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="space-y-2.5">
                       {filteredGroupedAppointments.scanPending.map(apt => (
                         <PatientCard key={apt.id} appointment={apt} />
                       ))}
@@ -817,13 +829,13 @@ export const DoctorConsultationCalendar: React.FC = () => {
                 {/* Scan Complete - Ready for Consultation */}
                 {filteredGroupedAppointments.scanComplete.length > 0 && (
                   <div>
-                    <SectionHeader 
-                      title="Ready for Consultation" 
+                    <SectionHeader
+                      title="Ready for Consultation"
                       count={filteredGroupedAppointments.scanComplete.length}
-                      icon={<CheckCircle2 size={16} />}
+                      icon={<CheckCircle2 size={15} />}
                       variant="success"
                     />
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="space-y-2.5">
                       {filteredGroupedAppointments.scanComplete.map(apt => (
                         <PatientCard key={apt.id} appointment={apt} />
                       ))}

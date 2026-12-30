@@ -46,9 +46,11 @@ export default function DoctorDashboard() {
   }
 
   return (
-    <div className="space-y-4 tablet-safe-surface">
-      <MyRemindersCard patientPath={(id) => `/doctor/patient/${id}`} allPath={null} />
-      <DoctorShiftCockpit selectedBranchId={selectedBranchId} />
+    <div className="space-y-4 tablet-safe-surface bg-white dark:bg-background -m-2 md:-m-3 lg:-m-4 p-3 md:p-4 lg:p-6 min-h-[calc(100vh-4rem)]">
+      <div className="max-w-7xl mx-auto space-y-4">
+        <DoctorShiftCockpit selectedBranchId={selectedBranchId} />
+        <MyRemindersCard patientPath={(id) => `/doctor/patient/${id}`} allPath={null} />
+      </div>
       <MediKnoAssistant />
     </div>
   );

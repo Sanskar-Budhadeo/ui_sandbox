@@ -88,6 +88,7 @@ interface Patient {
 export default function DoctorPatients() {
   const { user, isDoctor, loading, doctorProfile } = useDoctorAuth();
   const { selectedBranchId } = useBranchContext();
+  const [selectedPatient, setSelectedPatient] = useState<any>(null);
   const { clinic } = useClinic();
   const clinicId = clinic?.id;
   const currentClinicRef = useRef(clinicId);
@@ -329,31 +330,41 @@ export default function DoctorPatients() {
   );
 
   return (
-    <div className="w-full space-y-4">
-      <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v); setCurrentPage(1); }} className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="all" className="gap-1.5">
+    <div className="min-h-full bg-white space-y-4">
+      {/* Header & Compact Status Summary */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Patients</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Search your clinic patient directory, review registration status, and manage profiles
+          </p>
+        </div>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={(v) => { setActiveTab(v); setCurrentPage(1); setSelectedPatient(null); }} className="space-y-4">
+          <TabsList className="h-auto bg-[#FAF8F4] border border-neutral-200 p-1 rounded-xl flex-wrap justify-start gap-1">
+            <TabsTrigger value="all" className="gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium data-[state=active]:bg-neutral-950 data-[state=active]:text-white">
               <Users className="w-3.5 h-3.5" />
               All Patients
-              {countBadge(allCount)}
+              <span className="ml-1 rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] tabular-nums">{allCount}</span>
             </TabsTrigger>
-            <TabsTrigger value="active" className="gap-1.5">
+            <TabsTrigger value="active" className="gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium data-[state=active]:bg-neutral-950 data-[state=active]:text-white">
               <CheckCircle className="w-3.5 h-3.5" />
               Active
-              {countBadge(activeCount)}
+              <span className="ml-1 rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] tabular-nums">{activeCount}</span>
             </TabsTrigger>
-            <TabsTrigger value="setup" className="gap-1.5">
+            <TabsTrigger value="setup" className="gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium data-[state=active]:bg-neutral-950 data-[state=active]:text-white">
               <AlertCircle className="w-3.5 h-3.5" />
               Needs Setup
-              {countBadge(allCount - activeCount)}
+              <span className="ml-1 rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] tabular-nums">{allCount - activeCount}</span>
             </TabsTrigger>
-            <TabsTrigger value="archived" className="gap-1.5">
+            <TabsTrigger value="archived" className="gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium data-[state=active]:bg-neutral-950 data-[state=active]:text-white">
               <Trash2 className="w-3.5 h-3.5" />
               Archived
               {archivedFiltered.length > 0 && (
-                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                <span className="ml-1 rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] tabular-nums">
                   {archivedFiltered.length}
-                </Badge>
+                </span>
               )}
             </TabsTrigger>
           </TabsList>
@@ -362,173 +373,202 @@ export default function DoctorPatients() {
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.1 }}
               className="space-y-4"
             >
               {paginatedPatients.length > 0 ? (
                 <>
-                  <Card className="overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-border bg-muted/40">
-                            <th className="text-left font-medium text-muted-foreground py-2.5 px-4 whitespace-nowrap">Patient</th>
-                            <th className="text-left font-medium text-muted-foreground py-2.5 px-3 whitespace-nowrap hidden sm:table-cell">Status</th>
-                            <th className="text-left font-medium text-muted-foreground py-2.5 px-3 whitespace-nowrap hidden md:table-cell">Registered</th>
-                            <th className="text-left font-medium text-muted-foreground py-2.5 px-3 whitespace-nowrap hidden lg:table-cell">Last Visit</th>
-                            <th className="text-center font-medium text-muted-foreground py-2.5 px-3 whitespace-nowrap hidden lg:table-cell">Sessions</th>
-                            <th className="text-left font-medium text-muted-foreground py-2.5 px-3 whitespace-nowrap hidden xl:table-cell">Package</th>
-                            <th className="text-right font-medium text-muted-foreground py-2.5 px-3 whitespace-nowrap">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedPatients.map((patient) => (
-                            <tr
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    {/* Left Panel: Searchable Patient List */}
+                    <Card className="lg:col-span-7 rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+                      <div className="px-4 py-2.5 border-b border-neutral-100 bg-[#FAF8F4]/60 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                        <span>Patient Directory</span>
+                        <span className="tabular-nums">{paginatedPatients.length} shown</span>
+                      </div>
+                      <div className="divide-y divide-neutral-100">
+                        {paginatedPatients.map((patient) => {
+                          const isSelected = selectedPatient?.id === patient.id;
+                          return (
+                            <div
                               key={patient.id}
-                              className="border-b border-border last:border-b-0 hover:bg-muted/20 transition-colors cursor-pointer"
-                              onClick={() => navigate(`/doctor/patient/${patient.patient.id}`)}
+                              onClick={() => setSelectedPatient(patient)}
+                              className={`px-4 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'bg-[#FAF8F4] border-l-2 border-l-neutral-950'
+                                  : 'bg-white hover:bg-[#FAF8F4]/50'
+                              }`}
                             >
-                              {/* Patient */}
-                              <td className="py-2.5 px-4">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="relative flex-shrink-0">
-                                    <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-full flex items-center justify-center">
-                                      <User className="w-4 h-4 text-primary-foreground" />
-                                    </div>
-                                    {patient.consent_given && (
-                                      <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-scoring-good rounded-full flex items-center justify-center border border-background">
-                                        <CheckCircle className="w-2 h-2 text-white" />
-                                      </div>
-                                    )}
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="relative flex-shrink-0">
+                                  <div className="w-9 h-9 bg-neutral-950 rounded-full flex items-center justify-center">
+                                    <User className="w-4 h-4 text-white" />
                                   </div>
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-medium text-foreground truncate max-w-[160px]">
-                                        {patient.patient.full_name}
-                                      </span>
-                                      {patient.loyaltyTier && ['gold', 'platinum', 'diamond'].includes(patient.loyaltyTier) && (
-                                        <Star 
-                                          className={`w-3.5 h-3.5 flex-shrink-0 fill-current ${
-                                            patient.loyaltyTier === 'diamond' ? 'text-blue-400' :
-                                            patient.loyaltyTier === 'platinum' ? 'text-purple-400' :
-                                            'text-amber-400'
-                                          }`}
-                                        />
-                                      )}
-                                      {patient.hasActiveMembership && (
-                                        <span className="w-4 h-4 flex-shrink-0 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-[9px] font-bold">M</span>
-                                      )}
+                                  {patient.consent_given && (
+                                    <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-600 rounded-full flex items-center justify-center border border-white">
+                                      <CheckCircle className="w-2.5 h-2.5 text-white" />
                                     </div>
-                                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                      {clinicPatientDisplayId(patient) && <span className="truncate">ID: {clinicPatientDisplayId(patient)} · </span>}
-                                      <span className="truncate max-w-[140px]">{patient.patient.phone ? formatPhoneDisplay(patient.patient.phone) : 'No phone'}</span>
-                                      {patient.patient.phone && (
-                                        <CallPatientButton
-                                          phone={patient.patient.phone}
-                                          patientName={patient.patient.full_name}
-                                          patientId={patient.patient.id}
-                                          variant="inline"
-                                        />
-                                      )}
-                                    </div>
-                                  </div>
+                                  )}
                                 </div>
-                              </td>
-
-                              {/* Status */}
-                              <td className="py-2.5 px-3 hidden sm:table-cell">
-                                <Badge 
-                                  variant={patient.hasActiveBaseline ? "default" : "secondary"}
-                                  className={`px-1.5 py-0.5 text-[10px] font-medium ${
-                                    patient.hasActiveBaseline 
-                                      ? 'bg-scoring-good/10 text-scoring-good border-scoring-good/20' 
-                                      : 'bg-scoring-average/10 text-scoring-average border-scoring-average/20'
-                                  }`}
-                                >
-                                  {patient.hasActiveBaseline ? "Active" : "Setup"}
-                                </Badge>
-                              </td>
-
-                              {/* Registered */}
-                              <td className="py-2.5 px-3 hidden md:table-cell">
-                                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                                  {new Date(patient.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' })}
-                                </span>
-                              </td>
-
-                              {/* Last Visit */}
-                              <td className="py-2.5 px-3 hidden lg:table-cell">
-                                {patient.lastSessionDate ? (
-                                  <span className="text-xs text-muted-foreground whitespace-nowrap">
-                                    {new Date(patient.lastSessionDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                  </span>
-                                ) : (
-                                  <span className="text-xs text-muted-foreground/50">—</span>
-                                )}
-                              </td>
-
-                              {/* Sessions */}
-                              <td className="py-2.5 px-3 text-center hidden lg:table-cell">
-                                <span className="text-xs text-muted-foreground">
-                                  {patient.sessionsCount || 0}
-                                </span>
-                              </td>
-
-                              {/* Package */}
-                              <td className="py-2.5 px-3 hidden xl:table-cell">
-                                {patient.activePackage && patient.activePackage.total > 0 ? (
+                                <div className="min-w-0">
                                   <div className="flex items-center gap-1.5">
-                                    <Package className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                                    <span className="text-xs font-medium text-primary whitespace-nowrap">
-                                      {patient.activePackage.current}/{patient.activePackage.total}
+                                    <span className="text-sm font-semibold text-neutral-950 truncate">
+                                      {patient.patient.full_name}
                                     </span>
+                                    <Badge
+                                      variant="outline"
+                                      className={`px-1.5 py-0 text-[10px] font-medium shrink-0 ${
+                                        patient.hasActiveBaseline
+                                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                                      }`}
+                                    >
+                                      {patient.hasActiveBaseline ? 'Active' : 'Setup'}
+                                    </Badge>
                                   </div>
-                                ) : (
-                                  <span className="text-xs text-muted-foreground/50">—</span>
-                                )}
-                              </td>
-
-                              {/* Actions */}
-                              <td className="py-2.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
-                                <div className="flex items-center justify-end gap-1">
-                                  <Button
-                                    onClick={() => navigate(`/doctor/patient/${patient.patient.id}`)}
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    className="h-7 w-7"
-                                    title="View Patient"
-                                  >
-                                    <Eye className="w-3.5 h-3.5" />
-                                  </Button>
-                                  <Button
-                                    onClick={() => setEditingPatient(patient)}
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    className="h-7 w-7"
-                                    title="Edit Patient"
-                                  >
-                                    <Edit className="w-3.5 h-3.5" />
-                                  </Button>
-                                  <Button
-                                    onClick={() => {
-                                      setArchivingPatientId(patient.patient.id);
-                                      setArchiveConfirmOpen(true);
-                                    }}
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive"
-                                    title="Archive Patient"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </Button>
+                                  <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-neutral-500 tabular-nums mt-0.5">
+                                    {clinicPatientDisplayId(patient) && <span>ID: {clinicPatientDisplayId(patient)} ·</span>}
+                                    <span>{patient.patient.phone ? formatPhoneDisplay(patient.patient.phone) : 'No phone'}</span>
+                                  </div>
                                 </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </Card>
+                              </div>
+
+                              <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                <Button
+                                  onClick={() => navigate(`/doctor/patient/${patient.patient.id}`)}
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="h-7 w-7 rounded-md text-neutral-600 hover:bg-neutral-950 hover:text-white"
+                                  title="View Patient"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </Button>
+                                <Button
+                                  onClick={() => setEditingPatient(patient)}
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="h-7 w-7 rounded-md text-neutral-600 hover:bg-neutral-950 hover:text-white"
+                                  title="Edit Patient"
+                                >
+                                  <Edit className="w-3.5 h-3.5" />
+                                </Button>
+                                <Button
+                                  onClick={() => {
+                                    setArchivingPatientId(patient.patient.id);
+                                    setArchiveConfirmOpen(true);
+                                  }}
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="h-7 w-7 rounded-md text-neutral-600 hover:bg-destructive/10 hover:text-destructive"
+                                  title="Archive Patient"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </Button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </Card>
+
+                    {/* Right Panel: Patient Overview */}
+                    <Card className="lg:col-span-5 rounded-xl border border-neutral-200 bg-[#FAF8F4]/60 p-4 sm:p-5 shadow-none">
+                      {!selectedPatient ? (
+                        <div className="rounded-lg border border-dashed border-neutral-200 bg-white px-4 py-8 text-center space-y-2">
+                          <User className="w-7 h-7 text-neutral-400 mx-auto" />
+                          <p className="text-sm font-semibold text-neutral-950">Select a patient to view details</p>
+                          <p className="text-xs text-neutral-500 leading-relaxed">
+                            Click any patient in the directory to inspect registration status, last visit, sessions, and package.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="text-base font-semibold text-neutral-950 truncate">
+                                {selectedPatient.patient.full_name}
+                              </h3>
+                              <p className="text-xs text-neutral-500 tabular-nums mt-0.5">
+                                {clinicPatientDisplayId(selectedPatient) ? `ID: ${clinicPatientDisplayId(selectedPatient)} · ` : ''}
+                                {selectedPatient.patient.phone ? formatPhoneDisplay(selectedPatient.patient.phone) : 'No phone'}
+                              </p>
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className={`px-2 py-0.5 text-[11px] font-medium shrink-0 ${
+                                selectedPatient.hasActiveBaseline
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                  : 'bg-amber-50 text-amber-700 border-amber-200'
+                              }`}
+                            >
+                              {selectedPatient.hasActiveBaseline ? 'Active' : 'Setup'}
+                            </Badge>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 text-xs">
+                            <div className="rounded-lg border border-neutral-200 bg-white p-3">
+                              <div className="text-neutral-500">Registered</div>
+                              <div className="font-semibold text-neutral-950 mt-0.5 tabular-nums">
+                                {new Date(selectedPatient.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' })}
+                              </div>
+                            </div>
+                            <div className="rounded-lg border border-neutral-200 bg-white p-3">
+                              <div className="text-neutral-500">Last Visit</div>
+                              <div className="font-semibold text-neutral-950 mt-0.5 tabular-nums">
+                                {selectedPatient.lastSessionDate
+                                  ? new Date(selectedPatient.lastSessionDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                                  : '—'}
+                              </div>
+                            </div>
+                            <div className="rounded-lg border border-neutral-200 bg-white p-3">
+                              <div className="text-neutral-500">Sessions</div>
+                              <div className="font-semibold text-neutral-950 mt-0.5 tabular-nums">
+                                {selectedPatient.sessionsCount || 0}
+                              </div>
+                            </div>
+                            <div className="rounded-lg border border-neutral-200 bg-white p-3">
+                              <div className="text-neutral-500">Package</div>
+                              <div className="font-semibold text-neutral-950 mt-0.5 tabular-nums">
+                                {selectedPatient.activePackage && selectedPatient.activePackage.total > 0
+                                  ? `${selectedPatient.activePackage.current}/${selectedPatient.activePackage.total}`
+                                  : '—'}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-200/80">
+                            <Button
+                              size="sm"
+                              onClick={() => navigate(`/doctor/patient/${selectedPatient.patient.id}`)}
+                              className="flex-1 h-8 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 text-xs font-medium"
+                            >
+                              <Eye className="w-3.5 h-3.5 mr-1.5" />
+                              View Profile
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setEditingPatient(selectedPatient)}
+                              className="h-8 px-3 rounded-lg border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 text-xs"
+                            >
+                              <Edit className="w-3.5 h-3.5 mr-1" />
+                              Edit
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setArchivingPatientId(selectedPatient.patient.id);
+                                setArchiveConfirmOpen(true);
+                              }}
+                              className="h-8 px-3 rounded-lg border-neutral-200 bg-white text-destructive hover:bg-destructive/10 text-xs"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </Card>
+                  </div>
                 
                 {/* Pagination */}
                 <DataPagination
