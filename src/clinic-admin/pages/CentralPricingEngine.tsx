@@ -147,101 +147,184 @@ export default function CentralPricingEngine() {
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <IndianRupee className="h-5 w-5 text-primary" />
-                Central Pricing Engine
-              </CardTitle>
-              <CardDescription>
-                Set clinic-wide base prices. Branches inherit central prices unless overridden.
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-              <MasterBulkImportButton
-                entity="branch_price_override"
-                clinicId={clinic?.id}
-                branchId={selectedBranch === 'all' ? null : selectedBranch}
-                onComplete={fetchAll}
-                label="Import Price Overrides"
-              />
-              <MasterBulkImportButton
-                entity="doctor_branch_fee"
-                clinicId={clinic?.id}
-                onComplete={fetchAll}
-                label="Import Doctor Fees"
-              />
-              <MasterBulkImportButton
-                entity="branch_product_price_override"
-                clinicId={clinic?.id}
-                branchId={selectedBranch === 'all' ? null : selectedBranch}
-                onComplete={fetchAll}
-                label="Import Product Prices"
-              />
-            </div>
+    <div className="min-h-full bg-white space-y-5">
+      {/* Header & Secondary Import Actions */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Central Pricing</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
+            Set clinic-wide base prices. Branches inherit central prices unless overridden.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <MasterBulkImportButton
+            entity="branch_price_override"
+            clinicId={clinic?.id}
+            branchId={selectedBranch === 'all' ? null : selectedBranch}
+            onComplete={fetchAll}
+            label="Import Price Overrides"
+          />
+          <MasterBulkImportButton
+            entity="doctor_branch_fee"
+            clinicId={clinic?.id}
+            onComplete={fetchAll}
+            label="Import Doctor Fees"
+          />
+          <MasterBulkImportButton
+            entity="branch_product_price_override"
+            clinicId={clinic?.id}
+            branchId={selectedBranch === 'all' ? null : selectedBranch}
+            onComplete={fetchAll}
+            label="Import Product Prices"
+          />
+        </div>
+      </div>
+
+      {/* Compact 4-Metric Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-[#FAF8F4] border border-neutral-200 flex items-center justify-center shrink-0">
+            <IndianRupee className="h-4 w-4 text-neutral-800" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">{procedures.length}</div>
+            <div className="text-xs text-neutral-500 mt-1">Procedures</div>
+          </div>
+        </div>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-[#FAF8F4] border border-neutral-200 flex items-center justify-center shrink-0">
+            <Building2 className="h-4 w-4 text-neutral-800" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">{branches.length}</div>
+            <div className="text-xs text-neutral-500 mt-1">Branches</div>
+          </div>
+        </div>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
+            <Edit2 className="h-4 w-4 text-amber-700" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">{overrides.length}</div>
+            <div className="text-xs text-neutral-500 mt-1">Price Overrides</div>
+          </div>
+        </div>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shrink-0">
+            <IndianRupee className="h-4 w-4 text-emerald-700" />
+          </div>
+          <div>
+            <div className="text-lg font-bold text-neutral-950 leading-none tabular-nums">{procedures.length * branches.length - overrides.length}</div>
+            <div className="text-xs text-neutral-500 mt-1">Using Central Price</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Pricing Matrix */}
+      <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <CardHeader className="px-4 py-3 border-b border-neutral-100 flex flex-row items-center justify-between gap-2 space-y-0">
+          <div>
+            <CardTitle className="text-sm font-semibold text-neutral-950">Procedure Pricing Matrix</CardTitle>
+            <CardDescription className="text-xs text-neutral-500">
+              Compare central base prices with branch-level pricing and overrides
+            </CardDescription>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {procedures.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No procedures configured. Add procedures in Master Data first.</p>
+            <p className="p-6 text-sm text-neutral-500">No procedures configured. Add procedures in Master Data first.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="sticky left-0 bg-background z-10 min-w-[200px]">Procedure</TableHead>
-                    <TableHead className="text-right min-w-[120px]">
+                <TableHeader className="bg-[#FAF8F4] border-b border-neutral-200">
+                  <TableRow className="hover:bg-transparent border-neutral-200">
+                    <TableHead className="sticky left-0 bg-[#FAF8F4] z-10 min-w-[200px] text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                      Procedure
+                    </TableHead>
+                    <TableHead className="text-right min-w-[130px] text-xs font-semibold uppercase tracking-wider text-neutral-600">
                       <div className="flex items-center justify-end gap-1">
                         <Building2 className="h-3.5 w-3.5" />
                         Central Price
                       </div>
                     </TableHead>
                     {filteredBranches.map(branch => (
-                      <TableHead key={branch.id} className="text-right min-w-[140px]">
-                        <Badge variant="outline" className="text-xs">{branch.branch_code}</Badge>
-                        <div className="text-xs mt-1">{branch.branch_name}</div>
+                      <TableHead key={branch.id} className="text-right min-w-[170px]">
+                        <Badge variant="outline" className="bg-white text-neutral-700 border-neutral-200 text-[10px] font-semibold">
+                          {branch.branch_code}
+                        </Badge>
+                        <div className="text-xs font-medium text-neutral-800 mt-1">{branch.branch_name}</div>
                       </TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {procedures.map(proc => (
-                    <TableRow key={proc.id}>
-                      <TableCell className="sticky left-0 bg-background z-10 font-medium">{proc.procedure_name}</TableCell>
-                      <TableCell className="text-right font-mono">₹{proc.base_price?.toLocaleString('en-IN') || '0'}</TableCell>
+                    <TableRow key={proc.id} className="border-neutral-100 hover:bg-[#FAF8F4]/50 transition-colors">
+                      <TableCell className="sticky left-0 bg-white z-10 font-semibold text-sm text-neutral-950">
+                        {proc.procedure_name}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-sm font-semibold text-neutral-950 bg-[#FAF8F4]/40 tabular-nums">
+                        ₹{proc.base_price?.toLocaleString('en-IN') || '0'}
+                      </TableCell>
                       {filteredBranches.map(branch => {
                         const override = getOverrideForCell(proc.id, branch.id);
                         const diff = override ? override.override_price - (proc.base_price || 0) : 0;
                         return (
                           <TableCell key={branch.id} className="text-right">
                             {override ? (
-                              <div className="flex items-center justify-end gap-1">
-                                <span className="font-mono">₹{override.override_price.toLocaleString('en-IN')}</span>
+                              <div className="flex items-center justify-end gap-1.5">
+                                <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] px-1.5 py-0">
+                                  Override
+                                </Badge>
+                                <span className="font-mono text-sm font-semibold text-neutral-950 tabular-nums">
+                                  ₹{override.override_price.toLocaleString('en-IN')}
+                                </span>
                                 <Badge variant={diff > 0 ? 'default' : 'secondary'} className="text-[10px] px-1">
                                   {diff > 0 ? '+' : ''}{diff.toLocaleString('en-IN')}
                                 </Badge>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setEditDialog({
-                                  open: true, procedureId: proc.id, branchId: branch.id,
-                                  currentPrice: override.override_price, reason: override.override_reason || '',
-                                  existingId: override.id,
-                                })}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 rounded-md hover:bg-neutral-950 hover:text-white"
+                                  onClick={() => setEditDialog({
+                                    open: true, procedureId: proc.id, branchId: branch.id,
+                                    currentPrice: override.override_price, reason: override.override_reason || '',
+                                    existingId: override.id,
+                                  })}
+                                  title="Edit override"
+                                >
                                   <Edit2 className="h-3 w-3" />
                                 </Button>
-                                <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => handleDeleteOverride(override.id)}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 rounded-md text-destructive hover:bg-destructive/10"
+                                  onClick={() => handleDeleteOverride(override.id)}
+                                  title="Remove override"
+                                >
                                   <Trash2 className="h-3 w-3" />
                                 </Button>
                               </div>
                             ) : (
-                              <div className="flex items-center justify-end gap-1">
-                                <span className="text-muted-foreground font-mono text-sm">₹{proc.base_price?.toLocaleString('en-IN') || '0'}</span>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setEditDialog({
-                                  open: true, procedureId: proc.id, branchId: branch.id,
-                                  currentPrice: proc.base_price || 0, reason: '',
-                                })}>
-                                  <Plus className="h-3 w-3" />
+                              <div className="flex items-center justify-end gap-1.5">
+                                <span className="text-[10px] font-medium text-neutral-500 bg-[#FAF8F4] border border-neutral-200 rounded px-1.5 py-0.5">
+                                  Inherited
+                                </span>
+                                <span className="text-neutral-600 font-mono text-sm tabular-nums">
+                                  ₹{proc.base_price?.toLocaleString('en-IN') || '0'}
+                                </span>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 rounded-md text-neutral-600 hover:bg-neutral-950 hover:text-white transition-colors"
+                                  onClick={() => setEditDialog({
+                                    open: true, procedureId: proc.id, branchId: branch.id,
+                                    currentPrice: proc.base_price || 0, reason: '',
+                                  })}
+                                  title="Set branch override"
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
                                 </Button>
                               </div>
                             )}
@@ -254,32 +337,6 @@ export default function CentralPricingEngine() {
               </Table>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Summary</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="text-center p-3 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold">{procedures.length}</div>
-              <div className="text-xs text-muted-foreground">Procedures</div>
-            </div>
-            <div className="text-center p-3 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold">{branches.length}</div>
-              <div className="text-xs text-muted-foreground">Branches</div>
-            </div>
-            <div className="text-center p-3 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold">{overrides.length}</div>
-              <div className="text-xs text-muted-foreground">Price Overrides</div>
-            </div>
-            <div className="text-center p-3 bg-muted/50 rounded-lg">
-              <div className="text-2xl font-bold">{procedures.length * branches.length - overrides.length}</div>
-              <div className="text-xs text-muted-foreground">Using Central Price</div>
-            </div>
-          </div>
         </CardContent>
       </Card>
 

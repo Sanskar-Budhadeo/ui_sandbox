@@ -175,73 +175,139 @@ export default function PharmacyHub() {
     { label: 'Stock adjustment', href: '/clinic-admin/stock-adjustment', icon: Package },
   ];
 
+  const shortcutGroups = [
+    {
+      title: 'Dispensing',
+      items: [
+        { label: 'Dispensing queue', href: '/clinic-admin/dispensing', icon: Pill },
+      ],
+    },
+    {
+      title: 'Inventory',
+      items: [
+        { label: 'Stock & items', href: '/clinic-admin/inventory-hub', icon: Boxes },
+        { label: 'Branch transfers', href: '/clinic-admin/inventory-transfers', icon: ArrowLeftRight },
+        { label: 'Expiry report', href: '/clinic-admin/inventory-expiry', icon: CalendarClock },
+        { label: 'Stock ledger', href: '/clinic-admin/stock-ledger', icon: BarChart3 },
+        { label: 'Stockout alerts', href: '/clinic-admin/stockout-alerts', icon: AlertTriangle },
+        { label: 'Stock adjustment', href: '/clinic-admin/stock-adjustment', icon: Package },
+      ],
+    },
+    {
+      title: 'Purchasing',
+      items: [
+        { label: 'Purchase orders', href: '/clinic-admin/purchase-orders', icon: ShoppingCart },
+        { label: 'Goods received (GRN)', href: '/clinic-admin/grn', icon: Truck },
+        { label: 'Requisitions', href: '/clinic-admin/purchase-requisitions', icon: ClipboardList },
+      ],
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="min-h-full bg-white space-y-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="sr-only">
-            <Pill className="h-6 w-6 text-primary" /> Pharmacy
-          </h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Pharmacy</h1>
+          <p className="text-sm text-neutral-500 mt-0.5">
             Dispensing, stock health, purchasing and batch expiry in one place.
           </p>
         </div>
-        <Button onClick={() => navigate('/clinic-admin/dispensing')}>
-          Open dispensing queue <ArrowRight className="h-4 w-4 ml-2" />
+        <Button
+          size="sm"
+          onClick={() => navigate('/clinic-admin/dispensing')}
+          className="h-9 px-4 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 hover:shadow-sm transition-all duration-150 text-xs sm:text-sm font-medium shrink-0"
+        >
+          Open dispensing queue <ArrowRight className="h-4 w-4 ml-1.5" />
         </Button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Dispensed today"
-          value={counts?.dispensedToday ?? '—'}
-          hint={`${counts?.pendingRx ?? 0} prescriptions written today`}
-          icon={Pill}
+      {/* Compact Inventory Health Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <button
+          type="button"
           onClick={() => navigate('/clinic-admin/dispensing')}
-        />
-        <StatCard
-          label="Low stock items"
-          value={stockLoading ? '—' : lowStock.length}
-          hint="At or below reorder level"
-          icon={AlertTriangle}
-          tone={lowStock.length ? 'warn' : 'default'}
+          className="px-4 py-3 flex items-start gap-3 text-left hover:bg-[#FAF8F4]/70 transition-colors"
+        >
+          <div className="h-9 w-9 rounded-lg bg-[#FAF8F4] border border-neutral-200 flex items-center justify-center shrink-0">
+            <Pill className="h-4 w-4 text-neutral-800" />
+          </div>
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Dispensed Today</div>
+            <div className="text-lg font-bold text-neutral-950 leading-none mt-1 tabular-nums">{counts?.dispensedToday ?? '—'}</div>
+            <div className="text-[11px] text-neutral-500 mt-1">{counts?.pendingRx ?? 0} prescriptions written today</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
           onClick={() => navigate('/clinic-admin/stockout-alerts')}
-        />
-        <StatCard
-          label="Out of stock"
-          value={stockLoading ? '—' : outOfStock.length}
-          hint="Active items with zero stock"
-          icon={Package}
-          tone={outOfStock.length ? 'danger' : 'default'}
+          className="px-4 py-3 flex items-start gap-3 text-left hover:bg-[#FAF8F4]/70 transition-colors"
+        >
+          <div className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 ${lowStock.length ? 'bg-amber-50 border-amber-200/80' : 'bg-[#FAF8F4] border-neutral-200'}`}>
+            <AlertTriangle className={`h-4 w-4 ${lowStock.length ? 'text-amber-700' : 'text-neutral-700'}`} />
+          </div>
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Low Stock Items</div>
+            <div className="text-lg font-bold text-neutral-950 leading-none mt-1 tabular-nums">{stockLoading ? '—' : lowStock.length}</div>
+            <div className="text-[11px] text-neutral-500 mt-1">At or below reorder level</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
           onClick={() => navigate('/clinic-admin/inventory-hub')}
-        />
-        <StatCard
-          label={`Expiring in ${EXPIRY_WINDOW_DAYS} days`}
-          value={expiryLoading ? '—' : expiring.length}
-          hint="Batches still holding stock"
-          icon={CalendarClock}
-          tone={expiring.length ? 'warn' : 'default'}
+          className="px-4 py-3 flex items-start gap-3 text-left hover:bg-[#FAF8F4]/70 transition-colors"
+        >
+          <div className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 ${outOfStock.length ? 'bg-red-50 border-red-200/80' : 'bg-[#FAF8F4] border-neutral-200'}`}>
+            <Package className={`h-4 w-4 ${outOfStock.length ? 'text-red-700' : 'text-neutral-700'}`} />
+          </div>
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Out of Stock</div>
+            <div className="text-lg font-bold text-neutral-950 leading-none mt-1 tabular-nums">{stockLoading ? '—' : outOfStock.length}</div>
+            <div className="text-[11px] text-neutral-500 mt-1">Active items with zero stock</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
           onClick={() => navigate('/clinic-admin/inventory-expiry')}
-        />
+          className="px-4 py-3 flex items-start gap-3 text-left hover:bg-[#FAF8F4]/70 transition-colors"
+        >
+          <div className={`h-9 w-9 rounded-lg border flex items-center justify-center shrink-0 ${expiring.length ? 'bg-amber-50 border-amber-200/80' : 'bg-[#FAF8F4] border-neutral-200'}`}>
+            <CalendarClock className={`h-4 w-4 ${expiring.length ? 'text-amber-700' : 'text-neutral-700'}`} />
+          </div>
+          <div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">Expiring in {EXPIRY_WINDOW_DAYS} Days</div>
+            <div className="text-lg font-bold text-neutral-950 leading-none mt-1 tabular-nums">{expiryLoading ? '—' : expiring.length}</div>
+            <div className="text-[11px] text-neutral-500 mt-1">Batches still holding stock</div>
+          </div>
+        </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base">Reorder now</CardTitle>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/clinic-admin/purchase-orders')}>
+      {/* Work Queues: Reorder Now + Batches Expiring Soon */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+          <CardHeader className="px-4 py-3 border-b border-neutral-100 flex flex-row items-center justify-between space-y-0">
+            <CardTitle className="text-sm font-semibold text-neutral-950">Reorder now</CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/clinic-admin/purchase-orders')}
+              className="h-7 px-2.5 rounded-md border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-xs"
+            >
               Raise PO
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             {stockLoading ? (
-              <div className="flex items-center justify-center py-10 text-muted-foreground">
+              <div className="flex items-center justify-center py-6 text-xs text-neutral-500">
                 <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading stock…
               </div>
             ) : lowStock.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">
+              <div className="rounded-lg border border-dashed border-neutral-200 bg-[#FAF8F4]/60 px-4 py-5 text-center text-xs text-neutral-500">
                 Every active item is above its reorder level.
-              </p>
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -271,22 +337,27 @@ export default function PharmacyHub() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-base">Batches expiring soon</CardTitle>
-            <Button variant="ghost" size="sm" onClick={() => navigate('/clinic-admin/inventory-expiry')}>
+        <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+          <CardHeader className="px-4 py-3 border-b border-neutral-100 flex flex-row items-center justify-between space-y-0">
+            <CardTitle className="text-sm font-semibold text-neutral-950">Batches expiring soon</CardTitle>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/clinic-admin/inventory-expiry')}
+              className="h-7 px-2.5 rounded-md border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-950 hover:text-white hover:border-neutral-950 text-xs"
+            >
               Full report
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             {expiryLoading ? (
-              <div className="flex items-center justify-center py-10 text-muted-foreground">
+              <div className="flex items-center justify-center py-6 text-xs text-neutral-500">
                 <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading batches…
               </div>
             ) : expiring.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">
+              <div className="rounded-lg border border-dashed border-neutral-200 bg-[#FAF8F4]/60 px-4 py-5 text-center text-xs text-neutral-500">
                 No batches expiring in the next {EXPIRY_WINDOW_DAYS} days.
-              </p>
+              </div>
             ) : (
               <Table>
                 <TableHeader>
@@ -323,21 +394,37 @@ export default function PharmacyHub() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base">Pharmacy workspace</CardTitle>
-          <Badge variant="outline">{counts?.openPOs ?? 0} open purchase orders</Badge>
+      {/* Grouped Pharmacy Workspace */}
+      <Card className="rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+        <CardHeader className="px-4 py-3 border-b border-neutral-100 flex flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-sm font-semibold text-neutral-950">Pharmacy workspace</CardTitle>
+          <Badge variant="outline" className="bg-[#FAF8F4] text-neutral-700 border-neutral-200 text-xs font-medium">
+            {counts?.openPOs ?? 0} open purchase orders
+          </Badge>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {shortcuts.map(({ label, href, icon: Icon }) => (
-            <button
-              key={href}
-              onClick={() => navigate(href)}
-              className="flex items-center gap-2 rounded-lg border border-border p-3 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+        <CardContent className="p-4 grid gap-4 md:grid-cols-12">
+          {shortcutGroups.map((group) => (
+            <div
+              key={group.title}
+              className={group.title === 'Inventory' ? 'md:col-span-6 space-y-2' : 'md:col-span-3 space-y-2'}
             >
-              <Icon className="h-4 w-4 text-primary shrink-0" />
-              <span className="truncate">{label}</span>
-            </button>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                {group.title}
+              </div>
+              <div className={`grid gap-2 ${group.title === 'Inventory' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+                {group.items.map(({ label, href, icon: Icon }) => (
+                  <button
+                    key={href}
+                    type="button"
+                    onClick={() => navigate(href)}
+                    className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-[#FAF8F4]/50 px-3 py-2.5 text-left text-xs font-medium text-neutral-800 transition-all duration-150 hover:bg-neutral-950 hover:text-white hover:border-neutral-950"
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </CardContent>
       </Card>
